@@ -48,7 +48,7 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><p><img src="articles/images/NNS_hex_sticker.png" width="150" style="border: none; outline: none; margin: 0; padding: 0; display: block;"></p>
-<p><a href="https://github.com/OVVO-Financial/NNS/commits/NNS-Beta-Version" class="external-link"><img src="https://img.shields.io/badge/NNS%20version-14.2-blue.svg?style=flat-square" alt="packageversion"></a> <a href="https://www.gnu.org/licenses/gpl-3.0.en.html" class="external-link"><img src="https://img.shields.io/badge/licence-GPL--3-blue.svg" alt="Licence"></a></p>
+<p><a href="https://github.com/OVVO-Financial/NNS/commits/NNS-Beta-Version" class="external-link"><img src="https://img.shields.io/badge/NNS%20version-14.2-blue.svg?style=flat-square" alt="packageversion"></a> <a href="https://www.gnu.org/licenses/gpl-3.0.en.html" class="external-link"><img src="https://img.shields.io/badge/licence-GPL--3-blue.svg" alt="Licence"></a> <a href="https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml" class="external-link"><img src="https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml/badge.svg?branch=NNS-Beta-Version" alt="Lean proofs"></a></p>
 <h2 style="margin: 0; padding: 0; border: none; height: 40px;">
 </h2>
 <div class="section level1">
@@ -63,6 +63,13 @@
 <h4 id="for-a-direct-quantitative-finance-implementation-of-nns-see-ovvo-labs">For a direct quantitative finance implementation of NNS, see <a href="https://ovvolabs.com/" class="external-link">OVVO Labs</a>
 <a class="anchor" aria-label="anchor" href="#for-a-direct-quantitative-finance-implementation-of-nns-see-ovvo-labs"></a>
 </h4>
+</div>
+<div class="section level2">
+<h2 id="formally-verified-in-lean-4">Formally verified in Lean 4<a class="anchor" aria-label="anchor" href="#formally-verified-in-lean-4"></a>
+</h2>
+<p><a href="https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml" class="external-link"><img src="https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml/badge.svg?branch=NNS-Beta-Version" alt="Lean proofs"></a></p>
+<p>The partial-moment mathematics behind NNS is machine-checked in <a href="https://lean-lang.org/" class="external-link">Lean 4</a> with <a href="https://github.com/leanprover-community/mathlib4" class="external-link">Mathlib</a>. Claims from the book, the help pages and the vignettes are stated as Lean theorems, each linked to the passage it checks. Continuous integration rebuilds every proof with <code>lake build --wfail</code>, so an unfinished proof (<code>sorry</code>) fails the build, and confirms that the claim index matches the proofs.</p>
+<p>The proofs cover the mathematics; the package tests cover the R code. To build the proofs yourself, see <a href="https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md" class="external-link">lean/README.md</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="current-version">Current Version<a class="anchor" aria-label="anchor" href="#current-version"></a>
@@ -83,11 +90,6 @@
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
 <p>Please see <a href="https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md" class="external-link uri">https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md</a> for basic partial moments equivalences, hands-on statistics, machine learning and econometrics examples.</p>
-</div>
-<div class="section level2">
-<h2 id="formal-proofs">Formal Proofs<a class="anchor" aria-label="anchor" href="#formal-proofs"></a>
-</h2>
-<p>Mathematical claims from the book and the help pages are formalized in Lean 4. See <a href="https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md" class="external-link">lean/README.md</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
