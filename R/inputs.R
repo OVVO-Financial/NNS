@@ -214,7 +214,11 @@
 
 .nns_bootstrap_series <- function(x, arg) {
   if (is.data.frame(x) && ncol(x) == 1L) x <- x[[1L]]
-  .nns_series_values(.nns_measure_column(x), arg)
+  x <- .nns_series_values(.nns_measure_column(x), arg)
+  # An infinite value turns every detrended residual into NaN, leaving nothing
+  # to bootstrap; the compiled draws would then index empty vectors.
+  if (any(is.infinite(x))) stop(sprintf("`%s` must be finite.", arg))
+  x
 }
 
 .nns_forecast_series <- function(x, arg) {
