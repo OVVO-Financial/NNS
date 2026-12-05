@@ -26,6 +26,10 @@ LPM.VaR <- function(percentile, degree, x) {
   if (degree == 0) {
     return(stats::quantile(x, percentile, na.rm = TRUE))
   }
+
+  # A positive-degree partial moment of an infinite value is infinite, so no
+  # target solves the inversion.
+  .nns_finite(x, "x")
   
   if (is.integer(degree)) {
     return(.NNS_LPM_VaR_integer(percentile, degree, x))
@@ -62,6 +66,10 @@ UPM.VaR <- function(percentile, degree, x) {
   if (degree == 0) {
     return(stats::quantile(x, 1 - percentile, na.rm = TRUE))
   }
+
+  # A positive-degree partial moment of an infinite value is infinite, so no
+  # target solves the inversion.
+  .nns_finite(x, "x")
   
   if (is.integer(degree)) {
     return(.NNS_UPM_VaR_integer(percentile, degree, x))

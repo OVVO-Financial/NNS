@@ -327,6 +327,11 @@ List ARMA_seas_weighting(bool sf, SEXP mat) {
 // [[Rcpp::export(name = "NNS.meboot.part")]]
 NumericVector NNS_meboot_part(NumericVector xx, int n, NumericVector z,
                               double xmin, double xmax, NumericVector desintxb, bool reachbnd) {
+  // The tails read z[0], z[n - 2] and desintxb[n - 1]; refuse vectors that
+  // cannot hold them rather than read past their ends.
+  if (n < 2 || z.size() != static_cast<R_xlen_t>(n) - 1 ||
+      desintxb.size() != static_cast<R_xlen_t>(n))
+    stop("NNS.meboot.part needs n >= 2, n - 1 midpoints z and n interval means desintxb.");
   NumericVector p = runif(n);
   int m = xx.size();
   NumericVector q(no_init(n));
