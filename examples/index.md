@@ -55,10 +55,9 @@ replace the numbered package curriculum.
 3. [Nonparametric Regression Using Clusters](http://rdcu.be/tz0J)
 4. [Clustering and Curve Fitting By Line Segments](https://ssrn.com/abstract=2861339)
 5. [Regression Residuals](https://ovvo-financial.github.io/NNS/examples/Regression_Residuals.html)
-6. [Multiple Imputation](NNS_MI_vs_MICE.md)
-7. [Objective-Dependent Imputation with NNS (PDF)](NNS_Objective_Dependent_Imputation.pdf) ([reproducible R Markdown](NNS_Objective_Dependent_Imputation.Rmd))
-8. [Logistic Regression Binary Classification](https://ovvo-financial.github.io/NNS/examples/Logistic_Comparison.html)
-9. [Boston Housing](https://ovvo-financial.github.io/NNS/examples/Boston_Housing.html)
+6. Imputation: [worked example](NNS_MI_vs_MICE.md), [comparative study (PDF)](NNS_Objective_Dependent_Imputation.pdf), [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd)
+7. [Logistic Regression Binary Classification](https://ovvo-financial.github.io/NNS/examples/Logistic_Comparison.html)
+8. [Boston Housing](https://ovvo-financial.github.io/NNS/examples/Boston_Housing.html)
 
 ### Machine learning
 

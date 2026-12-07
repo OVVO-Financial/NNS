@@ -42,8 +42,6 @@ For time-series data this assumption fails because observations exhibit **serial
 
 ---
 
-**Missing-data application.** For independent rows with a continuous response missing and predictors observed, the original NNS multiple-imputation example uses an ordinary paired-row bootstrap, not `NNS.meboot`. One resample is shared across all missing rows of a completion, followed by maximum-order 1-NN and Rubin pooling. Its inferential coverage must be assessed rather than assumed. See Section \@ref(objective-dependent-imputation) for the objective-selection framework and comparative study.
-
 ## Limitations of Classical Bootstrap for Time Series
 
 Several modifications of the bootstrap have been proposed to address dependence.

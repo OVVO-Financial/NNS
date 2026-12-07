@@ -436,8 +436,6 @@ fit["pred.int"]   # check the port's documented residual-band implementation
 ![Figure 17.1. `NNS.reg(..., confidence.interval = 0.95)` visualization with nonlinear fit and global residual-quantile bands.](images/ch17_reg_conf_int.png)
 </center>
 
-For missing-response prediction, the conditional predictive law and the confidence interval for a downstream parameter are different targets. See Section \@ref(objective-dependent-imputation) for the objective-selection framework, the cross-fitted residual sampling construction, and the distinction between predictive calibration and completed-data fidelity.
-
 ## Advantages of the Directional Approach
 
 Prediction intervals based on partial moments possess several advantages over classical methods.

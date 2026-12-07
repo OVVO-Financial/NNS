@@ -195,8 +195,6 @@ These original examples address **single-completion data reconstruction** for a 
 
 The configuration `NNS.reg(order = "max", n.best = 1)` uses the native multivariate nearest-neighbor path. For a single predictor, `cbind(x, x)` invokes that path; duplication adds no information and does not by itself improve donor ranking. For several predictors, supply the original predictor matrix directly. In the ordinary distinct-row case this fills each missing response with its nearest donor under the NNS blended distance; ties and grouped regression points can affect the donor interpretation.
 
-**Choose the objective before the method.** See [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) for the complete decision table. Use `NNS.stack` for a fitted conditional expectation or a mean validated for the target population; use the original maximum-order 1-NN examples below for observed-response reconstruction; use stack plus cross-fitted residual sampling (see [Sampling and Simulation](NNSvignette_05_Sampling.html#conditional-residual-sampling)) to estimate a conditional predictive law. The [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd) compares the configurations with PMM and random forest across independently generated datasets. Categorical prediction uses `type = "CLASS"`, but the continuous-response imputation evidence does not establish categorical multiple-imputation performance.
-
 ## Univariate Imputation
 
 ```{r uniimpute, fig.width=7, fig.height=5}
@@ -308,7 +306,7 @@ legend("topleft",
 
 A completed data set does not by itself represent imputation uncertainty. Bootstrap model refits can produce multiple completed data sets, but valid pooled inference also depends on the missingness assumptions, estimand, imputation design, and sampling calibration. Applying Rubin's pooling formula alone does not establish those conditions. A smaller pooled standard error is not, by itself, evidence of more accurate uncertainty.
 
-[NNS Multiple Imputation vs MICE](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_MI_vs_MICE.md) retains the original maximum-order 1-NN configuration with one paired observed-row bootstrap per completed dataset. The independent-dataset study (Section 8 of the [PDF](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf)) shows improved interaction-coefficient RMSE relative to ordinary PMM, but only 20% coverage of nominal 95% intervals for that coefficient. Use the example as a demonstration of stochastic donor imputation and Rubin pooling, not a guarantee of proper inference.
+[NNS Multiple Imputation vs MICE](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_MI_vs_MICE.md) illustrates paired-row bootstrap imputation and Rubin pooling. Repeated-sample comparisons and inferential limitations are reported in the [comparative study](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf).
 
 
 # References

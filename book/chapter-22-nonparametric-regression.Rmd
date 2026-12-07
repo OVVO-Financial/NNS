@@ -712,49 +712,6 @@ A practical evaluation should report more than the requested `order`: the realiz
 
 ---
 
-## Objective-dependent imputation {#objective-dependent-imputation}
-
-Missing-data imputation is not a single statistical objective. Recovering a conditional expectation, estimating an aggregate mean, reconstructing a completed dataset, estimating a conditional predictive distribution, and performing multiple imputation for inference require different validation criteria. The following framework applies to a continuous response with fully observed predictors; it does not prescribe a universal imputer.
-
-| Statistical objective | NNS configuration |
-|:--|:--|
-| Conditional expectation | `NNS.stack` |
-| Aggregate mean estimation | `NNS.stack`, validated for the target population |
-| Single-completion data reconstruction | `NNS.reg(order = "max", n.best = 1)` |
-| Conditional predictive distribution | `NNS.stack` + cross-fitted residual sampling |
-| Multiple imputation | Bootstrapped maximum-order 1-NN, subject to inferential validation |
-
-For the first two objectives, the fitted regression signal is the imputation: no extra residual draw is necessary. The M1+M2 configuration (`method = c(1, 2), stack = FALSE`) combines full-dimensional regression and synthetic-index regression by observed-data cross-validation. Under missing at random (MAR), observed-case validation may not represent the missing population, and pooled predictive mean matching (PMM) remains a strong comparator for aggregate means.
-
-For single-completion donor imputation, train on observed responses and their predictor rows, then predict the missing rows using `order = "max", n.best = 1`. In the ordinary distinct-row case this transfers an observed response in the original predictor geometry; ties or grouped regression points can change that interpretation. For one predictor, `cbind(x, x)` selects the multivariate regression path without adding information. The original [univariate and multivariate examples](https://ovvo-financial.github.io/NNS/articles/NNSvignette_07_Clustering_and_Regression.html#imputation) illustrate this configuration.
-
-For a conditional predictive law, separate the estimated signal from dispersion:
-
-$Y_i^{\mathrm{imp}} = \widehat\mu_{\mathrm{NNS.stack}}(X_i) + \widetilde\epsilon_i^*.$
-
-Fit the stack to observed cases; obtain out-of-fold residuals from models trained without the corresponding held-out responses; form a local pool of residuals near each missing predictor row; and center that pool before sampling. Exact degree-zero partial-moment frequency inversion amounts to uniform selection of a pool member. This is not the same as drawing a uniform percentile from the interpolated degree-zero `LPM.VaR`, nor is a degree-one area threshold a frequency quantile. Centering preserves the fitted stack mean in expectation, not necessarily the true mean. Cross-fitted residuals also contain signal-estimation error; predictive calibration and completed-data fidelity therefore need separate checks. The study implements this workflow as a wrapper around existing NNS functions, not as a new exported package routine.
-
-For multiple imputation, resample the observed predictor-response rows together once per completion, refit maximum-order 1-NN, and fill all missing responses with that shared bootstrap fit while keeping observed cells fixed. Analyze each completed dataset with the same analysis model and pool using Rubin's rules. Bootstrap variability is not proof of proper imputation or calibrated confidence intervals. See the [original multiple-imputation example](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_MI_vs_MICE.md) and the independent-dataset inference study before drawing inferential conclusions.
-
-### Comparative evidence
-
-The accompanying study reports the following mean continuous ranked probability scores (CRPS; lower is better) across 30 independently generated datasets, using the same predictors without supplying nonlinear terms:
-
-| Condition | PMM | Random forest | Bootstrap 1-NN | NNS residual sampling |
-|:--|--:|--:|--:|--:|
-| Linear | 0.3383 | 0.3723 | 0.4758 | **0.3372** |
-| Linear + 5 irrelevant predictors | **0.3382** | 0.3929 | 0.5244 | **0.3382** |
-| 50% interaction signal | 0.4942 | 0.4512 | 0.5330 | **0.4426** |
-| 50% interaction + 5 irrelevant predictors | 0.4962 | 0.4844 | 0.6075 | **0.4795** |
-
-Source: *Objective-Dependent Imputation with NNS*, Table 33 (rounded scores). Here 50% denotes the nonlinear share of the signal variance, not the response variance. Residual sampling is competitive with ordinary PMM under linearity and improves CRPS under the tested nonlinear interactions, even without specifying those terms. The reported paired comparisons support lower CRPS than PMM in the interaction conditions; the differences from random forest in the two displayed interaction conditions do not establish superiority. The bootstrap donor predictive law is too concentrated in these experiments. Nevertheless, deterministic 1-NN has lower loss than residual sampling on the six reported completed-data fidelity measures in the strong-interaction condition, and bootstrapped 1-NN reduces interaction-coefficient RMSE relative to ordinary PMM. Its nominal 95% coefficient interval coverage is only 20%, so the latter is not a claim of valid multiple-imputation inference.
-
-These are empirical, objective-specific results, not universal rankings. The main study uses Gaussian homoscedastic errors, one incomplete continuous response, and a particular MAR mechanism. Heteroscedasticity, other missingness mechanisms, several incomplete variables, and proper multiple-imputation calibration require additional validation.
-
-**Study and reproducible implementation:** [PDF report](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) | [Complete R Markdown source](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd). See Sections 6–7 for prediction, mean recovery, distributional and completed-data diagnostics, Section 8 for inference, and Section 9 for the original MCAR examples.
-
----
-
 ## Summary
 
 This chapter described nonparametric regression in **Nonlinear Nonparametric Statistics (NNS)** as a two-stage process: construct local predictor-space representatives using recursive partial-moment partitions, and convert those representatives into predictions.
@@ -767,7 +724,7 @@ NNS avoids prescribing a fixed numerical bandwidth and creates location-dependen
 
 The next chapter turns from numeric responses to **classification**, where conditional class probabilities and discrete decisions introduce additional prediction and calibration questions.
 
-> **Further reading and examples.** See the NNS repository's [regression examples](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md#regression). For the package's implemented arguments and return values, consult the current `R/Regression.R` and `R/Multivariate_Regression.R` sources; for Python, consult `src/nns/_public_reg.py` and `src/nns/_reg_engine.py` in NNS-Python.
+> **Further reading and examples.** See the NNS repository's [regression examples](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md#regression). The [imputation study](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) applies these methods to missing responses. For the package's implemented arguments and return values, consult the current `R/Regression.R` and `R/Multivariate_Regression.R` sources; for Python, consult `src/nns/_public_reg.py` and `src/nns/_reg_engine.py` in NNS-Python.
 
 ---
 

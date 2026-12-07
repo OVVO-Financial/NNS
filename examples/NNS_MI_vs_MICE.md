@@ -4,7 +4,7 @@
 
 This example retains the original bootstrapped NNS nearest-neighbor donor configuration and compares it with predictive mean matching (PMM) in `mice`. Both generate 20 completed datasets from the same univariate nonlinear simulation, apply the same downstream linear regression, and use Rubin's rules. It illustrates stochastic donor imputation; it does not establish that bootstrap 1-NN is proper multiple imputation or that its confidence intervals have nominal coverage.
 
-See the [book's objective-dependent imputation framework](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) and [Objective-Dependent Imputation with NNS (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) ([reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd)). The original 1-NN procedure is distinct from the stack-plus-cross-fitted-residual predictive-law construction evaluated in that study.
+The [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd) evaluate prediction, data reconstruction and inference across separate simulations. The original 1-NN procedure is distinct from the stack-plus-cross-fitted-residual predictive-law construction evaluated in that study.
 
 ## Data-generating process and estimand
 

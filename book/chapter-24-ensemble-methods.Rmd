@@ -425,8 +425,6 @@ When classes are imbalanced, raw accuracy may be misleading. The `balance` optio
 
 The package notes make clear that missing data should be handled before fitting. This is especially important for nonparametric ensembles, where local structure can be distorted badly by ad hoc missing-value handling.
 
-When the response alone is incomplete and predictors are fully observed, distinguish estimation of the conditional expectation from reconstruction of a completed sample and estimation of its predictive distribution. Use the M1+M2 stack for the fitted signal, but validate aggregate mean recovery for the missing population; use cross-fitted residual sampling for a predictive law and the original maximum-order 1-NN configuration for observed-response donor imputation. See Section \@ref(objective-dependent-imputation) for the complete framework, empirical comparisons and inference limitations. These are workflows using existing functions, not additional `NNS.stack` modes.
-
 ### Objective-function choice
 
 The user is not restricted to squared error. Any objective expressed in terms of `predicted` and `actual` can be supplied. This allows the ensemble — including the $k$ selection step — to be tuned to the application's actual loss function rather than to a generic default.
