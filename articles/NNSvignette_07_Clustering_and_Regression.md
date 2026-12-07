@@ -529,29 +529,19 @@ NNS.reg(x, y, smooth = TRUE)
 
 ## Imputation
 
-Imputation in `NNS` is a direct application of nearest neighbor
-regression. When values of $`y`$ are missing, we use the observed
-$`(X,y)`$ pairs as the training set and the predictors of the missing
-rows as `point.est`.
+These original examples address **single-completion data
+reconstruction** for a continuous response with fully observed
+predictors. Use observed $`(X,y)`$ pairs as training data and the
+predictors of missing rows as `point.est`.
 
-A key insight is that even in univariate regressions, `NNS.reg` benefits
-from the increasing dimensions trick: by duplicating the predictor into
-a multivariate form, e.g. `cbind(x, x)`, the distance function
-underlying `NNS.reg` operates in a 2-D space. This sharpened distance
-metric allows a more robust donor selection, effectively turning
-univariate imputation into a special case of multivariate nearest
-neighbor regression.
-
-For multivariate predictors, the same form applies directly — supply the
-full set of observed predictors in $`x`$, the observed responses in
-$`y`$, and the incomplete rows in `point.est`. With
-`order = "max", n.best = 1`, the imputation is always 1-NN donor-based:
-each missing $`y`$ is filled in by the response of its closest donor
-under the `NNS` hybrid distance. This ensures imputations remain
-strictly within the support of the observed data.
-
-**Categorical data** is handled analogously, only requiring
-`NNS.reg(..., type = "CLASS")` in the procedure.
+The configuration `NNS.reg(order = "max", n.best = 1)` uses the native
+multivariate nearest-neighbor path. For a single predictor,
+`cbind(x, x)` invokes that path; duplication adds no information and
+does not by itself improve donor ranking. For several predictors, supply
+the original predictor matrix directly. In the ordinary distinct-row
+case this fills each missing response with its nearest donor under the
+NNS blended distance; ties and grouped regression points can affect the
+donor interpretation.
 
 ### Univariate Imputation
 
@@ -595,7 +585,7 @@ plot(x, y, pch = 1, col = "steelblue", cex = 1.5, lwd = 2,
 points(x[miss], y_hat_uni, col = "red", pch = 15, cex = 1.3)
 
 legend("topleft",
-       legend = c("Observed", "Imputed (NNS 1-NN)"),
+       legend = c("Complete data", "Imputed (NNS 1-NN)"),
        col    = c("steelblue", "red"),
        pch    = c(1, 15),
        pt.lwd = c(2, NA),
@@ -656,7 +646,7 @@ points(which(miss), y_hat_mv, pch = 15, col = "red", cex = 1.2)
 
 # Legend
 legend("topleft",
-       legend = c("Observed", "Imputed (NNS 1-NN)"),
+       legend = c("Complete data", "Imputed (NNS 1-NN)"),
        col    = c("steelblue", "red"),
        pch    = c(1, 15),
        pt.lwd = c(2, NA),
@@ -677,9 +667,10 @@ of more accurate uncertainty.
 
 [NNS Multiple Imputation vs
 MICE](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_MI_vs_MICE.md)
-supplies an illustrative simulation. A general comparison requires
-repeated samples and assessment of bias, interval coverage, and the
-missingness mechanism.
+illustrates paired-row bootstrap imputation and Rubin pooling.
+Repeated-sample comparisons and inferential limitations are reported in
+the [comparative
+study](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf).
 
 ## References
 

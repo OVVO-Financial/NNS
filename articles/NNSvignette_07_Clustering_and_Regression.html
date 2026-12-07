@@ -548,36 +548,20 @@ internally using the partitioning method described earlier.</p>
 <div class="section level2">
 <h2 id="imputation">Imputation<a class="anchor" aria-label="anchor" href="#imputation"></a>
 </h2>
-<p>Imputation in <code>NNS</code> is a direct application of nearest
-neighbor regression. When values of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
-are missing, we use the observed
+<p>These original examples address <strong>single-completion data
+reconstruction</strong> for a continuous response with fully observed
+predictors. Use observed
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X,y)</annotation></semantics></math>
-pairs as the training set and the predictors of the missing rows as
+pairs as training data and the predictors of missing rows as
 <code>point.est</code>.</p>
-<p>A key insight is that even in univariate regressions,
-<code>NNS.reg</code> benefits from the increasing dimensions trick: by
-duplicating the predictor into a multivariate form,
-e.g. <code>cbind(x, x)</code>, the distance function underlying
-<code>NNS.reg</code> operates in a 2-D space. This sharpened distance
-metric allows a more robust donor selection, effectively turning
-univariate imputation into a special case of multivariate nearest
-neighbor regression.</p>
-<p>For multivariate predictors, the same form applies directly — supply
-the full set of observed predictors in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>,
-the observed responses in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>,
-and the incomplete rows in <code>point.est</code>. With
-<code>order = "max", n.best = 1</code>, the imputation is always 1-NN
-donor-based: each missing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
-is filled in by the response of its closest donor under the
-<code>NNS</code> hybrid distance. This ensures imputations remain
-strictly within the support of the observed data.</p>
-<p><strong>Categorical data</strong> is handled analogously, only
-requiring <code>NNS.reg(..., type = "CLASS")</code> in the
-procedure.</p>
+<p>The configuration <code>NNS.reg(order = "max", n.best = 1)</code>
+uses the native multivariate nearest-neighbor path. For a single
+predictor, <code>cbind(x, x)</code> invokes that path; duplication adds
+no information and does not by itself improve donor ranking. For several
+predictors, supply the original predictor matrix directly. In the
+ordinary distinct-row case this fills each missing response with its
+nearest donor under the NNS blended distance; ties and grouped
+regression points can affect the donor interpretation.</p>
 <div class="section level3">
 <h3 id="univariate-imputation">Univariate Imputation<a class="anchor" aria-label="anchor" href="#univariate-imputation"></a>
 </h3>
@@ -620,7 +604,7 @@ procedure.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span><span class="va">miss</span><span class="op">]</span>, <span class="va">y_hat_uni</span>, col <span class="op">=</span> <span class="st">"red"</span>, pch <span class="op">=</span> <span class="fl">15</span>, cex <span class="op">=</span> <span class="fl">1.3</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed"</span>, <span class="st">"Imputed (NNS 1-NN)"</span><span class="op">)</span>,</span>
+<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Complete data"</span>, <span class="st">"Imputed (NNS 1-NN)"</span><span class="op">)</span>,</span>
 <span>       col    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"steelblue"</span>, <span class="st">"red"</span><span class="op">)</span>,</span>
 <span>       pch    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>,</span>
 <span>       pt.lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
@@ -679,7 +663,7 @@ procedure.</p>
 <span></span>
 <span><span class="co"># Legend</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Observed"</span>, <span class="st">"Imputed (NNS 1-NN)"</span><span class="op">)</span>,</span>
+<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Complete data"</span>, <span class="st">"Imputed (NNS 1-NN)"</span><span class="op">)</span>,</span>
 <span>       col    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"steelblue"</span>, <span class="st">"red"</span><span class="op">)</span>,</span>
 <span>       pch    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">15</span><span class="op">)</span>,</span>
 <span>       pt.lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
@@ -697,9 +681,10 @@ Applying Rubin’s pooling formula alone does not establish those
 conditions. A smaller pooled standard error is not, by itself, evidence
 of more accurate uncertainty.</p>
 <p><a href="https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_MI_vs_MICE.md" class="external-link">NNS
-Multiple Imputation vs MICE</a> supplies an illustrative simulation. A
-general comparison requires repeated samples and assessment of bias,
-interval coverage, and the missingness mechanism.</p>
+Multiple Imputation vs MICE</a> illustrates paired-row bootstrap
+imputation and Rubin pooling. Repeated-sample comparisons and
+inferential limitations are reported in the <a href="https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf" class="external-link">comparative
+study</a>.</p>
 </div>
 </div>
 <div class="section level2">
