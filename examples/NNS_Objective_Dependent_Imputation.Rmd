@@ -1261,8 +1261,8 @@ say <- function(m) unname(ifelse(m %in% names(say_map), say_map[m], m))
 span_words <- function(v, fmt = "%.2f") {
   v <- v[is.finite(v)]
   if (!length(v)) return("")
-  if (diff(range(v)) < 1e-9) return(paste(sprintf(fmt, v[1]), "for each"))
-  paste("from", sprintf(fmt, min(v)), "to", sprintf(fmt, max(v)))
+  if (diff(range(v)) < 1e-9) return(paste(no_neg_zero(sprintf(fmt, v[1])), "for each"))
+  paste("from", no_neg_zero(sprintf(fmt, min(v))), "to", no_neg_zero(sprintf(fmt, max(v))))
 }
 # Scenario and condition lists are always phrased in design order.
 phrase_scenarios <- function(s) {
@@ -1303,9 +1303,38 @@ compare_words <- function(new, base, base_name, digits = 1) {
   if (w == "not comparable") return(paste("not comparable with", base_name))
   paste(w, "than", base_name)
 }
+# A value that rounds to zero prints as "0.0", never as "-0.0".
+no_neg_zero <- function(s) sub("^-(0(\\.0+)?)(%?)$", "\\1\\3", s)
 signed_pct <- function(new, base, digits = 1) {
   if (!is.finite(new) || !is.finite(base) || base == 0) return("n/a")
-  sprintf(paste0("%+.", digits, "f%%"), 100 * (new / base - 1))
+  a <- 100 * (new / base - 1)
+  if (abs(a) < 0.5 * 10^(-digits)) return(sprintf(paste0("%.", digits, "f%%"), 0))
+  sprintf(paste0("%+.", digits, "f%%"), a)
+}
+pct1 <- function(x) no_neg_zero(sprintf("%.1f%%", x))
+# "0.62 to 0.67", or a single value when both ends print the same.
+range_words <- function(v, fmt = "%.2f") {
+  v <- v[is.finite(v)]
+  if (!length(v)) return("")
+  lo <- no_neg_zero(sprintf(fmt, min(v)))
+  hi <- no_neg_zero(sprintf(fmt, max(v)))
+  if (lo == hi) lo else paste(lo, "to", hi)
+}
+count_words <- function(k) {
+  w <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
+  if (length(k) == 1L && is.finite(k) && k >= 1 && k <= 10 && k == round(k)) w[k] else
+    as.character(k)
+}
+# "all nine conditions", "none of the nine conditions", "six of the nine conditions".
+of_words <- function(k, n, what) {
+  if (n > 0 && k == n) return(paste(if (n == 2L) "both" else paste("all", count_words(n)), what))
+  if (k == 0) return(paste("none of the", count_words(n), what))
+  paste(count_words(k), "of the", count_words(n), what)
+}
+# Names the subject of a generated sentence that would otherwise start without one.
+lead_in <- function(prefix, s) {
+  if (!nzchar(s)) return("")
+  paste0(prefix, tolower(substring(s, 1, 1)), substring(s, 2))
 }
 pct_span <- function(v) {
   v <- abs(v[is.finite(v)])
@@ -1422,6 +1451,10 @@ noise_conclusion <- ""
 gen_abl_text <- ""
 gen_boot_conclusion <- "The independent-dataset bootstrap comparison was disabled for this render."
 mi_conclusion <- "The multiple-imputation study was disabled for this render."
+mi_mean_conclusion <- ""
+mi_mean_best <- NA_character_
+mi_mean_best_label <- ""
+mi_mean_best_is_nns <- NA
 ```
 
 ### Headline: conditional predictive distributions
@@ -1568,6 +1601,40 @@ pmm_nns_beats <- scen[vapply(scen, function(sc) {
   r <- crps_of(sc, nns_method)
   is.finite(q) && is.finite(r) && q <= r
 }, logical(1L))]
+# When the better score makes PMM worse, the score is not PMM's only deficit. Both
+# constructions use the same stack fit, so a remaining gap to residual sampling is
+# the difference between drawing observed donors and adding residuals to a signal.
+pmm_nns_worse <- scen[vapply(scen, function(sc) {
+  p <- crps_of(sc, "PMM")
+  q <- crps_of(sc, "PMM on NNS score")
+  is.finite(p) && is.finite(q) && q > p
+}, logical(1L))]
+resid_below_pmm_nns <- scen[vapply(scen, function(sc) {
+  q <- crps_of(sc, "PMM on NNS score")
+  r <- crps_of(sc, nns_method)
+  is.finite(q) && is.finite(r) && r < q
+}, logical(1L))]
+ss_pmm_nns <- vapply(scen, function(sc) metric_at(sc, "PMM on NNS score", "spread_skill"),
+                     numeric(1L))
+ss_pmm <- vapply(scen, function(sc) metric_at(sc, "PMM", "spread_skill"), numeric(1L))
+pmm_nns_narrower <- all(is.finite(c(ss_pmm_nns, ss_pmm))) && all(ss_pmm_nns < ss_pmm)
+narrower_words <- if (pmm_nns_narrower) {
+  paste0("narrower relative to its errors (spread/skill ", range_words(ss_pmm_nns),
+         ", against ", range_words(ss_pmm), " for ordinary PMM)")
+} else ""
+pmm_nns_interp <- paste0(
+  if (length(pmm_nns_worse) == length(scen)) {
+    paste0(" The better score does not help PMM",
+           if (nzchar(narrower_words)) {
+             paste0(": matching on it also makes PMM's law ", narrower_words)
+           } else "",
+           ", so PMM's deficit is not only its linear score.")
+  } else "",
+  if (length(resid_below_pmm_nns) == length(scen)) {
+    paste(" Both constructions use the same stack fit, yet NNS residual sampling's CRPS is",
+          "lower in all three scenarios: the gain comes from adding residuals to a fitted",
+          "signal rather than drawing observed donors.")
+  } else "")
 pmm_nns_text <- paste0(
   "Matching PMM on the NNS score instead of the linear score changes its CRPS relative to ",
   "ordinary PMM by ", join_and(sprintf("%s (%s)", pmm_nns_rel, tolower(scen))), ".",
@@ -1579,7 +1646,19 @@ pmm_nns_text <- paste0(
   if (length(pmm_nns_beats)) {
     paste0(" Its CRPS is at or below NNS residual sampling's in ",
            phrase_scenarios(pmm_nns_beats), ".")
-  } else "")
+  } else "",
+  pmm_nns_interp)
+concl_pmm_nns <- if (length(pmm_nns_worse) == length(scen)) {
+  paste0("Matching PMM on the NNS score raises its CRPS by ",
+         join_and(sprintf("%s (%s)", sub("^\\+", "", pmm_nns_rel), tolower(scen))),
+         if (nzchar(narrower_words)) paste0(" and makes its law ", narrower_words) else "",
+         ", so PMM's deficit is not only its linear score",
+         if (length(resid_below_pmm_nns) == length(scen)) {
+           paste0(". With the same stack fit, NNS residual sampling's CRPS is lower in all three ",
+                  "scenarios: the gain comes from adding residuals to a fitted signal rather than ",
+                  "drawing observed donors.")
+         } else ".")
+} else pmm_nns_text
 ```
 
 `r paired_text` `r pmm_nns_text` Section 7 repeats these comparisons across independently generated datasets.
@@ -1601,7 +1680,8 @@ for (sc in scen) {
 knitr::kable(bp, row.names = FALSE,
   caption = paste("Paired CRPS difference, bootstrap 1-NN minus comparator,",
                   "with the 95% half-width over masks in parentheses (negative favors bootstrap 1-NN)."))
-boot_fixed_text <- favour_summary(boot_paired, boot_comparators, "bootstrap 1-NN")
+boot_fixed_text <- lead_in("For bootstrap 1-NN, ",
+                           favour_summary(boot_paired, boot_comparators, "bootstrap 1-NN"))
 ```
 
 `r boot_fixed_text` These comparisons use the stochastic donor law, not the point mass of the deterministic donor.
@@ -1992,7 +2072,8 @@ for (sc in scen) {
 knitr::kable(boot_mt, row.names = FALSE,
   caption = paste("Paired pooled-mean squared-error difference, bootstrap 1-NN minus",
                   "comparator, multiplied by 10,000; 95% half-width in parentheses."))
-boot_mean_text <- favour_summary(boot_mean_paired, boot_mean_comps, "pooled bootstrap 1-NN")
+boot_mean_text <- lead_in("For pooled bootstrap 1-NN, ",
+                          favour_summary(boot_mean_paired, boot_mean_comps, "bootstrap 1-NN"))
 ```
 
 `r mean_text` `r boot_mean_text` Pooling removes the draw noise that a single stochastic completion adds to the mean, so the pooled rows are the fair comparison for mean-only objectives. `r mean_floor_text` The stack is tuned for observed-case squared error, not for the aggregate, and under MAR observed-case cross-validation need not represent the missing population.
@@ -2038,17 +2119,41 @@ weight_pct <- function(scenario_name) {
   sprintf("%.1f%%", 100 * tuning_summary$weight_m1[tuning_summary$scenario == scenario_name])
 }
 w_m1 <- stats::setNames(tuning_summary$weight_m1, tuning_summary$scenario)
-geometry_interpretation <- if (w_m1["Linear"] < 0.5 && w_m1["Interaction"] > 0.9 &&
-                               w_m1["Linear"] < w_m1["Quadratic"] &&
-                               w_m1["Quadratic"] < w_m1["Interaction"]) {
-  paste("The weights move from mostly synthetic-index regression under linearity,",
-        "through a balanced quadratic blend, to almost entirely multivariate regression",
-        "under interactions: the stack uses dimensional economy where it helps and keeps",
-        "the full geometry where the index is insufficient.")
+# The interpretation rests on the ordering of the weights, not on a fixed cutoff.
+w_monotone <- all(c("Linear", "Quadratic", "Interaction") %in% names(w_m1)) &&
+  all(is.finite(w_m1[c("Linear", "Quadratic", "Interaction")])) &&
+  w_m1[["Linear"]] < w_m1[["Quadratic"]] && w_m1[["Quadratic"]] < w_m1[["Interaction"]]
+w_level <- function(w) {
+  w <- round(w, 3)
+  if (w >= 0.9) "almost entirely multivariate regression" else
+    if (w > 0.6) "mostly multivariate regression" else
+      if (w >= 0.4) "a balanced blend" else
+        if (w > 0.1) "mostly synthetic-index regression" else
+          "almost entirely synthetic-index regression"
+}
+geometry_interpretation <- if (w_monotone) {
+  lv <- vapply(w_m1[c("Linear", "Quadratic", "Interaction")], w_level, character(1L))
+  paste0("The Method 1 weight rises from the linear to the quadratic to the interaction ",
+         "scenario",
+         if (length(unique(lv)) == 3L) {
+           paste0(", from ", lv[1], " under linearity, through ", lv[2], ", to ", lv[3],
+                  " under interactions")
+         } else "",
+         if (w_m1[["Linear"]] < 0.5) {
+           paste(": the stack uses dimensional economy where it helps and keeps the full",
+                 "geometry where the index is insufficient.")
+         } else ": the stack leans more on the full geometry as the index becomes insufficient.")
 } else {
   paste("The weights show how the two representations are combined in each scenario",
         "of this run.")
 }
+concl_adapt <- paste0(
+  "Average Method 1 weights are ", weight_pct("Linear"), ", ", weight_pct("Quadratic"), " and ",
+  weight_pct("Interaction"), " in the linear, quadratic and interaction scenarios: ",
+  "without a user-specified functional form, ",
+  if (w_monotone) {
+    "the stack's reliance on the full geometry rises in that order."
+  } else "the stack changes its reliance on the two representations.")
 ```
 
 The average weight on Method 1 (full multivariate geometry) is `r weight_pct("Linear")` in the linear scenario, `r weight_pct("Quadratic")` in the quadratic scenario and `r weight_pct("Interaction")` in the interaction scenario; Method 2 receives the rest. The configuration is fixed, while the blend and neighbor count are learned from each observed dataset. `r geometry_interpretation` The weights describe how cross-validation uses the two representations; they do not identify the generating equation.
@@ -2417,43 +2522,87 @@ print(knitr::kable(gp_tab, row.names = FALSE,
                   "(negative favors NNS).")))
 cat("\n\n")
 row_at <- function(pd, cl) pd[as.character(pd$condition) == cl, ]
+# Per-share verdict of NNS residual sampling against one competitor.
 verdict <- function(pd, cl) {
   row <- row_at(pd, cl)
   if (nrow(row) != 1L) return("")
-  if (row$upper < 0) "NNS lower" else if (row$lower > 0) "NNS higher" else "no difference"
+  if (row$upper < 0) "lower" else if (row$lower > 0) "higher" else "n.s."
 }
-shares_all <- c(0, nl_shares)
-# Smallest share from which NNS is significantly lower at that share and every larger one.
-lower_from <- function(pd, form) {
-  ok <- vapply(shares_all, function(s_) {
-    cl <- if (s_ == 0) "Linear" else cond_label(form, s_, FALSE)
-    row <- row_at(pd, cl)
-    nrow(row) == 1L && row$upper < 0
-  }, logical(1L))
-  tail_ok <- rev(cumprod(rev(ok))) == 1
-  if (!any(tail_ok)) return("none")
-  first <- min(which(tail_ok))
-  if (first == 1L) "every share" else sprintf("%.2f and above", shares_all[first])
-}
-xo <- do.call(rbind, lapply(gen_competitors, function(m) {
-  data.frame(Competitor = m, `Linear (s = 0)` = verdict(gen_paired[[m]], "Linear"),
-             `Quadratic: NNS lower from` = lower_from(gen_paired[[m]], "Quadratic"),
-             `Interaction: NNS lower from` = lower_from(gen_paired[[m]], "Interaction"),
-             check.names = FALSE, stringsAsFactors = FALSE)
-}))
+comp_short <- c("PMM" = "PMM", "CART" = "CART", "Random forest" = "RF",
+                "PMM on NNS score" = "PMM-NNS")
+comp_say <- c("PMM" = "PMM", "CART" = "CART", "Random forest" = "random-forest imputation",
+              "PMM on NNS score" = "PMM on NNS score")
+say_comp <- function(m) unname(ifelse(m %in% names(comp_say), comp_say[m], m))
+dial_conds <- c("Linear", unlist(lapply(c("Quadratic", "Interaction"), function(f) {
+  vapply(nl_shares, function(s_) cond_label(f, s_, FALSE), character(1L))
+})))
+dial_conds <- dial_conds[dial_conds %in% cond_levels]
+vmat <- matrix(unlist(lapply(gen_competitors, function(m) {
+  vapply(dial_conds, function(cl) verdict(gen_paired[[m]], cl), character(1L))
+})), nrow = length(gen_competitors), byrow = TRUE,
+dimnames = list(gen_competitors, dial_conds))
+xo <- data.frame(Competitor = unname(ifelse(gen_competitors %in% names(comp_short),
+                                            comp_short[gen_competitors], gen_competitors)),
+                 vmat, check.names = FALSE, stringsAsFactors = FALSE)
+names(xo) <- c("Competitor", vapply(dial_conds, short_cond, character(1L)))
 print(knitr::kable(xo, row.names = FALSE,
-  caption = paste("Crossover: the smallest nonlinear share from which NNS residual",
-                  "sampling's CRPS is significantly below each competitor's at that share",
-                  "and every larger one (paired intervals that exclude zero).")))
+  caption = paste("NNS residual sampling's CRPS against each competitor at each share of the",
+                  "nonlinearity dial: lower or higher when the paired 95% interval across",
+                  "independent datasets excludes zero; n.s. when it includes zero, which does",
+                  "not establish equivalence. Quad.: quadratic; Int.: interaction, followed",
+                  "by the nonlinear share s.")))
 cat("\n\n")
-all_every <- all(unlist(xo[, -1][, -1]) == "every share")
-crossover_text <- if (all_every) {
-  paste("NNS residual sampling's CRPS is significantly lower than each competitor's at",
-        "every share, including the linear model, so there is no crossover in this design.")
-} else {
-  paste("The table gives, for each competitor, the share from which NNS residual sampling's",
-        "advantage holds at every larger share.")
+# For each form, the shares at which NNS is lower, not significantly different, or higher.
+verdict_names <- c("lower" = "lower", "n.s." = "not significantly different",
+                   "higher" = "higher")
+share_words <- function(m, form) {
+  cls <- vapply(nl_shares, function(s_) cond_label(form, s_, FALSE), character(1L))
+  ok <- cls %in% colnames(vmat)
+  v <- vmat[m, cls[ok]]
+  s_ok <- nl_shares[ok]
+  if (!length(v)) return(NULL)
+  if (length(unique(v)) == 1L) {
+    return(paste0(verdict_names[[v[1]]], if (v[1] == "n.s.") " at any share of the " else
+                    " at every share of the ", tolower(form), " form"))
+  }
+  # Verdicts in the order of the smallest share at which each occurs.
+  labs <- unique(v)
+  parts <- vapply(labs, function(lab) {
+    paste(verdict_names[[lab]], "at", sprintf("s = %s", join_and(sprintf("%.2f", s_ok[v == lab]))))
+  }, character(1L))
+  paste0(if (length(parts) == 2L) paste(parts, collapse = " but ") else join_and(parts),
+         " in the ", tolower(form), " form")
 }
+nl_cols <- setdiff(colnames(vmat), "Linear")
+lower_everywhere <- if (length(nl_cols)) {
+  gen_competitors[apply(vmat[, nl_cols, drop = FALSE] == "lower", 1L, all)]
+} else character(0)
+lin_lower <- gen_competitors[vmat[, "Linear"] == "lower"]
+# Competitors with the same verdicts at every nonlinear share share one sentence.
+rest_comp <- setdiff(gen_competitors, lower_everywhere)
+rest_key <- vapply(rest_comp, function(m) paste(vmat[m, nl_cols], collapse = "|"), character(1L))
+rest_groups <- split(rest_comp, factor(rest_key, levels = unique(rest_key)))
+crossover_text <- paste0(
+  if (length(lower_everywhere)) {
+    paste0("NNS residual sampling's CRPS is significantly lower than that of ",
+           join_and(say_comp(lower_everywhere)), " at every nonlinear share of both forms",
+           if (all(lower_everywhere %in% lin_lower)) " and in the linear condition" else "",
+           if (length(lower_everywhere) == length(gen_competitors) &&
+               all(lower_everywhere %in% lin_lower)) ", so there is no crossover in this design" else "",
+           ". ")
+  } else "",
+  paste(vapply(rest_groups, function(g) {
+    v <- vmat[g[1], nl_cols]
+    paste0("Against ", join_and(say_comp(g)), ", ",
+           if (all(v == "n.s.")) {
+             "no paired interval excludes zero at any nonlinear share"
+           } else if (all(v == "higher")) {
+             "NNS residual sampling's CRPS is significantly higher at every nonlinear share"
+           } else {
+             paste0("NNS residual sampling's CRPS is ",
+                    join_and(c(share_words(g[1], "Quadratic"), share_words(g[1], "Interaction"))))
+           }, ".")
+  }, character(1L)), collapse = " "))
 n_comp <- length(gen_competitors) * length(cond_levels)
 lin_pd <- row_at(gen_paired[["PMM"]], "Linear")
 lin_text <- if (nrow(lin_pd) == 1L) {
@@ -2530,25 +2679,57 @@ if (length(nl_shares)) {
              } else ".", "\n\n"))
 }
 int_noise <- noise_pairs[grepl("^Interaction", noise_pairs)]
+lin_noise <- noise_pairs[grepl("^Linear", noise_pairs)]
 if (length(int_noise) == 1L && "Random forest" %in% gen_competitors) {
   int_base <- noise_base[noise_pairs == int_noise]
-  nns_inc <- gcrps(int_noise, nns_method) / gcrps(int_base, nns_method) - 1
-  rf_inc <- gcrps(int_noise, "Random forest") / gcrps(int_base, "Random forest") - 1
+  inc <- function(m) gcrps(int_noise, m) / gcrps(int_base, m) - 1
+  nns_inc <- inc(nns_method)
+  rf_inc <- inc("Random forest")
+  pmm_inc <- inc("PMM")
   pd_rf <- gen_paired[["Random forest"]]
   before <- row_at(pd_rf, int_base)
   after <- row_at(pd_rf, int_noise)
+  # A thin gap is reported as thin; "costs NNS more" needs at least 1.5 times the increase.
+  cost_text <- if (!is.finite(nns_inc) || !is.finite(rf_inc)) "" else
+    if (nns_inc > rf_inc && (rf_inc <= 0 || nns_inc >= 1.5 * rf_inc)) {
+      paste(" Irrelevant predictors cost NNS more than the forest: Method 1's distance weights",
+            "every coordinate equally, whereas a forest chooses its split variables.")
+    } else if (nns_inc > rf_inc) {
+      paste(" NNS loses only slightly more than the forest, although Method 1's distance",
+            "weights every coordinate equally while a forest chooses its split variables.")
+    } else {
+      paste(" NNS loses no more than the forest, although Method 1's distance weights every",
+            "coordinate equally.")
+    }
+  w_pairs <- list(c(int_base, int_noise))
+  w_where <- "the interaction condition"
+  if (length(lin_noise) == 1L) {
+    w_pairs <- c(w_pairs, list(c("Linear", lin_noise)))
+    w_where <- c(w_where, "the linear condition")
+  }
+  w_from <- vapply(w_pairs, function(p) w_of(p[1]), numeric(1L))
+  w_to <- vapply(w_pairs, function(p) w_of(p[2]), numeric(1L))
+  shift_text <- if (all(is.finite(c(w_from, w_to))) && all(w_to < w_from)) {
+    paste0(" The stack shifts weight to Method 2, whose correlation-weighted index gives ",
+           "predictors unrelated to the response little weight: the Method 1 weight falls ",
+           join_and(sprintf("from %s to %s in %s", fmt2(w_from), fmt2(w_to), w_where)), ".")
+  } else {
+    paste0(" The Method 1 weight moves ",
+           join_and(sprintf("from %s to %s in %s", fmt2(w_from), fmt2(w_to), w_where)), ".")
+  }
   noise_conclusion <- paste0(
-    "In ", cond_words(int_base), ", adding ", p_noise, " irrelevant predictors changes NNS ",
-    "residual sampling's CRPS by ", signed_pct(gcrps(int_noise, nns_method), gcrps(int_base, nns_method)),
-    ", against ", signed_pct(gcrps(int_noise, "Random forest"), gcrps(int_base, "Random forest")),
-    " for random-forest imputation; the paired difference between them moves from ",
+    "In ", cond_words(int_base), ", adding ", p_noise, " irrelevant predictors changes CRPS by ",
+    signed_pct(gcrps(int_noise, nns_method), gcrps(int_base, nns_method)),
+    " for NNS residual sampling, ",
+    signed_pct(gcrps(int_noise, "Random forest"), gcrps(int_base, "Random forest")),
+    " for random-forest imputation and ",
+    signed_pct(gcrps(int_noise, "PMM"), gcrps(int_base, "PMM")), " for PMM",
+    if (is.finite(pmm_inc) && abs(pmm_inc) < 0.01) {
+      ", which barely moves because its regression score gives the irrelevant predictors coefficients near zero"
+    } else "",
+    "; the paired difference between NNS residual sampling and the forest moves from ",
     fmt_pm(before$delta, before$lower, before$upper, 3), " to ",
-    fmt_pm(after$delta, after$lower, after$upper, 3), ", and the Method 1 weight from ",
-    fmt2(w_of(int_base)), " to ", fmt2(w_of(int_noise)), ".",
-    if (nns_inc > rf_inc) {
-      paste(" Method 1's distance weights every coordinate equally, whereas a forest chooses",
-            "its split variables, so irrelevant predictors cost NNS more.")
-    } else "")
+    fmt_pm(after$delta, after$lower, after$upper, 3), ".", cost_text, shift_text)
   cat(noise_conclusion, "\n\n")
 }
 ```
@@ -2592,25 +2773,6 @@ for (j in seq_along(all_crps_methods)) {
 print(knitr::kable(all_crps, digits = 4, row.names = FALSE,
   caption = "Absolute CRPS in every independent-dataset condition (lower is better)."))
 cat("\n\n")
-# Compact headline table: retain linear and strongest interaction, with and
-# without irrelevant predictors (when those conditions are enabled).
-focus <- unique(c("Linear", noise_base, noise_pairs,
-                  if (length(nl_shares)) cond_label("Interaction", mi_share, FALSE)))
-focus <- cond_levels[cond_levels %in% focus]
-focus <- focus[order(match(focus, c("Linear", noise_pairs[grepl("^Linear", noise_pairs)],
-                                  noise_base[grepl("^Interaction", noise_base)],
-                                  noise_pairs[grepl("^Interaction", noise_pairs)])),
-                     na.last = TRUE)]
-focus_methods <- c("PMM", "Random forest", boot_method, nns_method)
-focus_tab <- data.frame(Condition = focus, check.names = FALSE, stringsAsFactors = FALSE)
-for (m in focus_methods) {
-  focus_tab[[m]] <- vapply(focus, function(cl) gcrps(cl, m), numeric(1L))
-}
-print(knitr::kable(focus_tab, digits = 4, row.names = FALSE,
-  col.names = c("Condition", "PMM", "Random forest", "Boot 1-NN", "NNS resid."),
-  caption = paste("Headline CRPS across independent datasets: linear and interaction",
-                  "conditions, with and without irrelevant predictors. Lower is better.")))
-cat("\n\n")
 ```
 
 ```{r gen-ablations, eval=gen_enabled, echo=FALSE, results='asis'}
@@ -2637,7 +2799,7 @@ for (m in abl_gen_methods) {
     v <- gcrps(cl, m)
     row <- row_at(abl_gen_pd[[m]], cl)
     star <- if (nrow(row) == 1L && (row$upper < 0 || row$lower > 0)) "*" else ""
-    if (!is.finite(b) || !is.finite(v)) "" else sprintf("%+.1f%s", 100 * (v / b - 1), star)
+    if (!is.finite(b) || !is.finite(v)) "" else paste0(sub("%", "", signed_pct(v, b), fixed = TRUE), star)
   }, character(1L))
 }
 print(knitr::kable(ag, row.names = FALSE,
@@ -2804,7 +2966,7 @@ The imputation literature judges methods by what they do to the analysis that fo
 - **PMM + correct terms** and **Norm + correct terms**: controls with the true nonlinear terms. Norm draws its parameters from their posterior and imputes from the fitted normal model, so unlike donor methods it can place values beyond the observed responses;
 - **NNS 1-NN bootstrap**: the first `r mi_draws` independently bootstrapped complete donor vectors from the predictive ensemble; each vector is generated using one shared observed-row bootstrap and maximum-order 1-NN. No residual draws are added.
 - **NNS residual (single fit)**: repeated residual draws around one fitted stack, which ignores uncertainty in the fitted signal and is therefore improper;
-- **NNS residual (bootstrap)**: each imputation refits the stack on a bootstrap sample of observed rows and adds a centered local residual from the original cross-fitted pool. The pool already contains signal error, so the bootstrap mainly widens the intervals; whether that improves coverage depends on the bias of the fitted signal at the missing rows;
+- **NNS residual bootstrap**: each imputation refits the stack on a bootstrap sample of observed rows and adds a centered local residual from the original cross-fitted pool. The pool already contains signal error, so the bootstrap mainly widens the intervals; whether that improves coverage depends on the bias of the fitted signal at the missing rows. It bootstraps the residual sampler's signal, not the 1-NN donors;
 - **NNS residual (CV+ centers)**: draws from the CV+ law of Section 3, whose fold-specific centers add model variation and a local bias correction;
 - **Complete data** (before deletion) and **Complete cases** as references. Selection here depends only on the predictors, so complete-case regression coefficients are unbiased, while the complete-case mean is not.
 
@@ -2817,6 +2979,9 @@ cat("The multiple-imputation study did not run in this render (it needs `general
 
 ```{r mi-results, eval=gen_enabled && mi_enabled, echo=FALSE, results='asis'}
 mi_df <- do.call(rbind, mi_rows)
+# Display label only: the simulation keeps its original key, so its cache stays valid.
+# "NNS residual bootstrap" refits the residual sampler; it is not bootstrap 1-NN.
+mi_df$method[mi_df$method == "NNS residual (bootstrap)"] <- "NNS residual bootstrap"
 stopifnot(sum(mi_df$method == boot_method) == 2L * fresh_reps)
 tq <- stats::qt(0.975, mi_df$df)
 mi_df$lower <- mi_df$estimate - tq * mi_df$se
@@ -2831,7 +2996,7 @@ mi_summary <- do.call(rbind, lapply(split(mi_df, list(mi_df$estimand, mi_df$meth
 }))
 mi_order <- c("Complete data", "Complete cases", "PMM", "CART", "Random forest",
               "PMM + correct terms", "Norm + correct terms", boot_method, "NNS residual (single fit)",
-              "NNS residual (bootstrap)", "NNS residual (CV+ centers)", oracle_method)
+              "NNS residual bootstrap", "NNS residual (CV+ centers)", oracle_method)
 mi_table <- function(est) {
   a <- mi_summary[mi_summary$estimand == est, ]
   a <- a[match(intersect(mi_order, a$method), a$method), ]
@@ -2854,17 +3019,24 @@ mi_get <- function(m, field, est = "Interaction coefficient") {
   if (field == "rb") 100 * a$bias / a$truth else a[[field]]
 }
 imp_set <- intersect(c("PMM", "CART", "Random forest", boot_method, "NNS residual (single fit)",
-                       "NNS residual (bootstrap)", "NNS residual (CV+ centers)"),
+                       "NNS residual bootstrap", "NNS residual (CV+ centers)"),
                      mi_summary$method)
 imp_rb <- vapply(imp_set, mi_get, numeric(1L), field = "rb")
 imp_cov <- vapply(imp_set, mi_get, numeric(1L), field = "coverage")
 cc_rb <- mi_get("Complete cases", "rb")
 cc_cov <- mi_get("Complete cases", "coverage")
-nns_set <- intersect(c(boot_method, "NNS residual (single fit)", "NNS residual (bootstrap)",
+nns_set <- intersect(c(boot_method, "NNS residual (single fit)", "NNS residual bootstrap",
                        "NNS residual (CV+ centers)"), imp_set)
+# Short names that keep the two bootstraps apart.
+mi_short <- c("NNS 1-NN bootstrap" = "1-NN bootstrap",
+              "NNS residual (single fit)" = "residual, single fit",
+              "NNS residual bootstrap" = "residual bootstrap",
+              "NNS residual (CV+ centers)" = "residual, CV+ centers",
+              "Random forest" = "random-forest imputation")
+mi_say <- function(m) unname(ifelse(m %in% names(mi_short), mi_short[m], m))
 mi_text <- paste0(
   "For the interaction coefficient, complete-case analysis has relative bias ",
-  sprintf("%.1f%%", cc_rb), " and coverage ", fmt2(cc_cov), ". ",
+  pct1(cc_rb), " and coverage ", fmt2(cc_cov), ". ",
   if (length(imp_rb) && all(imp_rb < 0)) {
     paste0("Every imputation method without the correct terms attenuates the coefficient, by ",
            pct_span(imp_rb), ", with coverage ", span_words(imp_cov), ". ")
@@ -2878,16 +3050,16 @@ mi_text <- paste0(
   } else "",
   if (length(nns_set)) {
     paste0("The NNS variants have relative biases ",
-           join_and(sprintf("%.1f%% (%s)", imp_rb[nns_set],
-                            sub("NNS residual \\((.*)\\)", "\\1", nns_set))),
+           join_and(sprintf("%s (%s)", vapply(imp_rb[nns_set], pct1, character(1L)),
+                            mi_say(nns_set))),
            " and coverage ", join_and(sprintf("%.2f", imp_cov[nns_set])), ". ")
   } else "")
 norm_rb <- mi_get("Norm + correct terms", "rb")
 terms_rb <- mi_get("PMM + correct terms", "rb")
 norm_text <- if (is.finite(norm_rb) && is.finite(terms_rb)) {
-  paste0("With the correct terms, Norm has relative bias ", sprintf("%.1f%%", norm_rb),
+  paste0("With the correct terms, Norm has relative bias ", pct1(norm_rb),
          " and coverage ", fmt2(mi_get("Norm + correct terms", "coverage")),
-         ", against ", sprintf("%.1f%%", terms_rb), " and ",
+         ", against ", pct1(terms_rb), " and ",
          fmt2(mi_get("PMM + correct terms", "coverage")), " for PMM",
          if (abs(norm_rb) < abs(terms_rb) / 2) {
            paste(": given the correct terms, PMM's remaining attenuation comes from drawing",
@@ -2899,13 +3071,40 @@ mean_imp_rb <- vapply(imp_set, mi_get, numeric(1L), field = "rb", est = "Mean of
 mean_imp_cov <- vapply(imp_set, mi_get, numeric(1L), field = "coverage", est = "Mean of Y")
 mean_text_mi <- paste0(
   "For the mean of Y, complete cases have relative bias ",
-  sprintf("%.1f%%", mi_get("Complete cases", "rb", "Mean of Y")), " and coverage ",
+  pct1(mi_get("Complete cases", "rb", "Mean of Y")), " and coverage ",
   fmt2(mi_get("Complete cases", "coverage", "Mean of Y")),
   if (length(mean_imp_rb)) {
     paste0("; the imputation methods without the correct terms have relative biases ",
            span_words(mean_imp_rb, "%.1f%%"), " and coverage ", span_words(mean_imp_cov))
   } else "", ".")
-cat(mi_text, norm_text, "\n\n", mean_text_mi, "\n\n")
+# Which method without the correct terms comes closest to nominal coverage for the mean?
+# A tie names no method.
+mean_cov_ok <- is.finite(mean_imp_cov)
+mean_gap <- abs(mean_imp_cov - 0.95)
+closest <- if (any(mean_cov_ok)) {
+  imp_set[mean_cov_ok & abs(mean_gap - min(mean_gap[mean_cov_ok])) < 1e-9]
+} else character(0)
+mi_mean_text <- ""
+if (length(closest) == 1L) {
+  best_mean <- closest
+  mi_mean_best <- best_mean
+  mi_mean_best_is_nns <- best_mean %in% nns_set
+  mi_mean_best_label <- paste0(if (mi_mean_best_is_nns) "NNS " else "", mi_say(best_mean))
+  other_nns <- setdiff(nns_set, best_mean)
+  mean_detail <- paste0(
+    " (relative bias ", pct1(mean_imp_rb[[best_mean]]), ", coverage ",
+    fmt2(mean_imp_cov[[best_mean]]), ")",
+    if (length(other_nns)) {
+      paste0(", while the ", if (mi_mean_best_is_nns) "other " else "", "NNS variants cover ",
+             range_words(mean_imp_cov[other_nns]))
+    } else "", ".")
+  mi_mean_text <- paste0("Of these, ", mi_mean_best_label, " comes closest to nominal coverage",
+                         mean_detail)
+  mi_mean_conclusion <- paste0("For the mean of Y, ", mi_mean_best_label, " comes closest to ",
+                               "nominal coverage among the imputation methods without the ",
+                               "correct terms", mean_detail)
+}
+cat(mi_text, norm_text, "\n\n", mean_text_mi, mi_mean_text, "\n\n")
 mi_conclusion <- paste(mi_text, norm_text)
 ```
 
@@ -3099,21 +3298,317 @@ cat(sprintf(paste0("In the multivariate example, PMM retains %.1f%% of the margi
   100 * get_v(multi, nns_method, "variance_ratio"), get_v(multi, nns_method, "residual_ratio")))
 ```
 
+```{r conclusion-text, include=FALSE}
+# Conclusion sentences, generated from the results above. Pieces that need
+# Sections 7 to 9 fall back to the fixed-dataset results, or are left out, when
+# those sections did not run.
+n_cond <- if (gen_enabled) length(cond_levels) else 0L
+pct0 <- function(x) sprintf("%.0f%%", 100 * x)
+
+# Point prediction: the gen point table, or the fixed-dataset table as a fallback.
+pt_say <- c("Linear prediction" = "linear prediction",
+            "RF signal + local residuals" = "the random-forest prediction",
+            "NNS.stack M1+M2" = "the stack",
+            "Resid.: uncentered" = "the stack plus its local mean residual",
+            "Resid.: CV+ centers" = "the CV+ law mean",
+            "NNS 1-NN bootstrap" = "the bootstrap 1-NN mean",
+            "PMM" = "the PMM ensemble mean")
+say_pt <- function(m) if (m %in% names(pt_say)) pt_say[[m]] else m
+bias_corrected <- c("Resid.: CV+ centers", "Resid.: uncentered")
+concl_point <- if (gen_enabled) {
+  prmse <- function(cl, m) metric_at(cl, m, "point_rmse", gen_summary, "condition")
+  pt_cands <- setdiff(point_cols, oracle_method)
+  stack_point_below <- sum(vapply(cond_levels, function(cl) {
+    isTRUE(prmse(cl, "NNS.stack M1+M2") < prmse(cl, "PMM"))
+  }, logical(1L)))
+  pt_win <- vapply(cond_levels, function(cl) {
+    v <- vapply(pt_cands, prmse, numeric(1L), cl = cl)
+    if (all(!is.finite(v))) NA_character_ else pt_cands[which.min(v)]
+  }, character(1L))
+  lin_c <- cond_levels[conditions$form[match(cond_levels, conditions$label)] == "Linear"]
+  nl_c <- setdiff(cond_levels, lin_c)
+  set_words <- function(g) {
+    if (length(g) == length(cond_levels)) return("every condition")
+    if (setequal(g, lin_c)) {
+      return(if (length(g) == 1L) "the linear condition" else {
+        paste(if (length(g) == 2L) "both" else paste("all", count_words(length(g))),
+              "linear conditions")
+      })
+    }
+    if (setequal(g, nl_c)) return(paste("all", count_words(length(g)), "nonlinear conditions"))
+    if (length(g) <= 2L) return(phrase_conditions(g))
+    paste(count_words(length(g)), "conditions")
+  }
+  fam <- ifelse(pt_win %in% bias_corrected, "bias-corrected", pt_win)
+  ok <- !is.na(fam)
+  pt_groups <- split(cond_levels[ok], factor(fam[ok], levels = unique(fam[ok])))
+  parts <- vapply(names(pt_groups), function(f) {
+    g <- pt_groups[[f]]
+    if (f != "bias-corrected") return(paste(say_pt(f), "in", set_words(g)))
+    tab <- table(factor(pt_win[g], levels = bias_corrected))
+    tab <- tab[tab > 0]
+    who <- if (length(tab) == 1L) say_pt(names(tab)) else {
+      join_and(sprintf("%s in %s", vapply(names(tab), say_pt, character(1L)),
+                       vapply(as.integer(tab), count_words, character(1L))))
+    }
+    paste0("a bias-corrected NNS mean (", who, ") in ", set_words(g))
+  }, character(1L))
+  paste0("Across ", fresh_reps, " independent datasets, the stack's point RMSE is below the ",
+         "PMM ensemble mean's in ", of_words(stack_point_below, n_cond, "conditions"),
+         if (length(parts)) paste0(", and the lowest point RMSE belongs to ", join_and(parts)) else "",
+         ".")
+} else {
+  winners_sentence("point_rmse", competitor_points,
+                   "point-prediction RMSE on the fixed datasets among methods without extra information",
+                   labels = point_labels)
+}
+
+# Mean recovery: where NNS does not lead.
+stack_mean_wins <- NA_integer_
+concl_mean <- if (gen_enabled) {
+  mean_say <- c("PMM" = "PMM", "Linear prediction" = "linear prediction",
+                "Random forest" = "random-forest imputation",
+                "PMM on NNS score" = "PMM on NNS score", "NNS.stack M1+M2" = "the stack",
+                "NNS 1-NN bootstrap" = "bootstrap 1-NN")
+  say_mean <- function(m) if (m %in% names(mean_say)) mean_say[[m]] else m
+  stack_mean_wins <- sum(mean_winners == "NNS.stack M1+M2")
+  others <- mw_groups[names(mw_groups) != "NNS.stack M1+M2"]
+  who <- join_and(vapply(names(others), function(m) {
+    paste(say_mean(m), "in", count_words(length(others[[m]])))
+  }, character(1L)))
+  paste0(
+    if (stack_mean_wins == 0) {
+      "The stack does not lead on the completed-sample mean: across independent datasets, its "
+    } else "Across independent datasets, the stack's ",
+    "pooled relative RMSE of the mean is the lowest in ",
+    of_words(stack_mean_wins, n_cond, "conditions"),
+    if (length(others)) {
+      paste0(if (stack_mean_wins == 0) "; the lowest belongs to " else "; elsewhere the lowest belongs to ",
+             who)
+    } else "", ".")
+} else {
+  winners_sentence("point_rrmse_pct", mean_competitors,
+                   "pooled relative RMSE of the completed-sample mean on the fixed datasets")
+}
+
+# Bootstrap 1-NN: CRPS against each comparator in both designs.
+boot_say <- c("PMM" = "PMM", "CART" = "CART", "Random forest" = "random-forest imputation",
+              "PMM on NNS score" = "PMM on NNS score",
+              "NNS residual sampling" = "NNS residual sampling")
+say_boot <- function(m) unname(ifelse(m %in% names(boot_say), boot_say[m], m))
+sig_counts <- function(pd) {
+  if (is.null(pd) || !nrow(pd)) return(c(hi = 0L, lo = 0L, n = 0L))
+  c(hi = sum(pd$lower > 0), lo = sum(pd$upper < 0), n = nrow(pd))
+}
+bf <- lapply(boot_paired, sig_counts)
+bg <- if (gen_enabled) lapply(gen_boot_paired, sig_counts) else NULL
+higher_everywhere <- function(m) {
+  f <- bf[[m]]
+  ok <- !is.null(f) && f[["n"]] > 0 && f[["hi"]] == f[["n"]]
+  if (gen_enabled) {
+    g <- bg[[m]]
+    ok <- ok && !is.null(g) && g[["n"]] > 0 && g[["hi"]] == g[["n"]]
+  }
+  ok
+}
+higher_all <- boot_comparators[vapply(boot_comparators, higher_everywhere, logical(1L))]
+rest <- setdiff(boot_comparators, higher_all)
+rest_counts <- if (gen_enabled) bg[rest] else bf[rest]
+where_words <- if (gen_enabled) "independent-dataset conditions" else "fixed-dataset scenarios"
+undecided <- rest[vapply(rest_counts, function(r) r[["hi"]] == 0 && r[["lo"]] == 0, logical(1L))]
+rest_words <- c(
+  if (length(undecided)) {
+    sprintf("no paired interval against %s excludes zero in the %s",
+            join_or(say_boot(undecided)), where_words)
+  },
+  vapply(setdiff(rest, undecided), function(m) {
+    r <- rest_counts[[m]]
+    favors <- c(if (r[["hi"]] > 0) sprintf("%s in %s", say_boot(m), count_words(r[["hi"]])),
+                if (r[["lo"]] > 0) sprintf("bootstrap 1-NN in %s", count_words(r[["lo"]])))
+    sprintf("against %s, the paired intervals favor %s of the %s %s", say_boot(m),
+            join_and(favors), count_words(r[["n"]]), where_words)
+  }, character(1L)))
+boot_crps_words <- paste0(
+  if (length(higher_all)) {
+    paste0("Bootstrap 1-NN's CRPS is significantly higher than that of ",
+           join_and(say_boot(higher_all)), " in ",
+           of_words(length(scen), length(scen), "fixed-dataset scenarios"),
+           if (gen_enabled) paste0(" and ", of_words(n_cond, n_cond, "independent-dataset conditions")) else "")
+  } else "",
+  if (length(rest_words)) {
+    paste0(if (length(higher_all)) "; " else "For bootstrap 1-NN, ",
+           paste(rest_words, collapse = "; "))
+  } else "", ".")
+
+# Bootstrap 1-NN: calibration on the fixed datasets.
+bcov <- vapply(scen, cov_at, numeric(1L), m = boot_method)
+bss <- vapply(scen, ss_at, numeric(1L), m = boot_method)
+bpit <- pit_all$pit[as.character(pit_all$method) == boot_method]
+pit_lo <- if (length(bpit)) mean(bpit < 0.05) else NA_real_
+pit_hi <- if (length(bpit)) mean(bpit > 0.95) else NA_real_
+boot_narrow <- all(is.finite(c(bcov, bss))) && all(bss < 0.9) && all(bcov < 0.85)
+boot_cal_words <- if (all(is.finite(c(bcov, bss)))) {
+  paste0("Its 90% coverage is ", range_words(bcov), " and its spread/skill ", range_words(bss),
+         " on the fixed datasets",
+         if (boot_narrow) {
+           paste0(", so its law is ", if (all(bss < 0.6)) "much " else "", "narrower than its errors")
+         } else "",
+         if (is.finite(pit_lo) && is.finite(pit_hi) && pit_lo > 0.10 && pit_hi > 0.10) {
+           paste0("; its PIT histogram is U-shaped, with ", pct0(pit_lo), " of missing values ",
+                  "below the law's 5% quantile and ", pct0(pit_hi), " above its 95% quantile, ",
+                  "against 5% each for a calibrated law")
+         } else "", ".")
+} else ""
+
+# Bootstrap 1-NN: the idealized rank law at this study's observed-row counts.
+n_obs_masks <- vapply(masks, function(m) sum(!m), numeric(1L))
+rank_p <- function(no, j) (1 - (j - 1) / no)^no - (1 - j / no)^no
+p_first <- mean(vapply(n_obs_masks, rank_p, numeric(1L), j = 1))
+p_top3 <- mean(vapply(n_obs_masks, function(no) 1 - (1 - 3 / no)^no, numeric(1L)))
+var_share <- mean(vapply(n_obs_masks, function(no) 1 - sum(rank_p(no, seq_len(no))^2),
+                         numeric(1L)))
+boot_rank_words <- paste0(
+  if (boot_narrow) "The idealized rank law of Section 3 accounts for this: with " else
+    "Under the idealized rank law of Section 3, with ",
+  "about ", round(mean(n_obs_masks)), " observed rows, a draw uses the nearest donor with ",
+  "probability ", fmt2(p_first), " and one of the three nearest with probability ",
+  fmt2(p_top3),
+  if (boot_narrow) {
+    paste0(", so even if those donors' responses were independent draws from the noise law, ",
+           "the bootstrap law's expected variance would be only about ", pct0(var_share),
+           " of the noise variance")
+  } else "", ".")
+
+# Bootstrap 1-NN: the original univariate examples, when they ran.
+boot_uni_words <- ""
+if (isTRUE(params$original_vignettes) && exists("original_mi_comparison", inherits = FALSE)) {
+  oms <- original_mi_comparison$summary
+  pick <- function(m, field) {
+    v <- oms[[field]][oms$Method == m]
+    if (length(v) == 1L && is.finite(v)) v else NA_real_
+  }
+  b_b <- pick(boot_method, "Between")
+  b_p <- pick("PMM", "Between")
+  if (is.finite(b_b) && is.finite(b_p) && b_b < b_p) {
+    se_smaller <- isTRUE(pick(boot_method, "SE") < pick("PMM", "SE"))
+    no_more_accurate <- isTRUE(pick(boot_method, "Abs. error") >= pick("PMM", "Abs. error"))
+    boot_uni_words <- paste0(
+      "In the original univariate MI example, its between-imputation variance is ",
+      sprintf("%.7f", b_b), " against ", sprintf("%.7f", b_p), " for PMM",
+      if (se_smaller) {
+        paste0(", so its smaller pooled standard error there reflects narrow draws",
+               if (no_more_accurate) ", not greater accuracy" else "")
+      } else "", ".")
+  }
+}
+if (isTRUE(params$original_vignettes) && exists("uni", inherits = FALSE)) {
+  uc <- uni$summary$coverage90[uni$summary$method == boot_method]
+  if (length(uc) == 1L && is.finite(uc)) {
+    boot_uni_words <- paste0(boot_uni_words, if (nzchar(boot_uni_words)) " " else "",
+                             "In the univariate vignette its 90% coverage is ", fmt2(uc), ".")
+  }
+}
+
+# Where the 1-NN donors earn their place: completed-data fidelity across datasets.
+boot_fid_words <- ""
+fid_1nn_majority <- FALSE
+boot_fid_best <- FALSE
+if (gen_enabled) {
+  orr <- function(cl, m) metric_at(cl, m, "mean_residual_variance_ratio", gen_summary, "condition")
+  closer_1nn <- vapply(cond_levels, function(cl) {
+    a <- orr(cl, "NNS 1-NN")
+    r <- orr(cl, nns_method)
+    is.finite(a) && is.finite(r) && abs(a - 1) < abs(r - 1)
+  }, logical(1L))
+  closer_boot <- vapply(cond_levels, function(cl) {
+    a <- orr(cl, "NNS 1-NN")
+    b <- orr(cl, boot_method)
+    is.finite(a) && is.finite(b) && abs(b - 1) < abs(a - 1)
+  }, logical(1L))
+  fid_1nn_majority <- sum(closer_1nn) > n_cond / 2
+  boot_fid_best <- sum(closer_boot) > n_cond / 2
+  int_top <- if (length(nl_shares) && is.finite(mi_share)) {
+    cond_label("Interaction", mi_share, FALSE)
+  } else NA_character_
+  ex <- if (!is.na(int_top) && int_top %in% cond_levels) {
+    c(det = orr(int_top, "NNS 1-NN"), boot = orr(int_top, boot_method), res = orr(int_top, nns_method))
+  } else NULL
+  ex_words <- if (!is.null(ex) && all(is.finite(ex)) && abs(ex[["det"]] - 1) < abs(ex[["res"]] - 1)) {
+    paste0(", for example ", fmt2(ex[["det"]]), " against ", fmt2(ex[["res"]]), " in ",
+           cond_words(int_top), ", with ", fmt2(ex[["boot"]]), " for bootstrap 1-NN")
+  } else ""
+  boot_fid_words <- if (sum(closer_1nn) == 0) {
+    paste("Deterministic 1-NN's oracle residual variance ratio is not closer to one than",
+          "residual sampling's in any independent-dataset condition.")
+  } else {
+    paste0(if (fid_1nn_majority) "Where the 1-NN donors earn their place is completed-data fidelity: " else "",
+           "deterministic 1-NN's oracle residual variance ratio (target 1) is closer to one than ",
+           "residual sampling's in ", of_words(sum(closer_1nn), n_cond, "independent-dataset conditions"),
+           ex_words, ".")
+  }
+  if (!fid_1nn_majority) boot_fid_words <- paste0(toupper(substring(boot_fid_words, 1, 1)),
+                                                  substring(boot_fid_words, 2))
+}
+concl_boot <- paste(Filter(nzchar, c(boot_crps_words, boot_cal_words, boot_rank_words,
+                                     boot_uni_words, boot_fid_words)), collapse = " ")
+
+# The verdict that closes the conclusions.
+resid_beats_boot <- higher_everywhere(nns_method)
+verdict_mech <- if (resid_beats_boot && fid_1nn_majority && !boot_fid_best) {
+  paste("In this study, residual sampling is the better NNS mechanism for conditional",
+        "distributions and deterministic 1-NN the better one for completed-data fidelity;",
+        "bootstrap 1-NN leads on neither.")
+} else if (resid_beats_boot) {
+  paste("In this study, residual sampling, not bootstrap 1-NN, is the better NNS mechanism",
+        "for conditional distributions.")
+} else {
+  "The paired tables above show which mechanism works best for each objective in this design."
+}
+lose_parts <- c(
+  if (gen_enabled && isTRUE(stack_mean_wins == 0)) {
+    "the completed-sample mean, where the stack's pooled RMSE is never the lowest"
+  },
+  if (!is.na(mi_mean_best) && !isTRUE(mi_mean_best_is_nns)) {
+    paste0("multiple-imputation inference on the mean of Y, where ", mi_mean_best_label,
+           "'s intervals come closest to nominal coverage")
+  })
+verdict_obj <- if (length(lose_parts)) {
+  paste0("The NNS advantages are objective-specific and do not extend to ",
+         paste(lose_parts, collapse = ", or to "), ".")
+} else ""
+concl_verdict <- paste(verdict_mech, verdict_obj)
+next_boot_text <- if (boot_narrow) {
+  paste("Bootstrap 1-NN would need a wider donor law, for example a draw among several",
+        "neighbors in each bootstrap sample, before a confirmatory round could test it on",
+        "calibration; bias-corrected centers, from CV+-inspired or uncentered pools, are",
+        "candidates for such a round on new data-generating designs.")
+} else {
+  paste("Bootstrap 1-NN and bias-corrected centers, from CV+-inspired or uncentered pools,",
+        "are candidates for a future confirmatory round on new data-generating designs.")
+}
+```
+
 ## 10. Conclusions, scope and limitations
 
 **The imputation method should be determined by what statistical information we are trying to recover.** A single NNS architecture, built from native regression, partial-moment probability and inverse-sampling primitives, returns the fitted conditional signal when the objective is prediction or the mean, and can either sample a local residual law or bootstrap maximum-order 1-NN donors when the objective is a conditional distribution. Neither stochastic construction requires the practitioner to supply the quadratic or interaction terms of the generating equation.
 
-**Conditional distributions.** `r concl_crps` `r boot_fixed_text`
+**Point prediction.** `r concl_point`
+
+**Mean recovery.** `r concl_mean`
+
+**Conditional distributions.** `r concl_crps` `r concl_pmm_nns`
+
+**Bootstrap 1-NN.** `r concl_boot`
 
 **Calibration.** `r concl_cal` The two targets of distributional imputation, a calibrated predictive law and completed-data fidelity, ask for different residual scales, and the choice belongs to the objective.
 
 **What the ablations show.** `r concl_abl` `r gen_abl_text`
 
-**Generalization.** `r gen_conclusion` `r noise_conclusion` `r gen_boot_conclusion`
+**Generalization.** `r gen_conclusion` `r noise_conclusion`
 
-**Downstream inference.** `r mi_conclusion`
+**Downstream inference.** `r mi_conclusion` `r mi_mean_conclusion`
 
-**Adaptation.** Average Method 1 weights are `r weight_pct("Linear")`, `r weight_pct("Quadratic")` and `r weight_pct("Interaction")` in the linear, quadratic and interaction scenarios: the stack changes its reliance on the two representations without a user-specified functional form.
+**Adaptation.** `r concl_adapt`
 
 | Objective | NNS mechanism | Interpretation |
 |:--|:--|:--|
@@ -3125,7 +3620,7 @@ cat(sprintf(paste0("In the multivariate example, PMM retains %.1f%% of the margi
 
 Table: One architecture, different statistical targets.
 
-Predictive mean matching remains a strong general-purpose benchmark when its fitted score represents the conditional law. The original NNS 1-NN configuration preserves the observed donor geometry. Its bootstrapped version is a distinct stochastic predictive law, evaluated on equal footing with the residual sampler. Residual sampling reduces donor signal mismatch but can introduce fitted-signal error and excessive dispersion; the results determine which mechanism works best for each objective.
+Predictive mean matching remains a strong general-purpose benchmark when its fitted score represents the conditional law. The original NNS 1-NN configuration preserves the observed donor geometry. Its bootstrapped version is a distinct stochastic predictive law, evaluated on equal footing with the residual sampler. Residual sampling reduces donor signal mismatch but can introduce fitted-signal error and excessive dispersion. `r concl_verdict`
 
 ### Scope and limitations
 
@@ -3139,7 +3634,7 @@ Predictive mean matching remains a strong general-purpose benchmark when its fit
 
 ### Next steps
 
-Bootstrap 1-NN and bias-corrected centers, from CV+-inspired or uncentered pools, are candidates for a future confirmatory round on new data-generating designs. A residual scale or a MAR-weighted pool could be estimated on observed data with a proper score, using missingness-odds weights so that validation represents the missing population. Learning coordinate weights for Method 1's distance by cross-validation, or screening predictors before it, would address irrelevant predictors. Local and donor methods cannot extrapolate into the region where MAR removed the largest responses; a parametric component that can is one remedy. Heteroscedastic and skewed designs would test whether separate lower and upper partial-moment residual laws add value beyond the frequency law, and chained equations would extend the construction to several incomplete variables.
+`r next_boot_text` A residual scale or a MAR-weighted pool could be estimated on observed data with a proper score, using missingness-odds weights so that validation represents the missing population. Learning coordinate weights for Method 1's distance by cross-validation, or screening predictors before it, would address irrelevant predictors. Local and donor methods cannot extrapolate into the region where MAR removed the largest responses; a parametric component that can is one remedy. Heteroscedastic and skewed designs would test whether separate lower and upper partial-moment residual laws add value beyond the frequency law, and chained equations would extend the construction to several incomplete variables.
 
 ## Reproducibility
 
@@ -3181,7 +3676,7 @@ knitr::kable(data.frame(Package = c("R", pkgs),
 To run a quick smoke test rather than the full study:
 
 ```r
-rmarkdown::render("NNS_Objective_Dependent_Imputation_Bootstrap_1NN.Rmd",
+rmarkdown::render("NNS_Objective_Dependent_Imputation.Rmd",
                   params = list(runs = 3, fresh_reps = 2, crps_pmm_draws = 5,
                                 mi_draws = 3, original_vignettes = FALSE))
 ```
@@ -3189,11 +3684,11 @@ rmarkdown::render("NNS_Objective_Dependent_Imputation_Bootstrap_1NN.Rmd",
 To test the other raw-response probability laws without changing any other configuration, rerender separately with the same seeds:
 
 ```r
-rmarkdown::render("NNS_Objective_Dependent_Imputation_Bootstrap_1NN.Rmd",
+rmarkdown::render("NNS_Objective_Dependent_Imputation.Rmd",
                   params = list(sampling_law = "interpolated"),
                   output_file = "NNS_Imputation_Interpolated.html",
                   output_format = "html_document")
-rmarkdown::render("NNS_Objective_Dependent_Imputation_Bootstrap_1NN.Rmd",
+rmarkdown::render("NNS_Objective_Dependent_Imputation.Rmd",
                   params = list(sampling_law = "area"),
                   output_file = "NNS_Imputation_Area.html",
                   output_format = "html_document")
