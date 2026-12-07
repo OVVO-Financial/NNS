@@ -59,6 +59,13 @@ replace the numbered package curriculum.
 7. [Logistic Regression Binary Classification](https://ovvo-financial.github.io/NNS/examples/Logistic_Comparison.html)
 8. [Boston Housing](https://ovvo-financial.github.io/NNS/examples/Boston_Housing.html)
 
+### Objective-dependent imputation
+
+- [Objective-Dependent Imputation with NNS (PDF)](NNS_Objective_Dependent_Imputation.pdf) — matched-mask and independent-dataset comparisons with PMM, CART and random forest, including deterministic and bootstrapped maximum-order 1-NN and stack-based residual sampling.
+- [Complete reproducible R Markdown](NNS_Objective_Dependent_Imputation.Rmd) — the study's code, configurations, scores and inference diagnostics.
+- [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) — choose the configuration according to the statistical target.
+- [Original bootstrap multiple-imputation example](NNS_MI_vs_MICE.md) — illustrative Rubin pooling, not a general coverage guarantee.
+
 ### Machine learning
 
 1. [Partitional Estimation Using Partial Moments](https://ssrn.com/abstract=3592491)

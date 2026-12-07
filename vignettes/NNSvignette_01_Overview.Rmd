@@ -398,6 +398,10 @@ NNS.caus(mtcars$mpg, mtcars$hp)   # hp -> mpg
 
 ------------------------------------------------------------------------
 
+## 6.4 Objective-dependent imputation
+
+For a continuous response with observed predictors, choose the NNS configuration by the statistical objective: `NNS.stack` for the conditional expectation or a validated aggregate mean, maximum-order 1-NN for single-completion data reconstruction, stack plus cross-fitted residual sampling for conditional predictive distributions, and bootstrap maximum-order 1-NN for multiple imputation subject to inferential validation. These are different objectives, not interchangeable defaults. [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) provides the decision table; see the [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd) and the [regression vignette](NNSvignette_07_Clustering_and_Regression.html#imputation).
+
 # 7. Time Series & Forecasting
 
 **Headers.**

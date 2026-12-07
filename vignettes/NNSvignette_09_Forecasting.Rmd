@@ -210,6 +210,8 @@ The extension to a generalized multivariate instance is provided in the followin
 
 -   [Multivariate Time Series Forecasting: Nonparametric Vector Autoregression Using NNS](https://doi.org/10.2139/ssrn.3489550)
 
+**Missing-data scope.** The [book's objective-dependent imputation framework](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) and [comparative study](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) assume independent rows, a continuous response and fully observed predictors. Time-series imputation additionally requires time-respecting training, validation and resampling to prevent look-ahead leakage; the reported independent-row bootstrap is not a time-series coverage guarantee.
+
 # References
 
 If the user is so motivated, detailed arguments and proofs are provided within the following:

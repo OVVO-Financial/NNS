@@ -170,6 +170,8 @@ For example, when ascertaining the probability of an increase in $A$ given an in
 
 $$P(A|B)=\frac{Co.UPM(0,A,B,0,0)}{UPM(0,0,B)}$$
 
+**Application to imputation.** The degree-zero ratio supplies the empirical frequency law for sampling a local residual pool; degree-one area ratios have a different interpretation. See [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) and the [sampling vignette](NNSvignette_05_Sampling.html#conditional-residual-sampling) for combining conditional signal estimation with residual dispersion.
+
 # References
 If the user is so motivated, detailed arguments and proofs are provided within the following:
 

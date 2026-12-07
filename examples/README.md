@@ -32,3 +32,7 @@ stated validation protocol.
 See [`index.md`](index.md) for applied studies, comparison papers, and extended
 examples. Those applications supplement rather than replace the canonical
 numbered curriculum.
+
+## Objective-dependent imputation
+
+See the [book's objective-selection framework](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation), [comparative PDF report](NNS_Objective_Dependent_Imputation.pdf) and [full R Markdown implementation](NNS_Objective_Dependent_Imputation.Rmd). The original [bootstrap multiple-imputation example](NNS_MI_vs_MICE.md) remains a distinct illustration; see the report for repeated-dataset bias and coverage results.

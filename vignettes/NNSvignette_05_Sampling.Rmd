@@ -196,6 +196,25 @@ head(data.frame(check.names = FALSE, cbind("original x" = sort(x), degree.0.samp
 #> 9.090909%       -0.5403627
 ```
 
+## Conditional residual sampling {#conditional-residual-sampling}
+
+The sampling primitives above describe how to draw from a specified distribution. For missing-response imputation, the required distribution is conditional on the observed predictors, not the unconditional response distribution. See [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) for the common decision table.
+
+To construct a conditional predictive law without specifying the nonlinear functional form, the accompanying study combines the M1+M2 `NNS.stack` signal with a sampled residual:
+
+$Y_i^{\mathrm{imp}} = \widehat\mu_{\mathrm{NNS.stack}}(X_i) + \widetilde\epsilon_i^*.$
+
+1. Fit `NNS.stack(method = c(1, 2), stack = FALSE)` on the observed predictor-response rows and predict the missing rows.
+2. Cross-fit the same model on observed rows to form out-of-fold residuals (each residual is evaluated on a row excluded from its training fit).
+3. At each missing predictor location, find the nearest observed residual rows using the training-range-normalized NNS blended distance. Center the residual pool and draw from its empirical degree-zero frequency law.
+4. Add the sampled residual to the stack prediction. For a conditional expectation or mean-only objective, retain the fitted prediction without a residual draw.
+
+The reported implementation uses five outer folds and 20 residual neighbors, fixed before the benchmark. Exact degree-zero frequency inversion uniformly selects a residual pool member; a direct uniform percentile passed to the interpolating degree-zero `LPM.VaR` induces a different law. Degree-one inverse area ratios are not frequency quantiles. Centering preserves the fitted signal in expectation, but does not remove signal bias. The procedure is a wrapper around existing NNS functions, not a new exported routine.
+
+Across 30 independent datasets, the centered residual sampler matches PMM closely under linearity and has lower CRPS under the tested nonlinear interactions. Global and Gaussian residual ablations improve on local empirical residual sampling in the tested homoscedastic design, so localization is not claimed to be universally superior. Bootstrapped 1-NN remains a separate observed-response donor construction, with much narrower predictive laws in this study. Conditional predictive calibration, completed-data fidelity and downstream inferential coverage must be evaluated separately.
+
+For the complete executable workflow, paired CRPS comparisons, calibration checks, ablations and multiple-imputation study, see the [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd). The original donor examples remain in the [regression vignette](NNSvignette_07_Clustering_and_Regression.html#imputation); the ordinary row bootstrap example is [here](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_MI_vs_MICE.md), distinct from time-series maximum entropy bootstrapping below.
+
 # Simulation
 
 ## Bootstrapping (**`NNS.meboot`**)
