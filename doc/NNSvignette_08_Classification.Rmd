@@ -109,8 +109,6 @@ Compare original labels after decoding when a classifier's API returns labels.
 
 -   `extreme` will use the maximum or minimum `threshold` obtained, and may result in errors if that threshold cannot be eclipsed by subsequent iterations.
 
-**Missing-data scope.** The [book's objective-dependent imputation framework](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) and [comparative study](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) concern a continuous response with fully observed predictors. They do not establish performance for missing class labels or categorical multiple imputation; those require their own validation of class probabilities and downstream decisions.
-
 # References
 
 If the user is so motivated, detailed arguments further examples are provided within the following:

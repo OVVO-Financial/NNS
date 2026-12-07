@@ -506,8 +506,6 @@ hist(X_minmax[,2],
 
 ---
 
-**Missing-data application.** If the response alone is incomplete, fit preprocessing and imputation using the information available at training time. The [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) distinguishes estimating a conditional mean from reconstructing observed-value donors or predictive distributions; the study does not validate imputation of multiple incomplete predictors.
-
 # References
 
 If the user is so motivated, detailed arguments further examples are provided within the following:

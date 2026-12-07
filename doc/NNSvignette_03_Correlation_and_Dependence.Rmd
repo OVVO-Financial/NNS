@@ -142,8 +142,6 @@ NNS.copula(cbind(x, y, z), plot = TRUE, independence.overlay = TRUE)
 ```
 
 
-**Application to imputation.** Completed-data fidelity includes directional co-partial moments between predictors and the response, not just marginal variances. The [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd) compares these diagnostics separately from predictive-law accuracy; see [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) for selecting an imputation configuration.
-
 # References
 If the user is so motivated, detailed arguments and proofs are provided within the following:
 

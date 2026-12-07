@@ -207,8 +207,6 @@ Further, we can assign clusters to non dominated constituents and represent the 
 NNS.SD.cluster(cbind(x1, x2, x3, x4, x5, x6, x7, x8), degree = 1, dendrogram = TRUE)
 ```
 
-**Application to imputation.** Marginal distribution agreement need not preserve predictor-response dependence or calibrate conditional predictive distributions. The [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd) uses CRPS, quantiles, variance and directional co-partial moments as distinct criteria; see [Book: objective-dependent imputation](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html#objective-dependent-imputation) for the corresponding configurations.
-
 # References {#references}
 
 If the user is so motivated, detailed arguments and proofs are provided within the following:
