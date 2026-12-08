@@ -74,6 +74,8 @@ NNS.reg(z, g, order = "max", plot = FALSE, ncores = 1)
 ## Inter/Extrapolation
 `NNS.reg` can inter- or extrapolate any point of interest.  The **`NNS.reg(x, y, point.est = ...)`** parameter permits any sized data of similar dimensions to $x$ and called specifically with **`NNS.reg(...)$Point.est`**.
 
+Beyond the first or last univariate regression point, the fit continues linearly from that point along the rise over the run of the two nearest regression segments (see the Details of `?NNS.reg`). Extrapolated values carry no general accuracy guarantee; validate them on held-out boundary data.
+
 
 ## NNS Dimension Reduction Regression
 `dim.red.method = "cor"` builds a signed synthetic predictor from the selected correlations. For a continuous response, `$equation` reports its coefficients and denominator. The response is fitted as a nonlinear function of that index; the index itself is not a linear prediction equation for the response.
