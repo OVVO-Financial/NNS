@@ -122,7 +122,14 @@ With `smooth = FALSE`, if \(x\in[c_j,c_{j+1}]\), the NNS regression-point predic
 
 The two coefficients are nonnegative and sum to one **inside** the segment. Thus the prediction is continuous across the distinct regression points and uses a local convex combination of their response coordinates. The resulting function is piecewise linear, not a local least-squares polynomial fitted separately inside each cell.
 
-For \(x<c_1\) or \(x>c_J\), the current routine extends the first or last segment linearly. This is *extrapolation*, not interpolation: the coefficients need not stay between zero and one, and small differences between noisy endpoint observations can produce unstable slopes. The optional `smooth = TRUE` instead fits a smoothing spline through the regression points; it is a different prediction operator, with its smoothing parameter tied to an internal dependence measure.
+For \(x<c_1\) or \(x>c_J\), the current routine continues the fit linearly from the endpoint regression point along a boundary trend,
+
+\[
+\hat f_n(x)=r_J+(x-c_J)\,b_{\mathrm{upper}},\qquad
+b_{\mathrm{upper}}=\frac{\sum_{k\in S}(r_{k+1}-r_k)}{\sum_{k\in S}(c_{k+1}-c_k)},
+\]
+
+where \(S\) holds the two segments nearest the upper boundary whose runs are numerically resolvable, and symmetrically below \(c_1\). The ratio of summed rises to summed runs weights each segment's slope by its horizontal span; for two adjacent segments it is the slope of the chord from \((c_{J-2},r_{J-2})\) to \((c_J,r_J)\). A segment whose run is at most \(64\,\epsilon\max(\max_j|c_j|,\,c_J-c_1)\), with \(\epsilon\) the machine epsilon, joins two numerically indistinguishable points, such as a partition centre one rounding error from the training extreme; it is passed over rather than allowed to divide a response difference by a rounding error. One resolvable segment supplies its own slope, and none gives a constant extension. This is *extrapolation*, not interpolation: the coefficients need not stay between zero and one, the anchor and the trend inherit the noise of the outer regression points, and errors grow with the distance from the support. The optional `smooth = TRUE` instead fits a smoothing spline through the regression points; it is a different prediction operator, with its smoothing parameter tied to an internal dependence measure.
 
 ### A reproducible illustration
 

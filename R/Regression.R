@@ -349,6 +349,74 @@
             row.names = c(NA_integer_, -length(columns[[1L]])))
 }
 
+# Boundary trend for extrapolation ---------------------------------------------
+#
+# Beyond the regression points the piecewise-linear fit continues along a
+# boundary trend, anchored at the boundary regression point:
+#
+#   right: y_hat = y[n] + (x_out - x[n]) * upper.slope
+#   left:  y_hat = y[1] + (x_out - x[1]) * lower.slope
+#
+# so the extension meets the fitted function at both boundaries. Each boundary
+# slope is the rise over the run of the regression segments nearest that
+# boundary, sum(dy) / sum(dx) over the selected segments, which is the
+# horizontal-span-weighted average of their slopes. This restores the
+# multiple-segment (two-coefficient) extrapolation of NNS <= 13.0, which
+# averaged the last / first two *distinct* coefficients. Here segments are
+# taken by their proximity to the boundary, so equal slopes on separate
+# segments both count.
+#
+# Starting at the boundary and moving inward, a segment is skipped when its
+# rise or run is not finite, or when its run is not numerically resolvable at
+# the scale of the coordinates: dx <= 64 * eps * max(max|x|, max(x) - min(x)).
+# Regression points that close are the same location up to rounding (for
+# example a partition centre one ulp from the training extreme), and their
+# rise would otherwise be divided by ~1e-16. The search stops after
+# .nns_reg_boundary_segments usable segments; one usable segment gives its own
+# slope, and none (or a non-finite aggregate) gives a zero slope.
+#
+# These boundary trends are used only beyond the regression points. Inside
+# them the fit interpolates, and the derivative table keeps every segment's
+# own local slope, however short the segment.
+#
+# NNS-python's nns._reg_engine implements the same estimator.
+.nns_reg_boundary_segments <- 2L
+
+.nns_reg_boundary_tolerance <- function(x) {
+  scale <- max(abs(x))
+  span <- x[length(x)] - x[1L]
+  if (is.finite(span) && span > scale) scale <- span
+  64 * .Machine$double.eps * scale
+}
+
+# x must be sorted and finite, as regression points are. The rises and runs
+# are accumulated nearest segment first with plain double additions, so the
+# result does not depend on long-double sum() and matches NNS-python exactly.
+.nns_reg_boundary_slope <- function(x, y, side = c("lower", "upper"),
+                                    segments = .nns_reg_boundary_segments,
+                                    tol = .nns_reg_boundary_tolerance(x)) {
+  side <- match.arg(side)
+  n <- length(x)
+  if (n < 2L) return(0)
+  idx <- if (side == "upper") (n - 1L):1L else seq_len(n - 1L)
+  rise <- 0
+  run <- 0
+  used <- 0L
+  for (i in idx) {
+    dx <- x[i + 1L] - x[i]
+    dy <- y[i + 1L] - y[i]
+    if (is.finite(dx) && is.finite(dy) && dx > tol) {
+      rise <- rise + dy
+      run <- run + dx
+      used <- used + 1L
+      if (used >= segments) break
+    }
+  }
+  if (!used) return(0)
+  slope <- rise / run
+  if (is.finite(slope)) slope else 0
+}
+
 .nns_reg_predict_univariate <- function(xout, rp, smooth = FALSE,
                                         is.class = FALSE,
                                         class.values = NULL,
@@ -367,12 +435,12 @@
     left <- xout < min(rp$x)
     right <- xout > max(rp$x)
     if (any(left)) {
-      slope <- (rp$y[2L] - rp$y[1L]) / (rp$x[2L] - rp$x[1L])
+      slope <- .nns_reg_boundary_slope(rp$x, rp$y, "lower")
       pred[left] <- rp$y[1L] + (xout[left] - rp$x[1L]) * slope
     }
     if (any(right)) {
       n <- nrow(rp)
-      slope <- (rp$y[n] - rp$y[n - 1L]) / (rp$x[n] - rp$x[n - 1L])
+      slope <- .nns_reg_boundary_slope(rp$x, rp$y, "upper")
       pred[right] <- rp$y[n] + (xout[right] - rp$x[n]) * slope
     }
   }
@@ -608,7 +676,7 @@
 #'
 #'  \item{\code{"equation"}} gives the synthetic predictor coefficients in dimension reduction. Its last row gives the denominator, the number of nonzero coefficients. \code{x.star} gives the synthetic predictor for the training rows. Both fields are \code{NULL} for a single encoded predictor column;
 #'
-#'  \item{\code{"derivative"}} for the coefficient of the \code{x} and its applicable range;
+#'  \item{\code{"derivative"}} for the coefficient of the \code{x} and its applicable range: the local slope of each regression segment, not the boundary trend used for extrapolation (see Details);
 #'
 #'  \item{\code{"Point.est"}} for the predicted value generated;
 #'  
@@ -657,7 +725,7 @@
 #' 
 #' The default partition order combines a finite-partition dependence score with the average of the duplicated-predictor copula score under both response orientations. This complexity heuristic is invariant to reflecting the response; the underlying directional dependence and copula definitions are unchanged. A supplied order bypasses this heuristic.
 #' 
-#' Univariate regression linearly interpolates the selected regression points and extends the first or last segment beyond their range (unless a smoothing spline is requested). Endpoint slopes can be unstable with sparse or noisy boundary points. Multivariate distance weighting is a weighted average of regression-point responses, so it does not automatically continue a trend outside the training support. Neither construction supplies a general extrapolation guarantee. With the default \code{n.best = NULL}, purely categorical predictors use exact observed joint cells, and an unobserved joint combination uses its nearest cells. An explicit \code{n.best} weights that many nearest cells, as for numeric predictors. A declared factor level with no training rows is accepted in \code{point.est} and is placed by the same distance rule. A coordinate with exactly two observed values retains both terminal cells, including a dummy column in a mixed design. Other finite-order numeric coordinates retain interval cells; \code{order = "max"} uses exact joint support.
+#' Univariate regression linearly interpolates the selected regression points. Beyond them (unless a smoothing spline is requested) it extends a boundary trend from the boundary regression point, \eqn{\hat y = y_n + (x - x_n) b_{upper}}{yhat = y[n] + (x - x[n]) * b.upper} on the right and \eqn{\hat y = y_1 + (x - x_1) b_{lower}}{yhat = y[1] + (x - x[1]) * b.lower} on the left, so the extension meets the fitted function at both boundaries. Each boundary slope is the rise over the run of the two regression segments nearest that boundary, \eqn{b = \sum \Delta y / \sum \Delta x}{b = sum(diff(y)) / sum(diff(x))}, which is the horizontal-span-weighted average of their slopes (for two adjacent segments, the slope of the chord through the outer three regression points); equal slopes on separate segments both count. Moving inward from the boundary, segments whose rise or run is not finite, or whose run is at most \code{64 * .Machine$double.eps * max(max(abs(x)), diff(range(x)))} over the regression-point coordinates (a numerically indistinguishable pair of points, such as a partition centre one ulp from the training extreme), are skipped. One usable segment supplies its own slope; none gives a constant extension. The \code{derivative} table and the \code{gradient} column report each segment's own local slope inside the regression points, which can be extreme on a very short segment; the boundary trend is a separate estimate used only outside them. Extrapolation extends the fitted boundary trend into a region without data: it has no general accuracy guarantee and its error grows with the distance from the support. Multivariate distance weighting is a weighted average of regression-point responses, so it does not automatically continue a trend outside the training support. With the default \code{n.best = NULL}, purely categorical predictors use exact observed joint cells, and an unobserved joint combination uses its nearest cells. An explicit \code{n.best} weights that many nearest cells, as for numeric predictors. A declared factor level with no training rows is accepted in \code{point.est} and is placed by the same distance rule. A coordinate with exactly two observed values retains both terminal cells, including a dummy column in a mixed design. Other finite-order numeric coordinates retain interval cells; \code{order = "max"} uses exact joint support.
 #' 
 #' Classification forms an indicator for each observed class, retains the empirical class frequencies in each predictor cell, and interpolates or distance-weights those probability vectors. Class labels never enter numeric interpolation. \code{Point.probabilities}, \code{Fitted.probabilities}, and \code{RPM.probabilities} expose the corresponding vectors. Tied class decisions follow first appearance in the training response. Factor and character responses return one-based numeric codes for the labels in \code{class.levels}. Factor labels follow their declared order. Character labels are sorted. Numeric and logical responses retain their supplied values. For dimension reduction, one signed NNS index is fitted per class indicator, and the resulting probabilities are normalized across classes; \code{equation} is then a list indexed by class. \code{confidence.interval} returns \code{Prediction.set}, the smallest leading set of classes attaining the requested estimated probability mass. These are descriptive probability sets, not calibrated coverage guarantees; nominal classes have no numeric prediction interval.
 #'
