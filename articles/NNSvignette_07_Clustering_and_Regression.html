@@ -338,6 +338,11 @@ parameter permits any sized data of similar dimensions to
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 and called specifically with
 <strong><code>NNS.reg(...)$Point.est</code></strong>.</p>
+<p>Beyond the first or last univariate regression point, the fit
+continues linearly from that point along the rise over the run of the
+two nearest regression segments (see the Details of
+<code><a href="../reference/NNS.reg.html">?NNS.reg</a></code>). Extrapolated values carry no general accuracy
+guarantee; validate them on held-out boundary data.</p>
 </div>
 <div class="section level3">
 <h3 id="nns-dimension-reduction-regression">NNS Dimension Reduction Regression<a class="anchor" aria-label="anchor" href="#nns-dimension-reduction-regression"></a>

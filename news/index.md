@@ -24,6 +24,41 @@ CRAN release: 2026-10-30
 
 ### Regression, classification, and derivatives
 
+- Univariate `NNS.reg` again extrapolates along a boundary trend from
+  more than one regression segment, as NNS 13.0 and earlier did: beyond
+  the regression points the fit continues from the fitted endpoint along
+  the rise over the run of the two segments nearest that boundary. NNS
+  14.0-14.2 extended only the first or last segment, so a regression
+  point one rounding error from a boundary divided a response difference
+  by about 1e-16: with quantized predictors whose
+  `dim.red.method = "equal"` index splits by one ulp at its maximum,
+  `NNS.reg(..., order = "max")` and
+  `NNS.stack(..., method = 2, order = "max")` predicted 2.4e14 for a
+  response near 3 (now 3.23). Segments are taken by proximity to the
+  boundary, so equal slopes on separate segments both count (13.0
+  averaged the last two *distinct* coefficients); they are weighted by
+  their runs; and a segment whose run is at most
+  `64 * .Machine$double.eps * max(max(abs(x)), diff(range(x)))` is
+  passed over. In 36 simulated designs scored on held-out boundary
+  queries, the two-segment trend had a lower RMSE than the single
+  segment in 28 (median ratio 0.48) and than the 13.0 rule in 27 (median
+  ratio 0.78); the single segment stayed more accurate on coarsely
+  compressed predictors without near-coincident points. In a
+  reconstruction of the quantization stress test (predictors rounded to
+  grids from 1/4 to 1/100, 100 seeds), equal-weight `order = "max"` fits
+  with the 14.2 rule failed on up to 0.17% of held-out rows on the 1/5,
+  1/10 and 1/20 grids, with errors up to 3e15; the new trend had no
+  failures in any configuration. The scripts and full results are in
+  `tools/boundary-extrapolation` in the source repository. In-range
+  fits, the `derivative` table and `gradient` column, smoothing splines,
+  multivariate regression, classification and `NNS.ARMA` are unchanged.
+  Dimension-reduction fits, `NNS.stack` Method 2 and single-predictor
+  Method 1 (fold scoring and final fit), `NNS.boost` and `NNS.VAR` where
+  they use those fits (including `NNS.boost`’s single-predictor learners
+  and `NNS.VAR`’s threshold scoring and leading-gap fills), and
+  `NNS.CDF(type = "hazard")` at a `target` outside the data change
+  wherever they evaluate beyond the regression points. NNS-python
+  implements the same estimator bit for bit.
 - `NNS.reg` and `NNS.stack` accept `type = "REG"` to select numeric
   regression explicitly. Forecasting, derivative, and hazard-smoothing
   helpers use this contract even when a response has only two values;

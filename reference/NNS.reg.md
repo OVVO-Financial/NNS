@@ -239,7 +239,8 @@ values:
   rows. Both fields are `NULL` for a single encoded predictor column;
 
 - `"derivative"` for the coefficient of the `x` and its applicable
-  range;
+  range: the local slope of each regression segment, not the boundary
+  trend used for extrapolation (see Details);
 
 - `"Point.est"` for the predicted value generated;
 
@@ -318,21 +319,38 @@ copula definitions are unchanged. A supplied order bypasses this
 heuristic.
 
 Univariate regression linearly interpolates the selected regression
-points and extends the first or last segment beyond their range (unless
-a smoothing spline is requested). Endpoint slopes can be unstable with
-sparse or noisy boundary points. Multivariate distance weighting is a
-weighted average of regression-point responses, so it does not
-automatically continue a trend outside the training support. Neither
-construction supplies a general extrapolation guarantee. With the
-default `n.best = NULL`, purely categorical predictors use exact
-observed joint cells, and an unobserved joint combination uses its
-nearest cells. An explicit `n.best` weights that many nearest cells, as
-for numeric predictors. A declared factor level with no training rows is
-accepted in `point.est` and is placed by the same distance rule. A
-coordinate with exactly two observed values retains both terminal cells,
-including a dummy column in a mixed design. Other finite-order numeric
-coordinates retain interval cells; `order = "max"` uses exact joint
-support.
+points. Beyond them (unless a smoothing spline is requested) it extends
+a boundary trend from the boundary regression point, \\\hat y = y_n +
+(x - x_n) b\_{upper}\\ on the right and \\\hat y = y_1 + (x - x_1)
+b\_{lower}\\ on the left, so the extension meets the fitted function at
+both boundaries. Each boundary slope is the rise over the run of the two
+regression segments nearest that boundary, \\b = \sum \Delta y / \sum
+\Delta x\\, which is the horizontal-span-weighted average of their
+slopes (for two adjacent segments, the slope of the chord through the
+outer three regression points); equal slopes on separate segments both
+count. Moving inward from the boundary, segments whose rise or run is
+not finite, or whose run is at most
+`64 * .Machine$double.eps * max(max(abs(x)), diff(range(x)))` over the
+regression-point coordinates (a numerically indistinguishable pair of
+points, such as a partition centre one ulp from the training extreme),
+are skipped. One usable segment supplies its own slope; none gives a
+constant extension. The `derivative` table and the `gradient` column
+report each segment's own local slope inside the regression points,
+which can be extreme on a very short segment; the boundary trend is a
+separate estimate used only outside them. Extrapolation extends the
+fitted boundary trend into a region without data: it has no general
+accuracy guarantee and its error grows with the distance from the
+support. Multivariate distance weighting is a weighted average of
+regression-point responses, so it does not automatically continue a
+trend outside the training support. With the default `n.best = NULL`,
+purely categorical predictors use exact observed joint cells, and an
+unobserved joint combination uses its nearest cells. An explicit
+`n.best` weights that many nearest cells, as for numeric predictors. A
+declared factor level with no training rows is accepted in `point.est`
+and is placed by the same distance rule. A coordinate with exactly two
+observed values retains both terminal cells, including a dummy column in
+a mixed design. Other finite-order numeric coordinates retain interval
+cells; `order = "max"` uses exact joint support.
 
 Classification forms an indicator for each observed class, retains the
 empirical class frequencies in each predictor cell, and interpolates or

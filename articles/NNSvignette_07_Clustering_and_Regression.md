@@ -284,6 +284,13 @@ NNS.reg(z, g, order = "max", plot = FALSE, ncores = 1)
 similar dimensions to $`x`$ and called specifically with
 **`NNS.reg(...)$Point.est`**.
 
+Beyond the first or last univariate regression point, the fit continues
+linearly from that point along the rise over the run of the two nearest
+regression segments (see the Details of
+[`?NNS.reg`](https://OVVO-Financial.github.io/NNS/reference/NNS.reg.md)).
+Extrapolated values carry no general accuracy guarantee; validate them
+on held-out boundary data.
+
 ### NNS Dimension Reduction Regression
 
 `dim.red.method = "cor"` builds a signed synthetic predictor from the
