@@ -131,7 +131,7 @@ plot(x, y, pch = 1, col = "steelblue", cex = 1.5, lwd = 2,
 points(x[miss], y_hat_uni, col = "red", pch = 15, cex = 1.3)
 
 legend("topleft",
-       legend = c("Observed", "Imputed (NNS 1-NN)"),
+       legend = c("Complete data", "Imputed (NNS 1-NN)"),
        col    = c("steelblue", "red"),
        pch    = c(1, 15),
        pt.lwd = c(2, NA),
@@ -186,7 +186,7 @@ points(which(miss), y_hat_mv, pch = 15, col = "red", cex = 1.2)
 
 # Legend
 legend("topleft",
-       legend = c("Observed", "Imputed (NNS 1-NN)"),
+       legend = c("Complete data", "Imputed (NNS 1-NN)"),
        col    = c("steelblue", "red"),
        pch    = c(1, 15),
        pt.lwd = c(2, NA),
