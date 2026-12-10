@@ -6,6 +6,8 @@ This example retains the original bootstrapped NNS nearest-neighbor donor config
 
 The [comparative study (PDF)](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) and [reproducible R Markdown](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.Rmd) evaluate prediction, data reconstruction and inference across separate simulations. The original 1-NN procedure is distinct from the stack-plus-cross-fitted-residual predictive-law construction evaluated in that study.
 
+For repeated-sample evidence, the [chained-equations multiple-imputation benchmark](NNS_FCS_MI_vs_MICE_benchmark.md) compares a different NNS procedure with `mice` PMM, CART and random forests over 30 independent datasets with multivariate MAR missingness. The NNS imputer cycles `NNS.reg` and `NNS.stack` fits with local out-of-bag residual draws. The benchmark reports bias, RMSE and Rubin's-rules coverage for two regression coefficients and the mean of the response, plus the CRPS of the imputed values. Its executable source is [NNS_FCS_MI_vs_MICE_benchmark.R](NNS_FCS_MI_vs_MICE_benchmark.R).
+
 ## Data-generating process and estimand
 
 Use 100 equally spaced predictors on [0, 10], with response `2 * sin(x) + 0.5 * x + noise` and independent Gaussian noise of standard deviation 0.5. Delete 30 responses completely at random (MCAR). The data seed is 42.
