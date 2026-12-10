@@ -692,17 +692,6 @@ The RPM representation does not make sparse joint neighborhoods disappear. In \(
 
 ---
 
-## Research Context and What the Earlier NNS Papers Establish
-
-Vinod and Viole (2018), *Nonparametric Regression Using Clusters*, developed the historical NNS regression-point and line-segment interpretation, illustrated exact high-order recovery of sampled noiseless functions, and compared finite-sample fits and partial-derivative estimates with kernel methods. Its interpolation property is genuine, but **interpolating observed noisy responses is not the same as consistently estimating their conditional mean**.
-
-Viole's *Partitional Estimation Using Partial Moments* (posted in 2020 and revised in 2021) placed iterated-mean partitions alongside other partition-based estimation techniques and presented multivariate simulation comparisons. Those comparisons are useful empirical evidence for the historical workflows, not proofs that today's automatic `NNS.reg` settings achieve an asymptotic convergence rate. In that study, a simulated response includes an uncentered `runif(n)` term but MSE is reported against the unshifted structural function; the resulting benchmark is not exactly the conditional mean. Keeping the estimand explicit avoids this ambiguity.
-
-Stone (1977), Györfi et al. (2002), and especially Nobel (1996) supply the general regression-consistency context. Nobel directly addresses **data-dependent regression partitions**, including partitions chosen using responses. This supports the mean-reducer NNS architecture *under the stated regularity, complexity, and localization conditions*, while leaving the full implementation-specific tuning and prediction analysis to be checked.
-
-The next theoretical question is stronger than simple feasibility of consistency: can a specified sample-size-dependent NNS order and neighbor policy be shown to adapt to unknown local smoothness or attain a useful oracle risk bound? The current dependence heuristic alone does not establish such an optimality claim.
-
----
 
 ## Practical Perspective on NNS Regression
 
