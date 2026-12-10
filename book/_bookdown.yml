@@ -34,4 +34,5 @@ rmd_files:
   - chapter-26-multivariate-forecasting.Rmd
   - chapter-27-conclusion-and-next-steps.Rmd
   - chapter-28-appendix-notation-and-function-reference.Rmd
+  - references.Rmd
   
