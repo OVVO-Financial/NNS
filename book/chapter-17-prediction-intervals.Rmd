@@ -405,7 +405,7 @@ Neither construction requires choosing a parametric family. Valid claims about f
 
 The regression estimator is developed in Chapter 22. Its fitted location function can be nonlinear and locally adaptive; the current `NNS.reg` interval implementation uses a global residual distribution.
 
-`NNS.reg(..., confidence.interval = ...)` computes two type-8 quantiles of all in-sample residuals and adds the same offsets to every fitted or predicted value. Its band therefore has constant width across predictor locations; it does not estimate partition-specific residual distributions or automatically calibrate conditional coverage under heteroskedasticity. Local or held-out residual calibration is a separate extension.
+`NNS.reg(..., confidence.interval = ...)` computes two type-8 quantiles of all in-sample residuals and adds the same offsets to every fitted or predicted value. Its band therefore has constant width across predictor locations; it does not estimate partition-specific residual distributions or automatically calibrate conditional coverage under heteroskedasticity. Local or held-out residual calibration is a separate extension. Split-conformal prediction [@vovk2005; @lei2018] is the standard held-out version: taking the residual quantiles from a calibration set not used in fitting, with a small finite-sample correction to the quantile level, gives distribution-free marginal coverage for any fitted model, including `NNS.reg`, when the observations are exchangeable.
 
 ```r
 set.seed(12345)

@@ -51,7 +51,7 @@ The parametric Granger approach carries four limitations that are familiar from 
 
 **Model dependence.** Results are sensitive to lag length selection, variable inclusion, and specification choices that the investigator must make before seeing the data.
 
-The directional construction avoids a specified linear response model and parametric error distribution. It still requires choices of lag, partition resolution, and null resampling, and it does not remove the identification or specification questions above. Granger-style predictability can also be studied with nonlinear models; it is not inherently limited to the displayed linear VAR.
+The directional construction avoids a specified linear response model and parametric error distribution. It still requires choices of lag, partition resolution, and null resampling, and it does not remove the identification or specification questions above. Granger-style predictability can also be studied with nonlinear models; it is not inherently limited to the displayed linear VAR. Transfer entropy [@schreiber2000] is a model-free example: it measures how much \(X\)'s past reduces uncertainty about \(Y\)'s next value beyond \(Y\)'s own past, so, unlike the index below, it conditions on own history.
 
 ---
 
