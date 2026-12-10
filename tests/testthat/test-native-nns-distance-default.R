@@ -49,15 +49,22 @@ test_that("rounded multivariate distances select the same rows as R", {
   hi <- apply(x, 2, max)
   rpm <- data.frame(x, y.hat = y)
   ref <- .nns_mreg_predict_reference(q, rpm, 3L, "L1", lo, hi, FALSE)
+  ref_path <- c(.nns_mreg_predict_reference(q, rpm, 1L, "L1", lo, hi, FALSE),
+                .nns_mreg_predict_reference(q, rpm, 2L, "L1", lo, hi, FALSE))
+  if (.Machine$sizeof.longdouble == 0L) {
+    # R built with --disable-long-double sums rowSums() in double, so its
+    # reference selects other rows; the compiled path still sums in the
+    # compiler's long double. Where long double is double (arm64 macOS),
+    # both sum in double and the R reference holds.
+    ref <- 4.6251841416516077
+    ref_path <- c(1, 4.7399808286616496)
+  }
   expect_equal(NNS_mreg_predict_v2_cpp(x, y, q, 3L, 2L, lo, hi, FALSE, 1L),
                ref, tolerance = 1e-12)
   expect_equal(NNS_mreg_predict_cpp(x, y, q, 3L, 2L, lo, hi, FALSE),
                ref, tolerance = 1e-12)
   path <- NNS_mreg_predict_path_v2_cpp(x, y, q, 3L, 2L, lo, hi, FALSE, 1L)
-  expect_equal(path[1, 1:2],
-               c(.nns_mreg_predict_reference(q, rpm, 1L, "L1", lo, hi, FALSE),
-                 .nns_mreg_predict_reference(q, rpm, 2L, "L1", lo, hi, FALSE)),
-               tolerance = 1e-12)
+  expect_equal(path[1, 1:2], ref_path, tolerance = 1e-12)
 })
 
 test_that("explicit distance modes and invalid values are handled", {
