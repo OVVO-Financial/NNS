@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>NNS examples: NNS_FCS_MI_vs_MICE_benchmark</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+<nav class="nns-site-nav">
+  <a href="https://ovvo-financial.github.io/NNS/">NNS home</a>
+  <a href="https://ovvo-financial.github.io/NNS/examples/">Examples</a>
+  <a href="https://ovvo-financial.github.io/NNS/book/">Book</a>
+  <a href="https://github.com/OVVO-Financial/NNS">GitHub</a>
+</nav>
+<h1 id="nns-chained-equations-multiple-imputation-versus-mice">NNS
+Chained-Equations Multiple Imputation versus MICE</h1>
+<h2 id="overview">Overview</h2>
+<p>This benchmark compares a chained-equations (fully conditional
+specification) multiple-imputation procedure built from NNS functions
+with three <code>mice</code> methods: predictive mean matching (PMM),
+CART and random forests. It runs over 30 independent simulated datasets
+with nonlinear and interaction effects, heteroscedastic right-skewed
+noise, irrelevant predictors and non-monotone missingness at random
+(MAR) in two variables. Every method's completed datasets go through the
+same regression and are pooled with Rubin's rules. The comparison
+therefore covers repeated-sample bias, RMSE and confidence-interval
+coverage, plus the accuracy of the imputed values themselves.</p>
+<p>The executable source is <a
+href="NNS_FCS_MI_vs_MICE_benchmark.R">NNS_FCS_MI_vs_MICE_benchmark.R</a>.
+The single-dataset <a href="NNS_MI_vs_MICE.html">worked example</a>
+covers a different NNS procedure, bootstrapped maximum-order 1-NN
+donors, and the <a
+href="NNS_Objective_Dependent_Imputation.pdf">comparative study
+(PDF)</a> evaluates further imputation designs.</p>
+<h2 id="data-generating-process">Data-generating process</h2>
+<p>Each dataset has n = 450 rows; dataset r uses seed
+<code>2026 + 1000 * r</code>.</p>
+<ul>
+<li><code>x1</code>, <code>x2</code>, <code>x3</code>: trivariate normal
+with unit variances and pairwise correlation 0.35.</li>
+<li><code>y = 1 + 0.6*x1 - 0.5*x2 + 0.4*x3 + 0.75*x1*x2 + 0.45*(x3^2 - 1) + e</code>,
+where <code>e = (0.25 + 0.30*abs(x1)) * eta</code> and <code>eta</code>
+is a chi-square(3) variable standardized to mean 0 and variance 1. The
+noise is heteroscedastic and right-skewed.</li>
+<li><code>aux = 0.6*(y - 1.2625) + 0.5*x2 + N(0, 0.6^2)</code>: an
+auxiliary variable that is always observed.</li>
+<li><code>z1</code>, <code>z2</code>, <code>z3</code>: independent
+standard normal variables unrelated to the others.</li>
+</ul>
+<p>Missingness is non-monotone MAR, in two disjoint blocks:</p>
+<ul>
+<li><code>y</code> is missing with probability
+<code>plogis(-1.45 + 0.85*aux - 0.45*x1^2)</code>, which depends only on
+the always-observed <code>aux</code> and <code>x1</code>.</li>
+<li><code>x2</code> is missing only in rows where <code>y</code> is
+observed, with probability
+<code>plogis(-1.45 + 0.75*(y - 1.2625) + 0.45*x3)</code>, which depends
+only on that row's observed <code>y</code> and the always-observed
+<code>x3</code>. The centring uses the population mean of
+<code>y</code>; the sample mean of all responses would include the
+deleted ones.</li>
+</ul>
+<p>The missingness indicators are redrawn until each block has at least
+20 missing cells. Across the 30 datasets, on average 16.5% of
+<code>y</code> values and 18.2% of <code>x2</code> values are missing,
+leaving 65% of rows complete (61% to 70%).</p>
+<h2 id="estimands-and-analysis-model">Estimands and analysis model</h2>
+<p>Each completed dataset is analysed with
+<code>lm(y ~ x1 + x2 + x3 + I(x3^2) + x1:x2)</code> and HC2
+heteroscedasticity-consistent variances. The analysis model contains the
+true mean function, so the targets are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Estimand</th>
+<th style="text-align: right;">True value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Interaction coefficient
+(<code>x1:x2</code>)</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr>
+<td style="text-align: left;">Quadratic coefficient
+(<code>x3^2</code>)</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mean of <code>y</code></td>
+<td style="text-align: right;">1 + 0.75 × 0.35 = 1.2625</td>
+</tr>
+</tbody>
+</table>
+<p>The variance of the mean of <code>y</code> is <code>var(y) / n</code>
+in each completed dataset. Estimates are pooled with Rubin's rules,
+using Barnard–Rubin degrees of freedom for nominal 95% t intervals.</p>
+<h2 id="methods">Methods</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Complete data</td>
+<td style="text-align: left;">The analysis model on the data before
+deletion: a reference for what any method could achieve.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Complete cases</td>
+<td style="text-align: left;">The analysis model on the rows with no
+missing value.</td>
+</tr>
+<tr>
+<td style="text-align: left;">MICE PMM, MICE CART, MICE RF</td>
+<td style="text-align: left;"><code>mice::mice()</code> with
+<code>m = 10</code>, <code>maxit = 5</code> and
+<code>method = "pmm"</code>, <code>"cart"</code> or <code>"rf"</code>.
+The default predictor matrix uses every other variable, including
+<code>z1</code> to <code>z3</code>, to impute each incomplete one.</td>
+</tr>
+<tr>
+<td style="text-align: left;">NNS FCS-MI</td>
+<td style="text-align: left;">The chained-equations imputer
+<code>nns_fcs_mi()</code> defined in the script, with m = 10.</td>
+</tr>
+</tbody>
+</table>
+<p>NNS FCS-MI imputes each completed dataset as follows:</p>
+<ol type="1">
+<li><strong>Predictor screening.</strong> For each incomplete variable,
+compute <code>NNS.dep</code> with every other variable on
+pairwise-complete rows. Keep the variables whose dependence exceeds the
+90th percentile of 12 permutation-null <code>NNS.dep</code> values, and
+always at least two. Each kept variable is weighted by the square root
+of its dependence.</li>
+<li><strong>Initialization.</strong> Fill each missing cell with a
+random draw from the observed values of its variable, as
+<code>mice</code> does.</li>
+<li><strong>Three sweeps.</strong> Each sweep imputes <code>x2</code>
+and then <code>y</code>. Each step fits on a random 63.2% subsample,
+drawn without replacement, of the rows where the variable is observed.
+The other observed rows are out-of-bag (OOB) and supply residuals. The
+first two sweeps fit <code>NNS.reg</code>; the final sweep fits
+<code>NNS.stack</code> (methods 1 and 2,
+<code>dim.red.method = "NNS.dep"</code>, 5 folds).</li>
+<li><strong>Residual draws.</strong> Each missing cell receives its
+fitted value plus one residual from its 15 nearest OOB rows, under a
+weighted, range-scaled distance on the screened predictors. The residual
+is drawn by inverting the empirical distribution of those 15 residuals,
+the degree-0 lower partial moment ratio, with <code>LPM.ratio</code> and
+<code>LPM.VaR</code>.</li>
+</ol>
+<h2 id="metrics">Metrics</h2>
+<ul>
+<li><strong>Bias</strong> and <strong>RelBiasPct</strong>: the mean of
+(pooled estimate − truth) over the 30 datasets, and that bias as a
+percentage of the truth.</li>
+<li><strong>RMSE</strong>: the root mean squared error of the pooled
+estimate.</li>
+<li><strong>Cov95</strong>: the share of the 30 nominal 95% intervals
+that contain the truth.</li>
+<li><strong>CI_Width</strong>: the mean interval width.</li>
+<li><strong>CRPS</strong>: for each dataset, the fair ensemble CRPS of
+the m imputed values of each missing <code>y</code> against its deleted
+true value, averaged over the missing cells. It rewards imputations that
+are both accurate and appropriately dispersed; lower is better.
+<code>NNS_minus_Comp</code> is the mean paired difference across
+datasets (NNS FCS-MI minus the comparator) with a 95% t half-width.</li>
+</ul>
+<h2 id="results">Results</h2>
+<p>Output of the full configuration (30 datasets, m = 10):</p>
+<pre><code>==============================================================================
+MULTIPLE IMPUTATION RESULTS (30 independent datasets, nominal 95% CI)
+==============================================================================
+
+--- Estimand: Interaction (x1:x2) (true = 0.7500) ---
+         Method    Bias RelBiasPct   RMSE Cov95 CI_Width
+  Complete data -0.0032       -0.4 0.0398 0.867   0.1378
+ Complete cases -0.0433       -5.8 0.0606 0.733   0.1569
+       MICE PMM -0.1622      -21.6 0.1706 0.333   0.2769
+      MICE CART -0.0865      -11.5 0.1051 0.800   0.2719
+        MICE RF -0.1566      -20.9 0.1664 0.633   0.3883
+     NNS FCS-MI -0.0720       -9.6 0.0889 0.767   0.2359
+
+--- Estimand: Quadratic (x3^2) (true = 0.4500) ---
+         Method    Bias RelBiasPct   RMSE Cov95 CI_Width
+  Complete data -0.0015       -0.3 0.0194 0.967   0.0828
+ Complete cases -0.0123       -2.7 0.0312 0.867   0.1012
+       MICE PMM -0.0604      -13.4 0.0725 0.733   0.1654
+      MICE CART -0.0499      -11.1 0.0721 0.800   0.1947
+        MICE RF -0.0553      -12.3 0.0759 0.900   0.2417
+     NNS FCS-MI -0.0507      -11.3 0.0641 0.833   0.1773
+
+--- Estimand: Mean of Y (true = 1.2625) ---
+         Method    Bias RelBiasPct   RMSE Cov95 CI_Width
+  Complete data  0.0082        0.7 0.0650 0.967   0.2616
+ Complete cases -0.3902      -30.9 0.3952 0.000   0.2544
+       MICE PMM -0.0036       -0.3 0.0734 0.933   0.2627
+      MICE CART  0.0086        0.7 0.0783 0.933   0.2659
+        MICE RF -0.0114       -0.9 0.0708 0.933   0.2689
+     NNS FCS-MI -0.0103       -0.8 0.0668 0.933   0.2611
+
+--- Missing-Y Predictive Distribution CRPS (lower is better) ---
+     Method Mean_CRPS     NNS_minus_Comp
+   MICE PMM    0.4955 -0.1189 +/- 0.0167
+  MICE CART    0.5028 -0.1262 +/- 0.0234
+    MICE RF    0.4543 -0.0777 +/- 0.0130
+ NNS FCS-MI    0.3766             0.0000</code></pre>
+<p>These tables were generated with NNS 14.3 from the
+<code>NNS-Beta-Version</code> branch, R 4.5.0, <code>mice</code> 3.16.0,
+<code>ranger</code> 0.16.0, <code>MASS</code> 7.3-66 and
+<code>rpart</code> 4.1.27 (x86_64 Linux, reference BLAS). The full run
+takes about 3 minutes.</p>
+<h2 id="interpretation">Interpretation</h2>
+<p><strong>Mean of <code>y</code>.</strong> Complete-case analysis fails
+here: its bias is −0.3902 (−31%), and none of its 30 intervals contains
+the truth, because <code>y</code> is more often missing when
+<code>aux</code>, and so <code>y</code>, is high. All four imputation
+methods remove that bias, each to within one Monte Carlo standard error
+of zero, and each covers 0.933. NNS FCS-MI has the lowest RMSE of the
+imputation methods (0.0668, against 0.0708 to 0.0783 for
+<code>mice</code> and 0.0650 for complete data) and the narrowest
+interval.</p>
+<p><strong>Interaction (<code>x1:x2</code>).</strong> Every imputation
+method attenuates the interaction, by roughly 10% to 22%. These biases
+are 7 to 17 Monte Carlo standard errors from zero, so the attenuation is
+systematic. NNS FCS-MI and MICE CART are the least biased (−0.0720 and
+−0.0865), and NNS FCS-MI has the lowest RMSE (0.0889, against 0.1051 for
+CART), but the bias gap between them is about one Monte Carlo standard
+error. Coverage is below nominal for every imputation method: 0.800 for
+CART, 0.767 for NNS FCS-MI, 0.633 for RF and 0.333 for PMM; the NNS
+interval is 13% narrower than CART's. Even the complete-data fit covers
+only 0.867 here. Complete-case analysis is less biased (−0.0433) and has
+lower RMSE (0.0606) than any imputation method.</p>
+<p><strong>Quadratic (<code>x3^2</code>).</strong> The imputation
+methods attenuate the curvature by 11% to 13%. NNS FCS-MI has the lowest
+RMSE (0.0641, against 0.0721 to 0.0759), and MICE CART the smallest bias
+(−0.0499, against −0.0507 for NNS FCS-MI), a gap well within Monte Carlo
+error. MICE RF has the highest coverage of the imputation methods
+(0.900) and the widest interval; NNS FCS-MI covers 0.833 with an
+interval 27% narrower than RF's. Complete-case analysis again has a
+lower RMSE (0.0312) than any imputation method.</p>
+<p><strong>Imputed values of <code>y</code>.</strong> NNS FCS-MI has the
+lowest CRPS for the missing responses: 0.3766, against 0.4543 for MICE
+RF, 0.4955 for PMM and 0.5028 for CART, which is 17% to 25% lower. The
+paired 95% intervals for the difference exclude zero against all three:
+−0.1189 ± 0.0167 for PMM, −0.1262 ± 0.0234 for CART and −0.0777 ± 0.0130
+for RF.</p>
+<p><strong>Overall.</strong> In this design NNS FCS-MI produces the most
+accurate imputed responses, and the lowest RMSE of the four imputation
+methods for all three estimands. Like the <code>mice</code> methods, it
+attenuates the interaction and the curvature, and its interaction
+coverage is below nominal. Imputation pays off for the mean of
+<code>y</code>, where complete-case analysis is badly biased. For the
+two regression coefficients, complete-case analysis is more accurate
+than any of the imputation methods in this design.</p>
+<h2 id="limits-of-this-evidence">Limits of this evidence</h2>
+<ul>
+<li>The results come from one data-generating process, sample size and
+missingness design. The <code>mice</code> methods run with their
+defaults apart from <code>m</code>, <code>maxit = 5</code> and the seed;
+NNS FCS-MI uses the settings fixed in the script.</li>
+<li>With 30 datasets, coverage moves in steps of 0.033. Its Monte Carlo
+standard error is about 0.04 at a true coverage of 0.95 and about 0.08
+at 0.77.</li>
+<li>Monte Carlo standard errors of the biases, derived from the Bias and
+RMSE columns, are 0.004 to 0.015.</li>
+<li>The CRPS scores the imputed values of <code>y</code> against the
+deleted values, a different target from the coefficient tables, so a
+method can rank differently on the two.</li>
+</ul>
+<h2 id="reproducing-the-results">Reproducing the results</h2>
+<p>The script needs NNS, <code>mice</code>, <code>ranger</code>,
+<code>MASS</code> and <code>rpart</code>, and reads no files:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> examples/NNS_FCS_MI_vs_MICE_benchmark.R</span></code></pre></div>
+<p>Set <code>FAST_TEST &lt;- TRUE</code> at the top of the script for a
+5-dataset smoke test with m = 5, which takes about 20 seconds.</p>
+<p><code>K_RES &lt;- 20L</code> and <code>CV_FOLDS &lt;- 5L</code> in
+the configuration block are not used by the code. The residual
+neighbourhood is the <code>nns_fcs_mi()</code> default,
+<code>k_res = 15L</code>, and <code>stack_fit()</code> sets the 5
+<code>NNS.stack</code> folds itself. The results above use those
+values.</p>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li><a href="NNS_MI_vs_MICE.html">Worked example: bootstrapped NNS 1-NN
+versus MICE PMM</a></li>
+<li><a href="NNS_Objective_Dependent_Imputation.pdf">Objective-dependent
+imputation study (PDF)</a> and its <a
+href="NNS_Objective_Dependent_Imputation.Rmd">R Markdown source</a></li>
+<li>Rubin, D.B. (1987). <em>Multiple Imputation for Nonresponse in
+Surveys.</em> Wiley.</li>
+<li>Barnard, J. &amp; Rubin, D.B. (1999). Small-sample degrees of
+freedom with multiple imputation. <em>Biometrika</em>, 86(4),
+948–955.</li>
+<li>MacKinnon, J.G. &amp; White, H. (1985). Some
+heteroskedasticity-consistent covariance matrix estimators with improved
+finite sample properties. <em>Journal of Econometrics</em>, 29(3),
+305–325.</li>
+<li>Ferro, C.A.T. (2014). Fair scores for ensemble forecasts.
+<em>Quarterly Journal of the Royal Meteorological Society</em>,
+140(683), 1917–1923.</li>
+<li>van Buuren, S. &amp; Groothuis-Oudshoorn, K. (2011). mice:
+Multivariate Imputation by Chained Equations in R. <em>Journal of
+Statistical Software</em>, 45(3), 1–67.</li>
+</ul>
+</body>
+</html>

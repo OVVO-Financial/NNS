@@ -117,6 +117,17 @@ R Markdown</a> evaluate prediction, data reconstruction and inference
 across separate simulations. The original 1-NN procedure is distinct
 from the stack-plus-cross-fitted-residual predictive-law construction
 evaluated in that study.</p>
+<p>For repeated-sample evidence, the <a
+href="NNS_FCS_MI_vs_MICE_benchmark.html">chained-equations
+multiple-imputation benchmark</a> compares a different NNS procedure
+with <code>mice</code> PMM, CART and random forests over 30 independent
+datasets with multivariate MAR missingness. The NNS imputer cycles
+<code>NNS.reg</code> and <code>NNS.stack</code> fits with local
+out-of-bag residual draws. The benchmark reports bias, RMSE and
+Rubin's-rules coverage for two regression coefficients and the mean of
+the response, plus the CRPS of the imputed values. Its executable source
+is <a
+href="NNS_FCS_MI_vs_MICE_benchmark.R">NNS_FCS_MI_vs_MICE_benchmark.R</a>.</p>
 <h2 id="data-generating-process-and-estimand">Data-generating process
 and estimand</h2>
 <p>Use 100 equally spaced predictors on [0, 10], with response
