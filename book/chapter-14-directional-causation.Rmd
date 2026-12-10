@@ -16,7 +16,7 @@ Two variables may move together because
 
 Identifying the direction and strength of causal influence requires more than a symmetric dependence measure. It requires a framework that can detect **which variable is doing the driving**.
 
-Classical approaches to this problem rely on **Granger causality**, which uses parametric time-series regressions to test whether lagged values of one variable improve linear predictions of another. The directional framework offers a different approach: **nonlinear lagged relationships are compared in both directions** without specifying a parametric regression model. Interpreting that association as a structural causal arrow requires additional identification assumptions.
+Classical approaches to this problem rely on **Granger causality** [@granger1969], which uses parametric time-series regressions to test whether lagged values of one variable improve linear predictions of another. The directional framework offers a different approach: **nonlinear lagged relationships are compared in both directions** without specifying a parametric regression model. Interpreting that association as a structural causal arrow requires additional identification assumptions.
 
 This chapter develops the **directional causation framework** in three stages: forming explicitly lagged pairs and placing them on the copula scale, measuring how strongly the lagged cause constrains the effect through partial-moment conditional probability and asymmetric directional dependence, and comparing the two directions in a single normalized index.
 
