@@ -491,7 +491,6 @@ kernels-and-local-polynomials
 ordinary-k-nearest-neighbor-regression
 structural-comparison-with-ordinary-knn
 the-curse-of-dimensionality
-research-context-and-what-the-earlier-nns-papers-establish
 practical-perspective-on-nns-regression
 summary-16
 references-4

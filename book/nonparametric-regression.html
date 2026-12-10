@@ -793,10 +793,9 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <li class="chapter" data-level="22.15.5" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#structural-comparison-with-ordinary-knn"><i class="fa fa-check"></i><b>22.15.5</b> Structural comparison with ordinary kNN</a></li>
 <li class="chapter" data-level="22.15.6" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#the-curse-of-dimensionality"><i class="fa fa-check"></i><b>22.15.6</b> The curse of dimensionality</a></li>
 </ul></li>
-<li class="chapter" data-level="22.16" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#research-context-and-what-the-earlier-nns-papers-establish"><i class="fa fa-check"></i><b>22.16</b> Research Context and What the Earlier NNS Papers Establish</a></li>
-<li class="chapter" data-level="22.17" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#practical-perspective-on-nns-regression"><i class="fa fa-check"></i><b>22.17</b> Practical Perspective on NNS Regression</a></li>
-<li class="chapter" data-level="22.18" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#summary-16"><i class="fa fa-check"></i><b>22.18</b> Summary</a></li>
-<li class="chapter" data-level="22.19" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#references-4"><i class="fa fa-check"></i><b>22.19</b> References</a></li>
+<li class="chapter" data-level="22.16" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#practical-perspective-on-nns-regression"><i class="fa fa-check"></i><b>22.16</b> Practical Perspective on NNS Regression</a></li>
+<li class="chapter" data-level="22.17" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#summary-16"><i class="fa fa-check"></i><b>22.17</b> Summary</a></li>
+<li class="chapter" data-level="22.18" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#references-4"><i class="fa fa-check"></i><b>22.18</b> References</a></li>
 </ul></li>
 <li class="chapter" data-level="23" data-path="classification.html"><a href="classification.html"><i class="fa fa-check"></i><b>23</b> Classification</a>
 <ul>
@@ -1685,16 +1684,8 @@ g(t)=E[Y\mid X^*=t].
 <hr />
 </div>
 </div>
-<div id="research-context-and-what-the-earlier-nns-papers-establish" class="section level2 hasAnchor" number="22.16">
-<h2><span class="header-section-number">22.16</span> Research Context and What the Earlier NNS Papers Establish<a href="nonparametric-regression.html#research-context-and-what-the-earlier-nns-papers-establish" class="anchor-section" aria-label="Anchor link to header"></a></h2>
-<p>Vinod and Viole (2018), <em>Nonparametric Regression Using Clusters</em>, developed the historical NNS regression-point and line-segment interpretation, illustrated exact high-order recovery of sampled noiseless functions, and compared finite-sample fits and partial-derivative estimates with kernel methods. Its interpolation property is genuine, but <strong>interpolating observed noisy responses is not the same as consistently estimating their conditional mean</strong>.</p>
-<p>Viole’s <em>Partitional Estimation Using Partial Moments</em> (posted in 2020 and revised in 2021) placed iterated-mean partitions alongside other partition-based estimation techniques and presented multivariate simulation comparisons. Those comparisons are useful empirical evidence for the historical workflows, not proofs that today’s automatic <code>NNS.reg</code> settings achieve an asymptotic convergence rate. In that study, a simulated response includes an uncentered <code>runif(n)</code> term but MSE is reported against the unshifted structural function; the resulting benchmark is not exactly the conditional mean. Keeping the estimand explicit avoids this ambiguity.</p>
-<p>Stone (1977), Györfi et al. (2002), and especially Nobel (1996) supply the general regression-consistency context. Nobel directly addresses <strong>data-dependent regression partitions</strong>, including partitions chosen using responses. This supports the mean-reducer NNS architecture <em>under the stated regularity, complexity, and localization conditions</em>, while leaving the full implementation-specific tuning and prediction analysis to be checked.</p>
-<p>The next theoretical question is stronger than simple feasibility of consistency: can a specified sample-size-dependent NNS order and neighbor policy be shown to adapt to unknown local smoothness or attain a useful oracle risk bound? The current dependence heuristic alone does not establish such an optimality claim.</p>
-<hr />
-</div>
-<div id="practical-perspective-on-nns-regression" class="section level2 hasAnchor" number="22.17">
-<h2><span class="header-section-number">22.17</span> Practical Perspective on NNS Regression<a href="nonparametric-regression.html#practical-perspective-on-nns-regression" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="practical-perspective-on-nns-regression" class="section level2 hasAnchor" number="22.16">
+<h2><span class="header-section-number">22.16</span> Practical Perspective on NNS Regression<a href="nonparametric-regression.html#practical-perspective-on-nns-regression" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>NNS regression is best understood as a family of related, transparent estimators rather than one universal smoothing rule.</p>
 <ul>
 <li><strong>Partial-moment geometry</strong> supplies local benchmark-relative partitions.</li>
@@ -1707,8 +1698,8 @@ g(t)=E[Y\mid X^*=t].
 <p>A practical evaluation should report more than the requested <code>order</code>: the realized predictor boundaries, occupied RPM count, group occupancies where available, neighbor count, distance setting, reducer, and held-out prediction error all matter to the actual effective bandwidth.</p>
 <hr />
 </div>
-<div id="summary-16" class="section level2 hasAnchor" number="22.18">
-<h2><span class="header-section-number">22.18</span> Summary<a href="nonparametric-regression.html#summary-16" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="summary-16" class="section level2 hasAnchor" number="22.17">
+<h2><span class="header-section-number">22.17</span> Summary<a href="nonparametric-regression.html#summary-16" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>This chapter described nonparametric regression in <strong>Nonlinear Nonparametric Statistics (NNS)</strong> as a two-stage process: construct local predictor-space representatives using recursive partial-moment partitions, and convert those representatives into predictions.</p>
 <p>In one dimension, <code>NNS.reg</code> sorts regression points and interpolates their response coordinates through connected line segments, with an optional smoothing spline and explicitly linear extrapolation at the extremes. In several dimensions, it constructs an RPM from occupied intersections of coordinatewise partitions and predicts by distance-based aggregation over selected RPM rows. This is a local, response-informed estimator, not a global linear equation; importantly, it is <strong>not identical to a cell histogram mean</strong>.</p>
 <p>The arithmetic-mean form supports an explicit consistency theory when joint cells become local, group occupancies grow sufficiently, and the final prediction weights concentrate on appropriate groups. Response-selected partition rules can satisfy that theory because rectangular cell families have controlled statistical complexity. The implementation’s bounded automatic order, reducer choice, endpoint anchors, special tie handling, and multivariate neighbor selection nevertheless require separate verification before asserting consistency of a particular configuration.</p>
@@ -1719,8 +1710,8 @@ g(t)=E[Y\mid X^*=t].
 </blockquote>
 <hr />
 </div>
-<div id="references-4" class="section level2 hasAnchor" number="22.19">
-<h2><span class="header-section-number">22.19</span> References<a href="nonparametric-regression.html#references-4" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div id="references-4" class="section level2 hasAnchor" number="22.18">
+<h2><span class="header-section-number">22.18</span> References<a href="nonparametric-regression.html#references-4" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <ul>
 <li><p>Györfi, L., Kohler, M., Krzyżak, A., &amp; Walk, H. (2002). <em>A Distribution-Free Theory of Nonparametric Regression</em>. Springer.</p></li>
 <li><p>Lugosi, G., &amp; Nobel, A. (1996). Consistency of data-driven histogram methods for density estimation and classification. <em>Annals of Statistics</em>, 24(2), 687-706. <a href="https://doi.org/10.1214/aos/1032894460" class="uri">https://doi.org/10.1214/aos/1032894460</a></p></li>
