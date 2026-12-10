@@ -61,7 +61,7 @@ The examples repository is intended for hands-on implementation, not as a substi
 
 ## About the Formal Proofs {-}
 
-Mathematical claims from this book and from the package help pages are formalized in Lean 4. See [`lean/README.md`](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md) in the package repository.
+Mathematical claims from this book and from the package help pages are formalized in Lean 4. See [`lean/README.md`](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md) in the package repository. Its claim index lists each formalized claim with the Lean theorem that proves it, the proof status, and a link to the passage it formalizes.
 
 ## About the Python Code {-}
 

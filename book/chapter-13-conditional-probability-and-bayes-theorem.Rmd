@@ -1,6 +1,6 @@
 # Conditional Probability and Bayes' Theorem
 
-Chapters 9–11 established the directional framework for analyzing relationships between variables. A central missing ingredient for inference is **conditional probability**: how the probability of one event changes when information about another event becomes available.
+Chapters 9–12 established the directional framework for analyzing relationships between variables. A central missing ingredient for inference is **conditional probability**: how the probability of one event changes when information about another event becomes available.
 
 Classical statistics defines conditional probability through probability ratios. The directional framework provides a deeper interpretation: conditional probabilities arise directly from **degree-zero co-partial moments**, and Bayes' theorem follows as a simple algebraic identity within this structure. Moreover, degree-one co-partial moments go further — they are not merely risk metrics but **distributional generators** from which the full joint law can be recovered through differentiation.
 

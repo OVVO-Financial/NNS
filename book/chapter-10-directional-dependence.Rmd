@@ -400,7 +400,7 @@ $$
 T_0 = |2p_0 - 1|, \qquad T_1 = \frac{\left|\sum d_x d_y\right|}{\sum |d_x d_y|},
 $$
 
-where $p_0$ is the share of the cell's points in the co-lower or co-upper orthant (frequency, degree 0) and $T_1$ is the corresponding share of co-moment area (degree 1). The divergent shares are $1 - p_0$ and $1 - p_1$, so they add nothing. Each term is centred at its expectation under random pairing of the cell's $x$ and $y$ values and rescaled so that a perfectly concordant or discordant cell still scores 1,
+where $p_0$ is the share of the cell's points in the co-lower or co-upper orthant (frequency, degree 0) and $p_1 = \sum_{d_x d_y > 0} d_x d_y \big/ \sum |d_x d_y|$ is the corresponding concordant share of co-moment area (degree 1), so $T_1 = |2p_1 - 1|$. The divergent shares are $1 - p_0$ and $1 - p_1$, so they add nothing. Each term is centred at its expectation under random pairing of the cell's $x$ and $y$ values and rescaled so that a perfectly concordant or discordant cell still scores 1,
 
 $$
 T^{*} = \frac{T - E_0[T]}{1 - E_0[T]}, \qquad d_c = \frac{T_0^{*} + T_1^{*}}{2},
@@ -435,4 +435,4 @@ Correlation therefore represents only a limited summary of joint behavior.
 
 Directional dependence provides a richer representation of relationships between variables.
 
-Chapter 12 connects this framework to **copula interpretation**, linking directional partial moments with rank-based dependence structures used in multivariate statistics.
+Chapter 11 carries this framework into the eigensystem of the covariance matrix through **directional spectral decomposition**, and Chapter 12 connects it to **copula interpretation**, linking directional partial moments with rank-based dependence structures used in multivariate statistics.

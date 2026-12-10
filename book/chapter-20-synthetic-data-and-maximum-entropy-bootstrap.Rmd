@@ -353,7 +353,7 @@ The iid Monte Carlo illustration generates paths by sampling with replacement fr
 In the following $n=100$ illustration, correlations from 10,000 resamples concentrate near zero, with most between roughly $-0.3$ and $0.3$. This spread changes with the sample size and empirical distribution; it is not a restriction that applies to all iid simulations.
 ```r
 set.seed(12345)
-xt <- rnorm(1:100, mean = 9, sd = 12)
+xt <- rnorm(100, mean = 9, sd = 12)
 
 # Standard iid MCS: 10,000 replicates
 X <- matrix(NA, nrow = 100, ncol = 10000)
@@ -391,7 +391,7 @@ The `NNS.meboot` approach spans the full correlation range $[-1, 1]$ by generati
 ```r
 library(NNS)
 set.seed(12345)
-xt <- rnorm(1:100, mean = 9, sd = 12)
+xt <- rnorm(100, mean = 9, sd = 12)
 
 # Step 1: Generate one replicate per rho across [-1, 1]
 boots_grid <- NNS.meboot(xt, reps = 1,
@@ -568,7 +568,7 @@ Within the NNS framework, the ME bootstrap supplies flexible **scenario generati
 
 ## References
 
-- Joag-Dev, K. (1984). Measures of dependence. In P. K. Krishnaiah & P. K. Sen (Eds.), *Handbook of Statistics* (Vol. 4, pp. 79–88). North-Holland.
+- Joag-Dev, K. (1984). Measures of dependence. In P. R. Krishnaiah & P. K. Sen (Eds.), *Handbook of Statistics* (Vol. 4, pp. 79–88). North-Holland.
 - Vinod, H. D. (2004). Ranking mutual funds using unconventional utility theory and stochastic dominance. *Journal of Empirical Finance*, **11**(3), 353–377.
 - Vinod, H. D. (2006). Maximum entropy ensembles for time series inference in economics. *Journal of Asian Economics*, **17**(6), 955–978.
 - Vinod, H. D. (2013). *Maximum entropy bootstrap algorithm enhancements* (SSRN Working Paper 2285041). https://doi.org/10.2139/ssrn.2285041

@@ -123,7 +123,7 @@ To maintain continuity with Chapter 23's directional decision-region framing, th
 | Residual band at $x_0$ | Fitted location plus global residual-quantile offsets | `NNS.reg(..., point.est = x0, confidence.interval = ...)` | Chapter 17 |
 | Regime-specific directional dependence | Time-local / state-local dependence | `NNS.dep(...)` on rolling/segmented windows | Chapter 10 |
 
-## A.3 Technical Note: Adaptive Order and Consistency Conditions
+## Technical Note: Adaptive Order and Consistency Conditions
 
 Chapter 18 gives a conditional consistency argument for cell means under an
 appropriate sampling and partition design. Its assumptions include shrinking

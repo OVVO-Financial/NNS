@@ -321,8 +321,8 @@ Chapter 17 develops prediction intervals, Chapter 18 introduces recursive mean-s
 
 ## References
 
-- Berck, P., & Hihn, J. (1982). *Using the Semivariance to Estimate Safety-First Rules*. *American Journal of Agricultural Economics*, May 1982, 298-300.
-- Atwood, M. (1985). *Demonstration of the Use of Lower Partial Moments to Improve Safety-First Probability Limits*. *American Journal of Agricultural Economics*, 67(4), 880-886. DOI: 10.2307/1241818.
+- Berck, P., & Hihn, J. (1982). *Using the Semivariance to Estimate Safety-First Rules*. *American Journal of Agricultural Economics*, 64(2), 298-300.
+- Atwood, J. (1985). *Demonstration of the Use of Lower Partial Moments to Improve Safety-First Probability Limits*. *American Journal of Agricultural Economics*, 67(4), 787-793. DOI: 10.2307/1241818.
 - Rockafellar, R. T., & Uryasev, S. (2000). *Optimization of Conditional Value-at-Risk*. *Journal of Risk*, 2(3), 21-41.
 - Chebyshev, P. L. (1867). *Des valeurs moyennes*. *Journal de Mathématiques Pures et Appliquées*, 12, 177-184.
 - Viole, F., & Nawrocki, D. (2012). *Cumulative Distribution Functions and UPM/LPM Analysis*. SSRN. DOI: https://dx.doi.org/10.2139/ssrn.2148482

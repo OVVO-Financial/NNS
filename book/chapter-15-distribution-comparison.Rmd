@@ -487,16 +487,16 @@ Compute cross-sample comparisons.
 
 There are $5 \times 5 = 25$ comparisons.
 
-Counting cases where $x_i > y_j$ yields
+Counting cases where $x_i > y_j$ yields 16 of the 25 comparisons. Both samples contain $-2$, so one comparison is a tie:
 
 $$
-\hat p = 0.64.
+\hat P(X' > Y') = 0.64, \qquad \hat P(X' = Y') = 0.04, \qquad \hat p^* = 0.64 + \tfrac{1}{2}(0.04) = 0.66.
 $$
 
 Interpretation:
 
 - Distribution $X$ tends to produce larger values than $Y$.
-- The estimated directional exceedance probability is $0.64$, indicating moderate directional advantage for $X$.
+- The estimated directional exceedance probability is $0.64$, or $0.66$ after splitting the tie, indicating moderate directional advantage for $X$.
 
 This effect-size interpretation provides a clear and intuitive comparison without invoking hypothesis tests.
 

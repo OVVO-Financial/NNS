@@ -189,7 +189,7 @@ The point is not that choosing cells with \(Y\) is harmless in every circumstanc
 
 ### Why response selection does not defeat this result
 
-Write \(\varepsilon_i=Y_i-f(X_i)\). Since \(|Y_i|\le M\), we have \(|\varepsilon_i|\le 2M\) and \(E[\varepsilon_i\mid X_i]=0\). For any nonempty predictor cell,
+Write \(\varepsilon_i=Y_i-f(X_i)\). Since \(|Y_i|\le M\), conditionally on \(X_i\) each \(\varepsilon_i\) lies in \([-M-f(X_i),\,M-f(X_i)]\), an interval of length \(2M\), and \(E[\varepsilon_i\mid X_i]=0\). For any nonempty predictor cell,
 
 \[
 \hat f_n^{\mathrm{cell}}(x)-f(x)
@@ -207,7 +207,7 @@ For the first term, conditional on the predictors, the number of distinct sample
 \left|\frac1{N_n(A)}\sum_{i:X_i\in A}\varepsilon_i\right|>t
 \right)
 \le
-2(n+1)^{2d}\exp\!\left(-\frac{m t^2}{8M^2}\right).
+2(n+1)^{2d}\exp\!\left(-\frac{m t^2}{2M^2}\right).
 \]
 
 This bound concerns the supremum over candidate rectangular subsets, *before* the selected partition is known. If the chosen cell's occupancy grows faster than \(\log n\), the right side tends to zero. Since both the cell average and \(f(x)\) are bounded, convergence in probability also gives mean-square convergence.

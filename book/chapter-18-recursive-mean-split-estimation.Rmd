@@ -116,7 +116,7 @@ P\{N_{n,x}\ge m_n\}\longrightarrow1,
 
 Then \(E[(\widehat f_n(x)-f(x))^2]\to0\). **No independence between the chosen cell and the responses is required.**
 
-**Proof.** Condition on the observed predictors \(X_1,\ldots,X_n\), and set \(\varepsilon_i=Y_i-f(X_i)\). For every *fixed* nonempty rectangular sample-membership set \(S\), the \(\varepsilon_i\), \(i\in S\), are conditionally independent, centered, and bounded, so Hoeffding's inequality gives
+**Proof.** Condition on the observed predictors \(X_1,\ldots,X_n\), and set \(\varepsilon_i=Y_i-f(X_i)\). For every *fixed* nonempty rectangular sample-membership set \(S\), the \(\varepsilon_i\), \(i\in S\), are conditionally independent and centered, and each lies in the interval \([-M-f(X_i),\,M-f(X_i)]\) of length \(2M\), so Hoeffding's inequality gives
 
 \[
 P\left(\left|\frac{1}{|S|}\sum_{i\in S}\varepsilon_i\right|>t\ \middle|\ X_1,\ldots,X_n\right)
