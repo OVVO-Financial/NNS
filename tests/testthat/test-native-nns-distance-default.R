@@ -51,9 +51,11 @@ test_that("rounded multivariate distances select the same rows as R", {
   ref <- .nns_mreg_predict_reference(q, rpm, 3L, "L1", lo, hi, FALSE)
   ref_path <- c(.nns_mreg_predict_reference(q, rpm, 1L, "L1", lo, hi, FALSE),
                 .nns_mreg_predict_reference(q, rpm, 2L, "L1", lo, hi, FALSE))
-  if (!capabilities("long.double")) {
-    # R built without long doubles sums rowSums() in double, so its reference
-    # selects other rows; the compiled path sums in long double.
+  if (.Machine$sizeof.longdouble == 0L) {
+    # R built with --disable-long-double sums rowSums() in double, so its
+    # reference selects other rows; the compiled path still sums in the
+    # compiler's long double. Where long double is double (arm64 macOS),
+    # both sum in double and the R reference holds.
     ref <- 4.6251841416516077
     ref_path <- c(1, 4.7399808286616496)
   }
