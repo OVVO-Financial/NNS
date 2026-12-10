@@ -18,9 +18,9 @@ Each dataset has n = 450 rows; dataset r uses seed `2026 + 1000 * r`.
 Missingness is non-monotone MAR, in two disjoint blocks:
 
 - `y` is missing with probability `plogis(-1.45 + 0.85*aux - 0.45*x1^2)`, which depends only on the always-observed `aux` and `x1`.
-- `x2` is missing only in rows where `y` is observed, with probability `plogis(-1.45 + 0.75*(y - mean(y)) + 0.45*x3)`.
+- `x2` is missing only in rows where `y` is observed, with probability `plogis(-1.45 + 0.75*(y - 1.2625) + 0.45*x3)`, which depends only on that row's observed `y` and the always-observed `x3`. The centring uses the population mean of `y`; the sample mean of all responses would include the deleted ones.
 
-The missingness indicators are redrawn until each block has at least 20 missing cells. Across the 30 datasets, on average 16.5% of `y` values and 18.3% of `x2` values are missing, leaving 65% of rows complete (59% to 69%).
+The missingness indicators are redrawn until each block has at least 20 missing cells. Across the 30 datasets, on average 16.5% of `y` values and 18.2% of `x2` values are missing, leaving 65% of rows complete (61% to 70%).
 
 ## Estimands and analysis model
 
@@ -70,49 +70,49 @@ MULTIPLE IMPUTATION RESULTS (30 independent datasets, nominal 95% CI)
 --- Estimand: Interaction (x1:x2) (true = 0.7500) ---
          Method    Bias RelBiasPct   RMSE Cov95 CI_Width
   Complete data -0.0032       -0.4 0.0398 0.867   0.1378
- Complete cases -0.0421       -5.6 0.0598 0.767   0.1575
-       MICE PMM -0.1574      -21.0 0.1648 0.333   0.2706
-      MICE CART -0.0891      -11.9 0.1096 0.833   0.2779
-        MICE RF -0.1515      -20.2 0.1603 0.767   0.3972
-     NNS FCS-MI -0.0755      -10.1 0.0931 0.767   0.2408
+ Complete cases -0.0433       -5.8 0.0606 0.733   0.1569
+       MICE PMM -0.1622      -21.6 0.1706 0.333   0.2769
+      MICE CART -0.0865      -11.5 0.1051 0.800   0.2719
+        MICE RF -0.1566      -20.9 0.1664 0.633   0.3883
+     NNS FCS-MI -0.0720       -9.6 0.0889 0.767   0.2359
 
 --- Estimand: Quadratic (x3^2) (true = 0.4500) ---
          Method    Bias RelBiasPct   RMSE Cov95 CI_Width
   Complete data -0.0015       -0.3 0.0194 0.967   0.0828
- Complete cases -0.0120       -2.7 0.0305 0.867   0.1019
-       MICE PMM -0.0621      -13.8 0.0726 0.733   0.1638
-      MICE CART -0.0470      -10.5 0.0707 0.800   0.1920
-        MICE RF -0.0557      -12.4 0.0740 0.867   0.2375
-     NNS FCS-MI -0.0509      -11.3 0.0625 0.867   0.1780
+ Complete cases -0.0123       -2.7 0.0312 0.867   0.1012
+       MICE PMM -0.0604      -13.4 0.0725 0.733   0.1654
+      MICE CART -0.0499      -11.1 0.0721 0.800   0.1947
+        MICE RF -0.0553      -12.3 0.0759 0.900   0.2417
+     NNS FCS-MI -0.0507      -11.3 0.0641 0.833   0.1773
 
 --- Estimand: Mean of Y (true = 1.2625) ---
          Method    Bias RelBiasPct   RMSE Cov95 CI_Width
   Complete data  0.0082        0.7 0.0650 0.967   0.2616
- Complete cases -0.3946      -31.3 0.4007 0.000   0.2541
-       MICE PMM -0.0034       -0.3 0.0721 0.967   0.2628
-      MICE CART  0.0084        0.7 0.0778 0.933   0.2655
-        MICE RF -0.0122       -1.0 0.0711 0.900   0.2701
-     NNS FCS-MI -0.0108       -0.9 0.0667 0.933   0.2607
+ Complete cases -0.3902      -30.9 0.3952 0.000   0.2544
+       MICE PMM -0.0036       -0.3 0.0734 0.933   0.2627
+      MICE CART  0.0086        0.7 0.0783 0.933   0.2659
+        MICE RF -0.0114       -0.9 0.0708 0.933   0.2689
+     NNS FCS-MI -0.0103       -0.8 0.0668 0.933   0.2611
 
 --- Missing-Y Predictive Distribution CRPS (lower is better) ---
      Method Mean_CRPS     NNS_minus_Comp
-   MICE PMM    0.4911 -0.1134 +/- 0.0158
-  MICE CART    0.4933 -0.1156 +/- 0.0203
-    MICE RF    0.4470 -0.0693 +/- 0.0129
- NNS FCS-MI    0.3777             0.0000
+   MICE PMM    0.4955 -0.1189 +/- 0.0167
+  MICE CART    0.5028 -0.1262 +/- 0.0234
+    MICE RF    0.4543 -0.0777 +/- 0.0130
+ NNS FCS-MI    0.3766             0.0000
 ```
 
-A rerun of the script reproduces these tables exactly with NNS 14.3 from the `NNS-Beta-Version` branch, R 4.5.0, `mice` 3.16.0, `ranger` 0.16.0, `MASS` 7.3-66 and `rpart` 4.1.27 (x86_64 Linux, reference BLAS). It took about 3 minutes.
+These tables were generated with NNS 14.3 from the `NNS-Beta-Version` branch, R 4.5.0, `mice` 3.16.0, `ranger` 0.16.0, `MASS` 7.3-66 and `rpart` 4.1.27 (x86_64 Linux, reference BLAS). The full run takes about 3 minutes.
 
 ## Interpretation
 
-**Mean of `y`.** Complete-case analysis fails here: its bias is −0.3946 (−31%), and none of its 30 intervals contains the truth, because `y` is more often missing when `aux`, and so `y`, is high. All four imputation methods remove that bias, each to within one Monte Carlo standard error of zero, with coverage between 0.900 and 0.967. NNS FCS-MI has the lowest RMSE of the imputation methods (0.0667, against 0.0711 to 0.0778 for `mice` and 0.0650 for complete data) and the narrowest interval.
+**Mean of `y`.** Complete-case analysis fails here: its bias is −0.3902 (−31%), and none of its 30 intervals contains the truth, because `y` is more often missing when `aux`, and so `y`, is high. All four imputation methods remove that bias, each to within one Monte Carlo standard error of zero, and each covers 0.933. NNS FCS-MI has the lowest RMSE of the imputation methods (0.0668, against 0.0708 to 0.0783 for `mice` and 0.0650 for complete data) and the narrowest interval.
 
-**Interaction (`x1:x2`).** Every imputation method attenuates the interaction, by 10% to 21%. These biases are 7 to 17 Monte Carlo standard errors from zero, so the attenuation is systematic. NNS FCS-MI and MICE CART are the least biased (−0.0755 and −0.0891), and NNS FCS-MI has the lowest RMSE (0.0931, against 0.1096 for CART), but the bias gap between them is about one Monte Carlo standard error. Coverage is below nominal for every imputation method: 0.833 for CART, 0.767 for NNS FCS-MI and RF, and 0.333 for PMM; the NNS interval is 13% narrower than CART's. Even the complete-data fit covers only 0.867 here. Complete-case analysis is less biased (−0.0421) and has lower RMSE (0.0598) than any imputation method.
+**Interaction (`x1:x2`).** Every imputation method attenuates the interaction, by roughly 10% to 22%. These biases are 7 to 17 Monte Carlo standard errors from zero, so the attenuation is systematic. NNS FCS-MI and MICE CART are the least biased (−0.0720 and −0.0865), and NNS FCS-MI has the lowest RMSE (0.0889, against 0.1051 for CART), but the bias gap between them is about one Monte Carlo standard error. Coverage is below nominal for every imputation method: 0.800 for CART, 0.767 for NNS FCS-MI, 0.633 for RF and 0.333 for PMM; the NNS interval is 13% narrower than CART's. Even the complete-data fit covers only 0.867 here. Complete-case analysis is less biased (−0.0433) and has lower RMSE (0.0606) than any imputation method.
 
-**Quadratic (`x3^2`).** The imputation methods attenuate the curvature by 10% to 14%. NNS FCS-MI has the lowest RMSE (0.0625, against 0.0707 to 0.0740), and MICE CART the smallest bias (−0.0470, against −0.0509 for NNS FCS-MI), a gap well within Monte Carlo error. NNS FCS-MI and MICE RF have the highest coverage of the imputation methods (0.867), and the NNS interval is 25% narrower than RF's. Complete-case analysis again has a lower RMSE (0.0305) than any imputation method.
+**Quadratic (`x3^2`).** The imputation methods attenuate the curvature by 11% to 13%. NNS FCS-MI has the lowest RMSE (0.0641, against 0.0721 to 0.0759), and MICE CART the smallest bias (−0.0499, against −0.0507 for NNS FCS-MI), a gap well within Monte Carlo error. MICE RF has the highest coverage of the imputation methods (0.900) and the widest interval; NNS FCS-MI covers 0.833 with an interval 27% narrower than RF's. Complete-case analysis again has a lower RMSE (0.0312) than any imputation method.
 
-**Imputed values of `y`.** NNS FCS-MI has the lowest CRPS for the missing responses: 0.3777, against 0.4470 for MICE RF, 0.4911 for PMM and 0.4933 for CART, which is 15% to 23% lower. The paired 95% intervals for the difference exclude zero against all three: −0.1134 ± 0.0158 for PMM, −0.1156 ± 0.0203 for CART and −0.0693 ± 0.0129 for RF.
+**Imputed values of `y`.** NNS FCS-MI has the lowest CRPS for the missing responses: 0.3766, against 0.4543 for MICE RF, 0.4955 for PMM and 0.5028 for CART, which is 17% to 25% lower. The paired 95% intervals for the difference exclude zero against all three: −0.1189 ± 0.0167 for PMM, −0.1262 ± 0.0234 for CART and −0.0777 ± 0.0130 for RF.
 
 **Overall.** In this design NNS FCS-MI produces the most accurate imputed responses, and the lowest RMSE of the four imputation methods for all three estimands. Like the `mice` methods, it attenuates the interaction and the curvature, and its interaction coverage is below nominal. Imputation pays off for the mean of `y`, where complete-case analysis is badly biased. For the two regression coefficients, complete-case analysis is more accurate than any of the imputation methods in this design.
 
@@ -120,7 +120,7 @@ A rerun of the script reproduces these tables exactly with NNS 14.3 from the `NN
 
 - The results come from one data-generating process, sample size and missingness design. The `mice` methods run with their defaults apart from `m`, `maxit = 5` and the seed; NNS FCS-MI uses the settings fixed in the script.
 - With 30 datasets, coverage moves in steps of 0.033. Its Monte Carlo standard error is about 0.04 at a true coverage of 0.95 and about 0.08 at 0.77.
-- Monte Carlo standard errors of the biases, derived from the Bias and RMSE columns, are 0.004 to 0.014.
+- Monte Carlo standard errors of the biases, derived from the Bias and RMSE columns, are 0.004 to 0.015.
 - The CRPS scores the imputed values of `y` against the deleted values, a different target from the coefficient tables, so a method can rank differently on the two.
 
 ## Reproducing the results

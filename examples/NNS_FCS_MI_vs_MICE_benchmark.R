@@ -61,7 +61,7 @@ generate_dataset <- function(n, seed) {
   repeat {
     p_y     <- stats::plogis(-1.45 + 0.85 * aux - 0.45 * X_sig[, "x1"]^2)
     miss_y  <- stats::rbinom(n, 1L, p_y) == 1L
-    p_x2    <- stats::plogis(-1.45 + 0.75 * (y - mean(y)) + 0.45 * X_sig[, "x3"])
+    p_x2    <- stats::plogis(-1.45 + 0.75 * (y - TRUE_MEAN) + 0.45 * X_sig[, "x3"])
     miss_x2 <- (!miss_y) & (stats::rbinom(n, 1L, p_x2) == 1L)
     if (sum(miss_y) >= 20L && sum(miss_x2) >= 20L) break
   }
