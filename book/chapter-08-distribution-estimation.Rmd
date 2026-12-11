@@ -37,13 +37,7 @@ This quantity represents the proportion of observations less than or equal to th
 
 The EDF is the classical nonparametric estimator of the cumulative distribution function.
 
-A fundamental property follows from the directional framework developed earlier. The cumulative distribution function can be written as a degree-zero partial moment:
-
-\[
-F_X(t) = L_0(t;X).
-\]
-
-Consequently, the empirical distribution function can be written as
+A fundamental property follows from the directional framework developed earlier. By Theorem 3.1, the cumulative distribution function is the degree-zero lower partial moment, \(F_X(t) = L_0(t;X)\). Consequently, the empirical distribution function can be written as
 
 \[
 \hat{F}_n(t) =
@@ -92,13 +86,7 @@ Importantly, the case \(r=0\) produces the empirical distribution function itsel
 
 ## Distribution Estimation from Partial Moments
 
-Because the cumulative distribution function equals the degree-zero partial moment,
-
-\[
-F_X(t) = L_0(t;X),
-\]
-
-estimating \(L_0\) directly estimates the distribution.
+Because the cumulative distribution function equals the degree-zero partial moment, estimating \(L_0\) directly estimates the distribution.
 
 The empirical estimator
 
@@ -140,19 +128,7 @@ While the empirical distribution function estimates the cumulative distribution,
 For continuous distributions,
 
 \[
-f(t) = \frac{d}{dt}F_X(t).
-\]
-
-Because
-
-\[
-F_X(t) = L_0(t;X),
-\]
-
-this implies
-
-\[
-f(t) = \frac{d}{dt}L_0(t;X).
+f(t) = \frac{d}{dt}F_X(t) = \frac{d}{dt}L_0(t;X).
 \]
 
 In practice the empirical distribution function is a step function, so its derivative does not produce a smooth density estimate.

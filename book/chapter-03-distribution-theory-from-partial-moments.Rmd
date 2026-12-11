@@ -156,11 +156,7 @@ lpm(0, np.sort(x), x)
 
 ## Complementary Directional Probability
 
-Theorem 3.1 showed that the cumulative distribution function is the degree-zero lower partial moment:
-
-\[
-F_X(t) = L_0(t;X).
-\]
+Theorem 3.1 showed that the cumulative distribution function is the degree-zero lower partial moment, \(F_X(t) = L_0(t;X)\).
 
 The complementary directional probability is given by the **upper degree-zero partial moment**
 
@@ -229,22 +225,10 @@ h(t) = \frac{f(t)}{S_X(t)}
 
 where \(f(t)\) is the probability density function.
 
-The density function can be written as the derivative of the cumulative distribution function:
+The density function is the derivative of the cumulative distribution function, so by Theorem 3.1
 
 \[
-f(t) = \frac{d}{dt}F_X(t).
-\]
-
-Since
-
-\[
-F_X(t) = L_0(t;X),
-\]
-
-this implies
-
-\[
-f(t) = \frac{d}{dt}L_0(t;X).
+f(t) = \frac{d}{dt}F_X(t) = \frac{d}{dt}L_0(t;X).
 \]
 
 Thus the hazard rate becomes
@@ -280,13 +264,7 @@ For \( p \in (0,1) \), the quantile is defined as
 Q(p) = \inf\{x : F_X(x) \ge p\}.
 \]
 
-Because
-
-\[
-F_X(t) = L_0(t;X),
-\]
-
-the quantile function identifies the benchmark \(t\) at which the degree-zero partial moment reaches probability level \(p\).
+By Theorem 3.1, the quantile function identifies the benchmark \(t\) at which the degree-zero partial moment reaches probability level \(p\).
 
 Quantiles therefore correspond to **benchmarks that partition probability mass**.
 
@@ -298,15 +276,7 @@ This interpretation aligns naturally with the directional framework, which evalu
 
 A lower-tail threshold is often introduced in application-specific language, but within the directional framework it is simply a quantile of the degree-zero lower partial moment.
 
-Let
-\[
-F_X(t)=P(X\le t).
-\]
-By the result established earlier in this chapter,
-\[
-F_X(t)=L_0(t;X).
-\]
-Therefore the lower-tail quantile at probability level \(\alpha\) may be written as
+By Theorem 3.1, the lower-tail quantile at probability level \(\alpha\) may be written as
 \[
 Q_X(\alpha)=\inf\{t\in\mathbb{R}:F_X(t)\ge \alpha\}
 =\inf\{t\in\mathbb{R}:L_0(t;X)\ge \alpha\}.
@@ -330,7 +300,7 @@ A second implication will become important later. Degree zero partitions observa
 Q_X(\alpha)=\inf\{t:L_0(t;X)\ge \alpha\}.
 \]
 
-**Proof.** Since \(L_0(t;X)=F_X(t)\), the result follows directly from the definition of the lower quantile.
+**Proof.** Immediate from Theorem 3.1 and the definition of the lower quantile.
 
 
 ---
@@ -345,13 +315,7 @@ U = F_X(X)
 
 is uniformly distributed on \([0,1]\). Continuity matters: for a Bernoulli(0.5) variable \(F_X(X)\) takes only the values 0.5 and 1. The randomized transform \(U = F_X(X^-) + V\,(F_X(X) - F_X(X^-))\), with \(V\) uniform on \([0,1]\) and independent of \(X\), is uniform for every \(X\), which is the version needed for copulas with discrete margins.
 
-Since
-
-\[
-F_X(t) = L_0(t;X),
-\]
-
-the probability integral transform can be written in directional form as
+By Theorem 3.1, the probability integral transform can be written in directional form as
 
 \[
 U = L_0(X;X).

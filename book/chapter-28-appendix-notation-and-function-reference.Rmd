@@ -60,6 +60,19 @@ The R name is the canonical reference used throughout the book; the Python name 
 | $L_r/(L_r+U_r)$ | Degree-$r$ lower ratio | Frequency at or below $t$ at degree zero. Lower severity share otherwise. | `LPM.ratio(r, t, X)` |
 | $U_r/(L_r+U_r)$ | Degree-$r$ upper ratio | Frequency above $t$ at degree zero; upper severity share otherwise | `UPM.ratio(r, t, X)` |
 
+```{=latex}
+\vskip 0pt plus 10\baselineskip \penalty-250 \vskip 0pt plus -10\baselineskip
+```
+
+### Key identities and where they are proved {#key-identities}
+
+| Identity | Proved in | In R |
+|:------------------|:----------|:----------------------|
+| $F_X(t) = L_0(t;X)$ | Theorem 3.1 | `LPM(0, t, x)` matches `ecdf(x)(t)` |
+| $E[(X-t)^r] = U_r(t;X) + (-1)^r L_r(t;X)$, integer $r \ge 1$ | Section \@ref(moments-decomposition) | `UPM(r, t, x) + (-1)^r * LPM(r, t, x)` matches `mean((x - t)^r)` |
+| $E[X] = U_1(0;X) - L_1(0;X)$ | Section \@ref(moments-mean) | `UPM(1, 0, x) - LPM(1, 0, x)` matches `mean(x)` |
+| $Var(X) = U_2(\mu;X) + L_2(\mu;X)$ | Section \@ref(moments-variance) | `UPM(2, mean(x), x) + LPM(2, mean(x), x)` is the population variance; Chapter 2 gives the factor for `var(x)` |
+
 ## Co-partial moments, dependence, and causation
 
 | Symbol | Definition / role | R function |

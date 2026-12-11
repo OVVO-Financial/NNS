@@ -215,27 +215,7 @@ E[(X-t)^r] = U_r(t;X) + (-1)^r L_r(t;X).
 
 This identity holds for a positive integer degree when the absolute deviation from the target has a finite moment of that degree.
 
-Classical symmetric moments therefore arise as **signed combinations of two directional integrals**.
-
-For example:
-
-### Mean
-
-\[
-E[X] = U_1(0;X) - L_1(0;X).
-\]
-
-### Variance
-
-\[
-Var(X) = U_2(\mu;X) + L_2(\mu;X).
-\]
-
-### Third Moment
-
-\[
-E[(X-\mu)^3] = U_3(\mu;X) - L_3(\mu;X).
-\]
+Classical symmetric moments therefore arise as **signed combinations of two directional integrals**. The mean, variance and third central moment derived in Chapter 5 (Sections \@ref(moments-mean)–\@ref(moments-higher-order)) are the cases \(r=1\) at \(t=0\), and \(r=2\) and \(r=3\) at \(t=\mu\).
 
 The symmetric moment is therefore an **aggregation operator applied to directional components**.
 

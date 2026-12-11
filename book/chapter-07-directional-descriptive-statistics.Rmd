@@ -14,50 +14,21 @@ Directional descriptive statistics retain the information that symmetric statist
 
 ## Directional Mean Interpretation
 
-Recall from Chapter 5 that the mean can be expressed as the difference between directional partial moments:
+Chapter 5 (Section \@ref(moments-mean)) wrote the mean as the difference between directional partial moments, \(E[X] = U_1(0;X) - L_1(0;X)\). For any benchmark \(t\), the same decomposition gives \(E[X-t] = U_1(t;X) - L_1(t;X)\). The mean is therefore not a primitive quantity. It is the **net directional deviation**: deviations above the benchmark minus deviations below it.
 
-\[
-E[X] = U_1(0;X) - L_1(0;X).
-\]
-
-This identity shows that the mean is not a primitive quantity. It is the **net directional deviation relative to the benchmark \(t = 0\)**.
-
-More generally, for any benchmark \(t\),
-
-\[
-E[X - t] = U_1(t;X) - L_1(t;X).
-\]
-
-Thus the expectation of deviations relative to a benchmark equals the difference between
-
-- deviations **above the benchmark**, and  
-- deviations **below the benchmark**.
-
-If \(t = \mu\), then
-
-\[
-U_1(\mu;X) = L_1(\mu;X).
-\]
-
-In words, the mean is the point at which **expected upward and downward deviations balance**.
-
-Directional statistics therefore interprets the mean not simply as a central location but as a **balance point between directional deviations**.
+At \(t=\mu\) the two sides balance, \(U_1(\mu;X) = L_1(\mu;X)\). Directional statistics therefore interprets the mean not simply as a central location but as a **balance point between directional deviations**.
 
 ---
 
 ## Directional Variance Decomposition
 
-Variance also has a natural directional interpretation.
-
-Chapter 5 showed that
+Variance also has a natural directional interpretation. Chapter 5 (Section \@ref(moments-variance)) showed that
 
 \[
 Var(X) = U_2(\mu;X) + L_2(\mu;X).
 \]
 
-This decomposition is exact for population variance. In implementation checks, remember that `var(x)` in R is the sample variance, so matching it requires multiplying `UPM(2, mean(x), x) + LPM(2, mean(x), x)` by \(n/(n-1)\).
-
-This is an **exact decomposition** relative to the global mean \(\mu\), not an approximation and not a conditional-variance identity.
+This is an **exact decomposition** of the population variance relative to the global mean \(\mu\), not an approximation and not a conditional-variance identity; Chapter 2 gives the factor that matches R's sample `var(x)`.
 
 To avoid a common confusion, compare with the law of total variance for the split \(X\ge \mu\) versus \(X<\mu\):
 
@@ -71,35 +42,11 @@ where \(p=P(X\ge\mu)\), \(\mu_{\ge}=E[X\mid X\ge\mu]\), and \(\mu_{<}=E[X\mid X<
 Var(X)\ge p\,Var(X\mid X\ge \mu)+(1-p)\,Var(X\mid X<\mu),
 \]
 
-because the between-group term is nonnegative. By contrast, partial moments already account for total variance around the **same global center** \(\mu\), so no extra between-group correction is missing:
+because the between-group term is nonnegative. By contrast, partial moments already account for total variance around the **same global center** \(\mu\), so no between-group correction is missing from \(U_2(\mu;X)+L_2(\mu;X)\).
 
-\[
-Var(X)=U_2(\mu;X)+L_2(\mu;X).
-\]
+In this decomposition, \(U_2(\mu;X)\) is the **upside variance** (the upside semivariance about the global mean) and \(L_2(\mu;X)\) the **downside variance**. Classical statistics reports only their sum; directional descriptive statistics retain both separately.
 
-Equivalently, \(L_2(\mu;X)\) is the (global-mean) downside semivariance and \(U_2(\mu;X)\) is the corresponding upside semivariance.
-
-Variance therefore consists of two directional components:
-
-- **upside variance**: \(U_2(\mu;X)\)
-- **downside variance**: \(L_2(\mu;X)\)
-
-Classical statistics reports only their sum.
-
-Directional descriptive statistics retain both quantities separately.
-
-This decomposition provides immediate insight into distributional structure.
-
-For example, two assets may share identical variance but differ dramatically in directional risk:
-
-| Distribution | \(U_2(\mu;X)\) | \(L_2(\mu;X)\) | Variance |
-|---|---|---|---|
-| A | 9 | 1 | 10 |
-| B | 5 | 5 | 10 |
-
-Variance alone cannot distinguish these cases.
-
-Directional variance reveals whether volatility arises primarily from **upside movements** or **downside movements**.
+Two assets can therefore share identical variance yet differ sharply in directional risk: distributions A and B in Section \@ref(moments-information-loss) both have variance 10, split 9 to 1 between upside and downside for A and 5 to 5 for B. Directional variance reveals whether volatility arises primarily from **upside movements** or **downside movements**.
 
 This distinction is particularly important in finance, economics, and risk management where negative deviations are often evaluated differently than positive ones (a topic developed more fully in Chapter 16).
 
@@ -161,22 +108,7 @@ Here the unconditional average shortfall below the benchmark equals the uncondit
 
 ## Directional Skewness
 
-Skewness measures asymmetry in distributions.
-
-The classical skewness coefficient is
-
-\[
-Skew(X)=
-\frac{E[(X-\mu)^3]}{Var(X)^{3/2}}.
-\]
-
-Using the directional decomposition,
-
-\[
-E[(X-\mu)^3] = U_3(\mu;X) - L_3(\mu;X).
-\]
-
-Thus skewness can be written as
+Skewness measures asymmetry in distributions. Chapter 5 (Section \@ref(moments-skew-kurt)) wrote the classical coefficient \(E[(X-\mu)^3]/Var(X)^{3/2}\) in directional form:
 
 \[
 Skew(X)=
@@ -209,24 +141,7 @@ Directional skewness therefore identifies **which side of the distribution gener
 
 ## Directional Kurtosis
 
-Kurtosis describes the magnitude of extreme deviations.
-
-Classically, kurtosis is often interpreted as a measure of **tail heaviness** (or sometimes distributional “peakedness”).
-
-The classical definition is
-
-\[
-Kurt(X)=
-\frac{E[(X-\mu)^4]}{Var(X)^2}.
-\]
-
-Using the directional representation,
-
-\[
-E[(X-\mu)^4] = U_4(\mu;X) + L_4(\mu;X).
-\]
-
-Thus kurtosis becomes
+Kurtosis describes the magnitude of extreme deviations. Classically, it is often interpreted as a measure of **tail heaviness** (or sometimes distributional “peakedness”). Section \@ref(moments-skew-kurt) also wrote the classical coefficient \(E[(X-\mu)^4]/Var(X)^2\) in directional form:
 
 \[
 Kurt(X)=
