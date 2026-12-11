@@ -26,18 +26,24 @@ jobs:
         run: |
           set -euo pipefail
 
-          git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" > changed_files.txt
+          before="${{ github.event.before }}"
+          # The checkout holds two commits. A push of several commits starts
+          # further back, so fetch the commit it started from.
+          git cat-file -e "${before}^{commit}" 2>/dev/null \
+            || git fetch --no-tags --depth=1 origin "${before}"
+
+          # Archives this push added or changed. --diff-filter=d leaves out
+          # deleted files: a release deletes the previous version's archives.
+          git diff --name-only --diff-filter=d "${before}" "${{ github.sha }}" > changed_files.txt
           cat changed_files.txt
 
-          package_file="$(grep -E '^NNS_[0-9][0-9A-Za-z.-]*\.(tar\.gz|tgz|zip)$' changed_files.txt | tail -n 1 || true)"
-          if [ -z "${package_file}" ]; then
-            echo "No NNS package archive changed; refusing to dispatch."
-            exit 1
-          fi
-
-          version="$(printf '%s' "${package_file}" | sed -E 's/^NNS_([^/]+)\.(tar\.gz|tgz|zip)$/\1/')"
-          if [ -z "${version}" ] || [ "${version}" = "${package_file}" ]; then
-            echo "Could not derive NNS version from ${package_file}."
+          # The highest version among them, compared as versions, not as file
+          # names: by name, NNS_14.3.tar.gz sorts after NNS_14.3.1.zip.
+          version="$(grep -E '^NNS_[0-9][0-9A-Za-z.-]*\.(tar\.gz|tgz|zip)$' changed_files.txt \
+            | sed -E 's/^NNS_([^/]+)\.(tar\.gz|tgz|zip)$/\1/' \
+            | sort -u -V | tail -n 1 || true)"
+          if [ -z "${version}" ]; then
+            echo "No NNS package archive was added or changed; refusing to dispatch."
             exit 1
           fi
 
