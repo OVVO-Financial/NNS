@@ -321,13 +321,12 @@ The quantity
 L_\alpha(t;X)=E[(t-X)_+^\alpha]
 \]
 therefore serves three roles simultaneously:
-\[
-\text{directional integral},
-\quad
-\text{benchmark-relative dispersion summary},
-\quad
-\text{engine of a probability bound}.
-\]
+
+- directional integral,
+- benchmark-relative dispersion summary, and
+- engine of a probability bound.
+
+
 That multi-use structure is one of the framework’s main advantages. It reduces the gap between descriptive measurement, numerical integration, and decision support.
 
 The estimation-error literature places this in a broader historical context: semivariance and related partial moments are not ad hoc devices, but directional statistics with direct links to probability inequalities, utility-sensitive modeling, and nonparametric analysis.

@@ -426,7 +426,8 @@ These points summarize the joint distribution within directional regions and ser
 x <- seq(-5, 5, .05)
 y <- x ^ 3
 
-for(i in 1 : 4){NNS.part(x, y, order = i, Voronoi = TRUE, obs.req = 0, noise.reduction = "mean")}
+for(i in 1 : 4){NNS.part(x, y, order = i, Voronoi = TRUE, 
+                         obs.req = 0, noise.reduction = "mean")}
 ```
 
 In Python (the `plot_nns_part` helper reproduces the Voronoi view):
@@ -490,7 +491,8 @@ Because the region boundaries are determined by \(X\) alone, the regression poin
 x <- seq(-5, 5, .05)
 y <- x ^ 3
 
-for(i in 1 : 4){NNS.part(x, y, order = i, type = "XONLY", Voronoi = TRUE, obs.req = 0, noise.reduction = "mean")}
+for(i in 1 : 4){NNS.part(x, y, order = i, type = "XONLY", Voronoi = TRUE, 
+                         obs.req = 0, noise.reduction = "mean")}
 ```
 
 In Python:
