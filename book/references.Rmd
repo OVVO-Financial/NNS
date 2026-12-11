@@ -1,1 +1,3 @@
 # References {-}
+
+\markboth{\MakeUppercase{References}}{\MakeUppercase{References}}

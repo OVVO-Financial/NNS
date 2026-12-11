@@ -390,15 +390,15 @@ Thus degree zero already captures the full joint law, and degree one captures it
 
 A deeper consequence of the distributional recovery theorem is that partial moments provide a **law-invariant bridge** between Bayesian and frequentist statistical frameworks.
 
-A functional is **law-invariant** if its value depends only on the distribution of the random variable, not on the specific probability space or the process that generated it. Partial moments are law-invariant in precisely this sense: \(L_n(t;\,X)\) and \(U_n(t;\,X)\) depend only on the distribution of \(X\), not on how that distribution was constructed.
+A functional is **law-invariant** if its value depends only on the distribution of the random variable, not on the specific probability space or the process that generated it. Partial moments are law-invariant in precisely this sense: \(L_r(t;X)\) and \(U_r(t;X)\) depend only on the distribution of \(X\), not on how that distribution was constructed.
 
 The central distinction between Bayesian and frequentist perspectives is how the probability measure \(P\) is constructed: Bayesians form a **posterior predictive distribution** by updating a prior with data; frequentists approximate the **data-generating measure** directly with the empirical distribution. Both pipelines ultimately produce a probability measure for outcomes \(X\), and once that measure is specified, partial-moment operators act on it identically.
 
 Formally:
 
-- **Bayesian path**: prior \(\pi(\theta)\) → likelihood \(L(D \mid \theta)\) → posterior \(\pi(\theta \mid D)\) → posterior predictive \(P_B = \int P_\theta\,\pi(d\theta \mid D)\) → compute \(L_n(t;\,X)\), \(U_n(t;\,X)\) with \(X \sim P_B\).
+- **Bayesian path**: prior \(\pi(\theta)\) → likelihood \(L(D \mid \theta)\) → posterior \(\pi(\theta \mid D)\) → posterior predictive \(P_B = \int P_\theta\,\pi(d\theta \mid D)\) → compute \(L_r(t;X)\), \(U_r(t;X)\) with \(X \sim P_B\).
 
-- **Frequentist path**: empirical law \(\hat{P}_n = \frac{1}{n}\sum_{i=1}^n \delta_{X_i}\) → compute \(L_n(t;\,X)\), \(U_n(t;\,X)\) with \(X \sim \hat{P}_n\).
+- **Frequentist path**: empirical law \(\hat{P}_n = \frac{1}{n}\sum_{i=1}^n \delta_{X_i}\) → compute \(L_r(t;X)\), \(U_r(t;X)\) with \(X \sim \hat{P}_n\).
 
 At the same targets, models that agree on the distribution of \(X\) give the same univariate partial moments at every degree. For co-partial moments and joint weights, agreement on the joint distribution gives the same results wherever those quantities are defined.
 
