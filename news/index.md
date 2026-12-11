@@ -59,6 +59,14 @@ CRAN release: 2026-10-30
   `NNS.CDF(type = "hazard")` at a `target` outside the data change
   wherever they evaluate beyond the regression points. NNS-python
   implements the same estimator bit for bit.
+- `NNS.reg` now sums the dimension-reduction index X\* column by column
+  in double precision, the order of the reference BLAS, instead of
+  calling the platform’s matrix product; `NNS.stack` uses the same sum
+  when its compiled path is off. Results under the reference BLAS are
+  unchanged. On CRAN’s arm64 macOS checks the matrix product rounded the
+  two quantized rows above to the same index value, so `NNS.reg`
+  predicted 3.19 where `NNS.stack(..., method = 2)`, whose compiled path
+  sums in a fixed order, predicted 3.23.
 - `NNS.reg` and `NNS.stack` accept `type = "REG"` to select numeric
   regression explicitly. Forecasting, derivative, and hazard-smoothing
   helpers use this contract even when a response has only two values;

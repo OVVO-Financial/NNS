@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>References | Nonlinear Nonparametric Statistics: Using Partial Moments</title>
+  <meta name="description" content="References | Nonlinear Nonparametric Statistics: Using Partial Moments" />
+  <meta name="generator" content="bookdown 0.48 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="References | Nonlinear Nonparametric Statistics: Using Partial Moments" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="References | Nonlinear Nonparametric Statistics: Using Partial Moments" />
+  
+  
+  
+
+<meta name="author" content="Fred Viole" />
+
+
+<meta name="date" content="2026-01-01" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="appendix-notation-and-function-reference.html"/>
+
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">NNS Book</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i>Preface</a>
+<ul>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#executive-summary"><i class="fa fa-check"></i>Executive Summary</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#about-the-examples-repository"><i class="fa fa-check"></i>About the Examples Repository</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#about-the-formal-proofs"><i class="fa fa-check"></i>About the Formal Proofs</a></li>
+<li class="chapter" data-level="" data-path="index.html"><a href="index.html#about-the-python-code"><i class="fa fa-check"></i>About the Python Code</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html"><i class="fa fa-check"></i><b>1</b> Why Classical Statistics Breaks</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#the-hidden-assumption-of-symmetry"><i class="fa fa-check"></i><b>1.1</b> The Hidden Assumption of Symmetry</a></li>
+<li class="chapter" data-level="1.2" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#aggregation-before-observation"><i class="fa fa-check"></i><b>1.2</b> Aggregation Before Observation</a></li>
+<li class="chapter" data-level="1.3" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#the-problem-with-linear-dependence"><i class="fa fa-check"></i><b>1.3</b> The Problem with Linear Dependence</a></li>
+<li class="chapter" data-level="1.4" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#parametric-comfort-and-model-risk"><i class="fa fa-check"></i><b>1.4</b> Parametric Comfort and Model Risk</a></li>
+<li class="chapter" data-level="1.5" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#the-limits-of-traditional-nonparametrics"><i class="fa fa-check"></i><b>1.5</b> The Limits of Traditional Nonparametrics</a></li>
+<li class="chapter" data-level="1.6" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#a-different-primitive"><i class="fa fa-check"></i><b>1.6</b> A Different Primitive</a></li>
+<li class="chapter" data-level="1.7" data-path="why-classical-statistics-breaks.html"><a href="why-classical-statistics-breaks.html#from-symmetric-statistics-to-directional-statistics"><i class="fa fa-check"></i><b>1.7</b> From Symmetric Statistics to Directional Statistics</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html"><i class="fa fa-check"></i><b>2</b> Directional Deviation Operators</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#deviations-relative-to-a-benchmark"><i class="fa fa-check"></i><b>2.1</b> Deviations Relative to a Benchmark</a></li>
+<li class="chapter" data-level="2.2" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#directional-decomposition-of-deviations"><i class="fa fa-check"></i><b>2.2</b> Directional Decomposition of Deviations</a></li>
+<li class="chapter" data-level="2.3" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#directional-operators"><i class="fa fa-check"></i><b>2.3</b> Directional Operators</a></li>
+<li class="chapter" data-level="2.4" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#partial-moments"><i class="fa fa-check"></i><b>2.4</b> Partial Moments</a></li>
+<li class="chapter" data-level="2.5" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#notation-bridge-theory-to-r-implementation"><i class="fa fa-check"></i><b>2.5</b> Notation Bridge: Theory to R Implementation</a></li>
+<li class="chapter" data-level="2.6" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#benchmarks"><i class="fa fa-check"></i><b>2.6</b> Benchmarks</a></li>
+<li class="chapter" data-level="2.7" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#relationship-to-classical-moments"><i class="fa fa-check"></i><b>2.7</b> Relationship to Classical Moments</a>
+<ul>
+<li class="chapter" data-level="2.7.1" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#mean"><i class="fa fa-check"></i><b>2.7.1</b> Mean</a></li>
+<li class="chapter" data-level="2.7.2" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#variance"><i class="fa fa-check"></i><b>2.7.2</b> Variance</a></li>
+<li class="chapter" data-level="2.7.3" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#third-central-moment"><i class="fa fa-check"></i><b>2.7.3</b> Third Central Moment</a></li>
+</ul></li>
+<li class="chapter" data-level="2.8" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#information-loss-in-symmetric-aggregation"><i class="fa fa-check"></i><b>2.8</b> Information Loss in Symmetric Aggregation</a></li>
+<li class="chapter" data-level="2.9" data-path="directional-deviation-operators.html"><a href="directional-deviation-operators.html#directional-operators-as-a-statistical-primitive"><i class="fa fa-check"></i><b>2.9</b> Directional Operators as a Statistical Primitive</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html"><i class="fa fa-check"></i><b>3</b> Distribution Theory from Partial Moments</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#degree-zero-partial-moments"><i class="fa fa-check"></i><b>3.1</b> Degree-Zero Partial Moments</a>
+<ul>
+<li class="chapter" data-level="3.1.1" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#theorem-3.1-cdf-representation"><i class="fa fa-check"></i><b>3.1.1</b> Theorem 3.1 (CDF Representation)</a></li>
+<li class="chapter" data-level="3.1.2" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#empirical-cdf-equivalence-in-r"><i class="fa fa-check"></i><b>3.1.2</b> Empirical CDF Equivalence in R</a></li>
+</ul></li>
+<li class="chapter" data-level="3.2" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#complementary-directional-probability"><i class="fa fa-check"></i><b>3.2</b> Complementary Directional Probability</a></li>
+<li class="chapter" data-level="3.3" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#the-survival-function"><i class="fa fa-check"></i><b>3.3</b> The Survival Function</a></li>
+<li class="chapter" data-level="3.4" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#hazard-rates"><i class="fa fa-check"></i><b>3.4</b> Hazard Rates</a></li>
+<li class="chapter" data-level="3.5" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#quantile-functions"><i class="fa fa-check"></i><b>3.5</b> Quantile Functions</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#lower-tail-thresholds-as-degree-zero-partial-moment-quantiles"><i class="fa fa-check"></i><b>3.5.1</b> Lower-Tail Thresholds as Degree-Zero Partial-Moment Quantiles</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#probability-integral-transform"><i class="fa fa-check"></i><b>3.6</b> Probability Integral Transform</a></li>
+<li class="chapter" data-level="3.7" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#distribution-theory-as-directional-measurement"><i class="fa fa-check"></i><b>3.7</b> Distribution Theory as Directional Measurement</a></li>
+<li class="chapter" data-level="3.8" data-path="distribution-theory-from-partial-moments.html"><a href="distribution-theory-from-partial-moments.html#structural-implications"><i class="fa fa-check"></i><b>3.8</b> Structural Implications</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html"><i class="fa fa-check"></i><b>4</b> Numerical Integration via Partial Moments</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#definite-integrals-as-expectations"><i class="fa fa-check"></i><b>4.1</b> Definite Integrals as Expectations</a></li>
+<li class="chapter" data-level="4.2" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#integrals-from-directional-deviations"><i class="fa fa-check"></i><b>4.2</b> Integrals from Directional Deviations</a></li>
+<li class="chapter" data-level="4.3" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#approximation-via-sample-partial-moments"><i class="fa fa-check"></i><b>4.3</b> Approximation via Sample Partial Moments</a></li>
+<li class="chapter" data-level="4.4" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#example-estimating-downside-risk"><i class="fa fa-check"></i><b>4.4</b> Example: Estimating Downside Risk</a></li>
+<li class="chapter" data-level="4.5" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#relationship-to-classical-quadrature"><i class="fa fa-check"></i><b>4.5</b> Relationship to Classical Quadrature</a></li>
+<li class="chapter" data-level="4.6" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#convergence-properties"><i class="fa fa-check"></i><b>4.6</b> Convergence Properties</a></li>
+<li class="chapter" data-level="4.7" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#applications"><i class="fa fa-check"></i><b>4.7</b> Applications</a>
+<ul>
+<li class="chapter" data-level="4.7.1" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#probability-and-distribution-analysis"><i class="fa fa-check"></i><b>4.7.1</b> Probability and Distribution Analysis</a></li>
+<li class="chapter" data-level="4.7.2" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#risk-measurement"><i class="fa fa-check"></i><b>4.7.2</b> Risk Measurement</a></li>
+<li class="chapter" data-level="4.7.3" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#directional-probability-bounds"><i class="fa fa-check"></i><b>4.7.3</b> Directional Probability Bounds</a></li>
+<li class="chapter" data-level="4.7.4" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#threshold-analysis-and-directional-dispersion"><i class="fa fa-check"></i><b>4.7.4</b> Threshold Analysis and Directional Dispersion</a></li>
+</ul></li>
+<li class="chapter" data-level="4.8" data-path="numerical-integration-via-partial-moments.html"><a href="numerical-integration-via-partial-moments.html#summary"><i class="fa fa-check"></i><b>4.8</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html"><i class="fa fa-check"></i><b>5</b> Classical Moments as Directional Aggregates</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#moments-relative-to-a-benchmark"><i class="fa fa-check"></i><b>5.1</b> Moments Relative to a Benchmark</a></li>
+<li class="chapter" data-level="5.2" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#directional-moment-decomposition"><i class="fa fa-check"></i><b>5.2</b> Directional Moment Decomposition</a></li>
+<li class="chapter" data-level="5.3" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#mean-1"><i class="fa fa-check"></i><b>5.3</b> Mean</a></li>
+<li class="chapter" data-level="5.4" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#variance-1"><i class="fa fa-check"></i><b>5.4</b> Variance</a></li>
+<li class="chapter" data-level="5.5" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#higher-order-moments"><i class="fa fa-check"></i><b>5.5</b> Higher-Order Moments</a>
+<ul>
+<li class="chapter" data-level="5.5.1" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#third-moment"><i class="fa fa-check"></i><b>5.5.1</b> Third Moment</a></li>
+<li class="chapter" data-level="5.5.2" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#fourth-moment"><i class="fa fa-check"></i><b>5.5.2</b> Fourth Moment</a></li>
+</ul></li>
+<li class="chapter" data-level="5.6" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#standardized-skewness-and-kurtosis"><i class="fa fa-check"></i><b>5.6</b> Standardized Skewness and Kurtosis</a></li>
+<li class="chapter" data-level="5.7" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#information-loss-in-symmetric-aggregation-1"><i class="fa fa-check"></i><b>5.7</b> Information Loss in Symmetric Aggregation</a></li>
+<li class="chapter" data-level="5.8" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#moments-measure-theoretic-interpretation"><i class="fa fa-check"></i><b>5.8</b> Measure-Theoretic Interpretation</a></li>
+<li class="chapter" data-level="5.9" data-path="classical-moments-as-directional-aggregates.html"><a href="classical-moments-as-directional-aggregates.html#implications"><i class="fa fa-check"></i><b>5.9</b> Implications</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html"><i class="fa fa-check"></i><b>6</b> Measure-Theoretic Interpretation</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#probability-spaces"><i class="fa fa-check"></i><b>6.1</b> Probability Spaces</a></li>
+<li class="chapter" data-level="6.2" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#benchmark-induced-partitions"><i class="fa fa-check"></i><b>6.2</b> Benchmark-Induced Partitions</a></li>
+<li class="chapter" data-level="6.3" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#positive-and-negative-function-decomposition"><i class="fa fa-check"></i><b>6.3</b> Positive and Negative Function Decomposition</a></li>
+<li class="chapter" data-level="6.4" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#partial-moments-as-measurable-integrals"><i class="fa fa-check"></i><b>6.4</b> Partial Moments as Measurable Integrals</a></li>
+<li class="chapter" data-level="6.5" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#recovery-of-classical-moments"><i class="fa fa-check"></i><b>6.5</b> Recovery of Classical Moments</a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#mean-2"><i class="fa fa-check"></i><b>6.5.1</b> Mean</a></li>
+<li class="chapter" data-level="6.5.2" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#variance-2"><i class="fa fa-check"></i><b>6.5.2</b> Variance</a></li>
+<li class="chapter" data-level="6.5.3" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#third-moment-1"><i class="fa fa-check"></i><b>6.5.3</b> Third Moment</a></li>
+</ul></li>
+<li class="chapter" data-level="6.6" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#canonical-refinement-of-symmetric-moments"><i class="fa fa-check"></i><b>6.6</b> Canonical Refinement of Symmetric Moments</a></li>
+<li class="chapter" data-level="6.7" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#alignment-with-probability-partitions"><i class="fa fa-check"></i><b>6.7</b> Alignment with Probability Partitions</a></li>
+<li class="chapter" data-level="6.8" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#structural-interpretation"><i class="fa fa-check"></i><b>6.8</b> Structural Interpretation</a></li>
+<li class="chapter" data-level="6.9" data-path="measure-theoretic-interpretation.html"><a href="measure-theoretic-interpretation.html#implications-1"><i class="fa fa-check"></i><b>6.9</b> Implications</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html"><i class="fa fa-check"></i><b>7</b> Directional Descriptive Statistics</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#directional-mean-interpretation"><i class="fa fa-check"></i><b>7.1</b> Directional Mean Interpretation</a></li>
+<li class="chapter" data-level="7.2" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#directional-variance-decomposition"><i class="fa fa-check"></i><b>7.2</b> Directional Variance Decomposition</a></li>
+<li class="chapter" data-level="7.3" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#benchmark-relative-descriptive-statistics"><i class="fa fa-check"></i><b>7.3</b> Benchmark-Relative Descriptive Statistics</a></li>
+<li class="chapter" data-level="7.4" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#directional-skewness"><i class="fa fa-check"></i><b>7.4</b> Directional Skewness</a></li>
+<li class="chapter" data-level="7.5" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#directional-kurtosis"><i class="fa fa-check"></i><b>7.5</b> Directional Kurtosis</a></li>
+<li class="chapter" data-level="7.6" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#directional-distribution-profiles"><i class="fa fa-check"></i><b>7.6</b> Directional Distribution Profiles</a></li>
+<li class="chapter" data-level="7.7" data-path="directional-descriptive-statistics.html"><a href="directional-descriptive-statistics.html#summary-1"><i class="fa fa-check"></i><b>7.7</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="distribution-estimation.html"><a href="distribution-estimation.html"><i class="fa fa-check"></i><b>8</b> Distribution Estimation</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="distribution-estimation.html"><a href="distribution-estimation.html#the-empirical-distribution-function"><i class="fa fa-check"></i><b>8.1</b> The Empirical Distribution Function</a></li>
+<li class="chapter" data-level="8.2" data-path="distribution-estimation.html"><a href="distribution-estimation.html#empirical-partial-moment-estimators"><i class="fa fa-check"></i><b>8.2</b> Empirical Partial Moment Estimators</a></li>
+<li class="chapter" data-level="8.3" data-path="distribution-estimation.html"><a href="distribution-estimation.html#distribution-estimation-from-partial-moments"><i class="fa fa-check"></i><b>8.3</b> Distribution Estimation from Partial Moments</a>
+<ul>
+<li class="chapter" data-level="8.3.1" data-path="distribution-estimation.html"><a href="distribution-estimation.html#nonparametric"><i class="fa fa-check"></i><b>8.3.1</b> Nonparametric</a></li>
+<li class="chapter" data-level="8.3.2" data-path="distribution-estimation.html"><a href="distribution-estimation.html#data-driven"><i class="fa fa-check"></i><b>8.3.2</b> Data-Driven</a></li>
+<li class="chapter" data-level="8.3.3" data-path="distribution-estimation.html"><a href="distribution-estimation.html#consistency"><i class="fa fa-check"></i><b>8.3.3</b> Consistency</a></li>
+</ul></li>
+<li class="chapter" data-level="8.4" data-path="distribution-estimation.html"><a href="distribution-estimation.html#from-distribution-to-density"><i class="fa fa-check"></i><b>8.4</b> From Distribution to Density</a></li>
+<li class="chapter" data-level="8.5" data-path="distribution-estimation.html"><a href="distribution-estimation.html#comparison-with-kernel-density-estimation"><i class="fa fa-check"></i><b>8.5</b> Comparison with Kernel Density Estimation</a></li>
+<li class="chapter" data-level="8.6" data-path="distribution-estimation.html"><a href="distribution-estimation.html#example-empirical-partial-moments"><i class="fa fa-check"></i><b>8.6</b> Example: Empirical Partial Moments</a></li>
+<li class="chapter" data-level="8.7" data-path="distribution-estimation.html"><a href="distribution-estimation.html#tail-sensitivity"><i class="fa fa-check"></i><b>8.7</b> Tail Sensitivity</a></li>
+<li class="chapter" data-level="8.8" data-path="distribution-estimation.html"><a href="distribution-estimation.html#robustness-properties"><i class="fa fa-check"></i><b>8.8</b> Robustness Properties</a></li>
+<li class="chapter" data-level="8.9" data-path="distribution-estimation.html"><a href="distribution-estimation.html#directional-distribution-analysis"><i class="fa fa-check"></i><b>8.9</b> Directional Distribution Analysis</a></li>
+<li class="chapter" data-level="8.10" data-path="distribution-estimation.html"><a href="distribution-estimation.html#summary-2"><i class="fa fa-check"></i><b>8.10</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="9" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html"><i class="fa fa-check"></i><b>9</b> Why Correlation Fails</a>
+<ul>
+<li class="chapter" data-level="9.1" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#classical-dependence-measures"><i class="fa fa-check"></i><b>9.1</b> Classical Dependence Measures</a></li>
+<li class="chapter" data-level="9.2" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#directional-co-partial-moments"><i class="fa fa-check"></i><b>9.2</b> Directional Co-Partial Moments</a>
+<ul>
+<li class="chapter" data-level="9.2.1" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#co-lower-partial-moment"><i class="fa fa-check"></i><b>9.2.1</b> Co-Lower Partial Moment</a></li>
+<li class="chapter" data-level="9.2.2" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#co-upper-partial-moment"><i class="fa fa-check"></i><b>9.2.2</b> Co-Upper Partial Moment</a></li>
+<li class="chapter" data-level="9.2.3" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#divergent-lower-partial-moment"><i class="fa fa-check"></i><b>9.2.3</b> Divergent Lower Partial Moment</a></li>
+<li class="chapter" data-level="9.2.4" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#divergent-upper-partial-moment"><i class="fa fa-check"></i><b>9.2.4</b> Divergent Upper Partial Moment</a></li>
+</ul></li>
+<li class="chapter" data-level="9.3" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#covariance-from-co-partial-moments"><i class="fa fa-check"></i><b>9.3</b> Covariance from Co-Partial Moments</a></li>
+<li class="chapter" data-level="9.4" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#covariance-matrices-from-partial-moment-matrices"><i class="fa fa-check"></i><b>9.4</b> Covariance Matrices from Partial-Moment Matrices</a></li>
+<li class="chapter" data-level="9.5" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#gram-matrix-structure-of-concordant-co-partial-moment-matrices"><i class="fa fa-check"></i><b>9.5</b> Gram-Matrix Structure of Concordant Co-Partial Moment Matrices</a></li>
+<li class="chapter" data-level="9.6" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#correlation-as-a-normalized-covariance"><i class="fa fa-check"></i><b>9.6</b> Correlation as a Normalized Covariance</a></li>
+<li class="chapter" data-level="9.7" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#nonlinear-dependence"><i class="fa fa-check"></i><b>9.7</b> Nonlinear Dependence</a></li>
+<li class="chapter" data-level="9.8" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#asymmetric-dependence"><i class="fa fa-check"></i><b>9.8</b> Asymmetric Dependence</a></li>
+<li class="chapter" data-level="9.9" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#tail-dependence"><i class="fa fa-check"></i><b>9.9</b> Tail Dependence</a></li>
+<li class="chapter" data-level="9.10" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#information-loss-in-aggregation"><i class="fa fa-check"></i><b>9.10</b> Information Loss in Aggregation</a></li>
+<li class="chapter" data-level="9.11" data-path="why-correlation-fails.html"><a href="why-correlation-fails.html#summary-3"><i class="fa fa-check"></i><b>9.11</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="10" data-path="directional-dependence.html"><a href="directional-dependence.html"><i class="fa fa-check"></i><b>10</b> Directional Dependence</a>
+<ul>
+<li class="chapter" data-level="10.1" data-path="directional-dependence.html"><a href="directional-dependence.html#directional-benchmarks"><i class="fa fa-check"></i><b>10.1</b> Directional Benchmarks</a></li>
+<li class="chapter" data-level="10.2" data-path="directional-dependence.html"><a href="directional-dependence.html#co-partial-moments"><i class="fa fa-check"></i><b>10.2</b> Co-Partial Moments</a>
+<ul>
+<li class="chapter" data-level="10.2.1" data-path="directional-dependence.html"><a href="directional-dependence.html#co-lower-partial-moment-1"><i class="fa fa-check"></i><b>10.2.1</b> Co-Lower Partial Moment</a></li>
+<li class="chapter" data-level="10.2.2" data-path="directional-dependence.html"><a href="directional-dependence.html#co-upper-partial-moment-1"><i class="fa fa-check"></i><b>10.2.2</b> Co-Upper Partial Moment</a></li>
+<li class="chapter" data-level="10.2.3" data-path="directional-dependence.html"><a href="directional-dependence.html#divergent-lower-partial-moment-1"><i class="fa fa-check"></i><b>10.2.3</b> Divergent Lower Partial Moment</a></li>
+<li class="chapter" data-level="10.2.4" data-path="directional-dependence.html"><a href="directional-dependence.html#divergent-upper-partial-moment-1"><i class="fa fa-check"></i><b>10.2.4</b> Divergent Upper Partial Moment</a></li>
+</ul></li>
+<li class="chapter" data-level="10.3" data-path="directional-dependence.html"><a href="directional-dependence.html#worked-example"><i class="fa fa-check"></i><b>10.3</b> Worked Example</a>
+<ul>
+<li class="chapter" data-level="10.3.1" data-path="directional-dependence.html"><a href="directional-dependence.html#colpm"><i class="fa fa-check"></i><b>10.3.1</b> CoLPM</a></li>
+<li class="chapter" data-level="10.3.2" data-path="directional-dependence.html"><a href="directional-dependence.html#coupm"><i class="fa fa-check"></i><b>10.3.2</b> CoUPM</a></li>
+<li class="chapter" data-level="10.3.3" data-path="directional-dependence.html"><a href="directional-dependence.html#dlpm"><i class="fa fa-check"></i><b>10.3.3</b> DLPM</a></li>
+<li class="chapter" data-level="10.3.4" data-path="directional-dependence.html"><a href="directional-dependence.html#dupm"><i class="fa fa-check"></i><b>10.3.4</b> DUPM</a></li>
+</ul></li>
+<li class="chapter" data-level="10.4" data-path="directional-dependence.html"><a href="directional-dependence.html#dependence-versus-correlation"><i class="fa fa-check"></i><b>10.4</b> Dependence Versus Correlation</a></li>
+<li class="chapter" data-level="10.5" data-path="directional-dependence.html"><a href="directional-dependence.html#nonlinear-dependence-detection"><i class="fa fa-check"></i><b>10.5</b> Nonlinear Dependence Detection</a></li>
+<li class="chapter" data-level="10.6" data-path="directional-dependence.html"><a href="directional-dependence.html#asymmetric-dependence-1"><i class="fa fa-check"></i><b>10.6</b> Asymmetric Dependence</a></li>
+<li class="chapter" data-level="10.7" data-path="directional-dependence.html"><a href="directional-dependence.html#tail-sensitive-dependence"><i class="fa fa-check"></i><b>10.7</b> Tail-Sensitive Dependence</a></li>
+<li class="chapter" data-level="10.8" data-path="directional-dependence.html"><a href="directional-dependence.html#empirical-estimation"><i class="fa fa-check"></i><b>10.8</b> Empirical Estimation</a></li>
+<li class="chapter" data-level="10.9" data-path="directional-dependence.html"><a href="directional-dependence.html#directional-dependence-profiles"><i class="fa fa-check"></i><b>10.9</b> Directional Dependence Profiles</a></li>
+<li class="chapter" data-level="10.10" data-path="directional-dependence.html"><a href="directional-dependence.html#finite-resolution-dependence-summaries"><i class="fa fa-check"></i><b>10.10</b> Finite-Resolution Dependence Summaries</a></li>
+<li class="chapter" data-level="10.11" data-path="directional-dependence.html"><a href="directional-dependence.html#summary-4"><i class="fa fa-check"></i><b>10.11</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="11" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html"><i class="fa fa-check"></i><b>11</b> Directional Spectral Decomposition</a>
+<ul>
+<li class="chapter" data-level="11.1" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#classical-spectral-decomposition"><i class="fa fa-check"></i><b>11.1</b> Classical Spectral Decomposition</a></li>
+<li class="chapter" data-level="11.2" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#directional-recovery-of-the-eigensystem"><i class="fa fa-check"></i><b>11.2</b> Directional Recovery of the Eigensystem</a></li>
+<li class="chapter" data-level="11.3" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#quadrant-mean-geometry"><i class="fa fa-check"></i><b>11.3</b> Quadrant Mean Geometry</a></li>
+<li class="chapter" data-level="11.4" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#between-within-covariance-decomposition"><i class="fa fa-check"></i><b>11.4</b> Between-Within Covariance Decomposition</a></li>
+<li class="chapter" data-level="11.5" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#rank-one-spectral-primitives"><i class="fa fa-check"></i><b>11.5</b> Rank-One Spectral Primitives</a></li>
+<li class="chapter" data-level="11.6" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#recovering-eigenvectors-from-quadrant-conditional-means"><i class="fa fa-check"></i><b>11.6</b> Recovering Eigenvectors from Quadrant Conditional Means</a></li>
+<li class="chapter" data-level="11.7" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#quadrant-mean-slope-versus-pc1-within-a-quadrant"><i class="fa fa-check"></i><b>11.7</b> Quadrant Mean Slope Versus PC1 Within a Quadrant</a></li>
+<li class="chapter" data-level="11.8" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#eigenvalue-attribution"><i class="fa fa-check"></i><b>11.8</b> Eigenvalue Attribution</a></li>
+<li class="chapter" data-level="11.9" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#two-dimensional-explicit-recovery"><i class="fa fa-check"></i><b>11.9</b> Two-Dimensional Explicit Recovery</a></li>
+<li class="chapter" data-level="11.10" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#recursive-spectral-refinement"><i class="fa fa-check"></i><b>11.10</b> Recursive Spectral Refinement</a></li>
+<li class="chapter" data-level="11.11" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#multivariate-extension"><i class="fa fa-check"></i><b>11.11</b> Multivariate Extension</a></li>
+<li class="chapter" data-level="11.12" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#converse-failure"><i class="fa fa-check"></i><b>11.12</b> Converse Failure</a></li>
+<li class="chapter" data-level="11.13" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#correct-claims-and-caveats"><i class="fa fa-check"></i><b>11.13</b> Correct Claims and Caveats</a></li>
+<li class="chapter" data-level="11.14" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#quadrant-decomposition-in-r"><i class="fa fa-check"></i><b>11.14</b> Quadrant Decomposition in R</a></li>
+<li class="chapter" data-level="11.15" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#rank-one-primitive-verification-in-r"><i class="fa fa-check"></i><b>11.15</b> Rank-One Primitive Verification in R</a></li>
+<li class="chapter" data-level="11.16" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#conditional-mean-eigenvector-recovery-in-r"><i class="fa fa-check"></i><b>11.16</b> Conditional-Mean Eigenvector Recovery in R</a></li>
+<li class="chapter" data-level="11.17" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#eigenvalue-attribution-in-r"><i class="fa fa-check"></i><b>11.17</b> Eigenvalue Attribution in R</a></li>
+<li class="chapter" data-level="11.18" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#visualizing-the-clpm-mean-slope"><i class="fa fa-check"></i><b>11.18</b> Visualizing the CLPM Mean Slope</a></li>
+<li class="chapter" data-level="11.19" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#quadrant-decomposition-in-python"><i class="fa fa-check"></i><b>11.19</b> Quadrant Decomposition in Python</a></li>
+<li class="chapter" data-level="11.20" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#practical-interpretation"><i class="fa fa-check"></i><b>11.20</b> Practical Interpretation</a></li>
+<li class="chapter" data-level="11.21" data-path="directional-spectral-decomposition.html"><a href="directional-spectral-decomposition.html#summary-5"><i class="fa fa-check"></i><b>11.21</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="12" data-path="copula-interpretation.html"><a href="copula-interpretation.html"><i class="fa fa-check"></i><b>12</b> Copula Interpretation</a>
+<ul>
+<li class="chapter" data-level="12.1" data-path="copula-interpretation.html"><a href="copula-interpretation.html#copula-fundamentals"><i class="fa fa-check"></i><b>12.1</b> Copula Fundamentals</a></li>
+<li class="chapter" data-level="12.2" data-path="copula-interpretation.html"><a href="copula-interpretation.html#directional-statistics-and-probability-space"><i class="fa fa-check"></i><b>12.2</b> Directional Statistics and Probability Space</a></li>
+<li class="chapter" data-level="12.3" data-path="copula-interpretation.html"><a href="copula-interpretation.html#directional-regions-in-copula-space"><i class="fa fa-check"></i><b>12.3</b> Directional Regions in Copula Space</a></li>
+<li class="chapter" data-level="12.4" data-path="copula-interpretation.html"><a href="copula-interpretation.html#co-partial-moments-as-weighted-copula-regions"><i class="fa fa-check"></i><b>12.4</b> Co-Partial Moments as Weighted Copula Regions</a></li>
+<li class="chapter" data-level="12.5" data-path="copula-interpretation.html"><a href="copula-interpretation.html#copula-representation-of-co-partial-moments"><i class="fa fa-check"></i><b>12.5</b> Copula Representation of Co-Partial Moments</a></li>
+<li class="chapter" data-level="12.6" data-path="copula-interpretation.html"><a href="copula-interpretation.html#example-directional-dependence-surface-and-copula-transformation"><i class="fa fa-check"></i><b>12.6</b> Example: Directional Dependence Surface and Copula Transformation</a></li>
+<li class="chapter" data-level="12.7" data-path="copula-interpretation.html"><a href="copula-interpretation.html#tail-dependence-and-directional-moments"><i class="fa fa-check"></i><b>12.7</b> Tail Dependence and Directional Moments</a></li>
+<li class="chapter" data-level="12.8" data-path="copula-interpretation.html"><a href="copula-interpretation.html#comparison-with-classical-copula-models"><i class="fa fa-check"></i><b>12.8</b> Comparison with Classical Copula Models</a>
+<ul>
+<li class="chapter" data-level="12.8.1" data-path="copula-interpretation.html"><a href="copula-interpretation.html#nonparametric-structure"><i class="fa fa-check"></i><b>12.8.1</b> Nonparametric Structure</a></li>
+<li class="chapter" data-level="12.8.2" data-path="copula-interpretation.html"><a href="copula-interpretation.html#sensitivity-to-extreme-deviations"><i class="fa fa-check"></i><b>12.8.2</b> Sensitivity to Extreme Deviations</a></li>
+<li class="chapter" data-level="12.8.3" data-path="copula-interpretation.html"><a href="copula-interpretation.html#benchmark-flexibility"><i class="fa fa-check"></i><b>12.8.3</b> Benchmark Flexibility</a></li>
+</ul></li>
+<li class="chapter" data-level="12.9" data-path="copula-interpretation.html"><a href="copula-interpretation.html#multivariate-extension-1"><i class="fa fa-check"></i><b>12.9</b> Multivariate Extension</a></li>
+<li class="chapter" data-level="12.10" data-path="copula-interpretation.html"><a href="copula-interpretation.html#structural-interpretation-1"><i class="fa fa-check"></i><b>12.10</b> Structural Interpretation</a></li>
+<li class="chapter" data-level="12.11" data-path="copula-interpretation.html"><a href="copula-interpretation.html#summary-6"><i class="fa fa-check"></i><b>12.11</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="13" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html"><i class="fa fa-check"></i><b>13</b> Conditional Probability and Bayes’ Theorem</a>
+<ul>
+<li class="chapter" data-level="13.1" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#classical-conditional-probability"><i class="fa fa-check"></i><b>13.1</b> Classical Conditional Probability</a></li>
+<li class="chapter" data-level="13.2" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#events-as-degree-zero-partial-moments"><i class="fa fa-check"></i><b>13.2</b> Events as Degree-Zero Partial Moments</a></li>
+<li class="chapter" data-level="13.3" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#the-four-quadrant-probability-partition"><i class="fa fa-check"></i><b>13.3</b> The Four-Quadrant Probability Partition</a></li>
+<li class="chapter" data-level="13.4" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#conditional-probability-from-co-partial-moments"><i class="fa fa-check"></i><b>13.4</b> Conditional Probability from Co-Partial Moments</a>
+<ul>
+<li class="chapter" data-level="13.4.1" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#concordant-lower-tail-conditioning"><i class="fa fa-check"></i><b>13.4.1</b> Concordant lower-tail conditioning</a></li>
+<li class="chapter" data-level="13.4.2" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#concordant-upper-tail-conditioning"><i class="fa fa-check"></i><b>13.4.2</b> Concordant upper-tail conditioning</a></li>
+<li class="chapter" data-level="13.4.3" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#discordant-conditioning"><i class="fa fa-check"></i><b>13.4.3</b> Discordant conditioning</a></li>
+</ul></li>
+<li class="chapter" data-level="13.5" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#bayes-theorem"><i class="fa fa-check"></i><b>13.5</b> Bayes’ Theorem</a></li>
+<li class="chapter" data-level="13.6" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#bayes-theorem-from-partial-moments"><i class="fa fa-check"></i><b>13.6</b> Bayes’ Theorem from Partial Moments</a>
+<ul>
+<li class="chapter" data-level="13.6.1" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#lower-tail-derivation"><i class="fa fa-check"></i><b>13.6.1</b> Lower-tail derivation</a></li>
+<li class="chapter" data-level="13.6.2" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#upper-tail-derivation"><i class="fa fa-check"></i><b>13.6.2</b> Upper-tail derivation</a></li>
+</ul></li>
+<li class="chapter" data-level="13.7" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#posterior-probability-interpretation"><i class="fa fa-check"></i><b>13.7</b> Posterior Probability Interpretation</a></li>
+<li class="chapter" data-level="13.8" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#example"><i class="fa fa-check"></i><b>13.8</b> Example</a></li>
+<li class="chapter" data-level="13.9" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#the-degree-one-extension-co-partial-moments-as-distributional-generators"><i class="fa fa-check"></i><b>13.9</b> The Degree-One Extension: Co-Partial Moments as Distributional Generators</a>
+<ul>
+<li class="chapter" data-level="13.9.1" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#the-hinge-surface"><i class="fa fa-check"></i><b>13.9.1</b> The hinge surface</a></li>
+<li class="chapter" data-level="13.9.2" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#continuous-partition-of-unity"><i class="fa fa-check"></i><b>13.9.2</b> Continuous partition of unity</a></li>
+<li class="chapter" data-level="13.9.3" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#distributional-recovery"><i class="fa fa-check"></i><b>13.9.3</b> Distributional recovery</a></li>
+<li class="chapter" data-level="13.9.4" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#hierarchy-across-degrees"><i class="fa fa-check"></i><b>13.9.4</b> Hierarchy across degrees</a></li>
+</ul></li>
+<li class="chapter" data-level="13.10" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#partial-moments-as-a-bridge-between-bayesian-and-frequentist-inference"><i class="fa fa-check"></i><b>13.10</b> Partial Moments as a Bridge Between Bayesian and Frequentist Inference</a></li>
+<li class="chapter" data-level="13.11" data-path="conditional-probability-and-bayes-theorem.html"><a href="conditional-probability-and-bayes-theorem.html#summary-7"><i class="fa fa-check"></i><b>13.11</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="14" data-path="directional-causation.html"><a href="directional-causation.html"><i class="fa fa-check"></i><b>14</b> Directional Causation</a>
+<ul>
+<li class="chapter" data-level="14.1" data-path="directional-causation.html"><a href="directional-causation.html#limitations-of-classical-granger-causality"><i class="fa fa-check"></i><b>14.1</b> Limitations of Classical Granger Causality</a></li>
+<li class="chapter" data-level="14.2" data-path="directional-causation.html"><a href="directional-causation.html#design-goals-and-identification-limits"><i class="fa fa-check"></i><b>14.2</b> Design Goals and Identification Limits</a></li>
+<li class="chapter" data-level="14.3" data-path="directional-causation.html"><a href="directional-causation.html#lagged-co-partial-moments"><i class="fa fa-check"></i><b>14.3</b> Lagged Co-Partial Moments</a></li>
+<li class="chapter" data-level="14.4" data-path="directional-causation.html"><a href="directional-causation.html#lagged-pairs-on-the-copula-scale"><i class="fa fa-check"></i><b>14.4</b> Lagged Pairs on the Copula Scale</a></li>
+<li class="chapter" data-level="14.5" data-path="directional-causation.html"><a href="directional-causation.html#conditional-probability-via-partial-moments"><i class="fa fa-check"></i><b>14.5</b> Conditional Probability via Partial Moments</a></li>
+<li class="chapter" data-level="14.6" data-path="directional-causation.html"><a href="directional-causation.html#asymmetric-directional-dependence"><i class="fa fa-check"></i><b>14.6</b> Asymmetric Directional Dependence</a></li>
+<li class="chapter" data-level="14.7" data-path="directional-causation.html"><a href="directional-causation.html#the-raw-directional-causation-statistic"><i class="fa fa-check"></i><b>14.7</b> The Raw Directional Causation Statistic</a></li>
+<li class="chapter" data-level="14.8" data-path="directional-causation.html"><a href="directional-causation.html#bidirectional-normalization"><i class="fa fa-check"></i><b>14.8</b> Bidirectional Normalization</a></li>
+<li class="chapter" data-level="14.9" data-path="directional-causation.html"><a href="directional-causation.html#structural-direction-and-dynamical-systems"><i class="fa fa-check"></i><b>14.9</b> Structural Direction and Dynamical Systems</a></li>
+<li class="chapter" data-level="14.10" data-path="directional-causation.html"><a href="directional-causation.html#summary-8"><i class="fa fa-check"></i><b>14.10</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="15" data-path="distribution-comparison.html"><a href="distribution-comparison.html"><i class="fa fa-check"></i><b>15</b> Distribution Comparison</a>
+<ul>
+<li class="chapter" data-level="15.1" data-path="distribution-comparison.html"><a href="distribution-comparison.html#block-i-theory-and-foundational-comparisons"><i class="fa fa-check"></i><b>15.1</b> Block I — Theory and foundational comparisons</a>
+<ul>
+<li class="chapter" data-level="15.1.1" data-path="distribution-comparison.html"><a href="distribution-comparison.html#classical-hypothesis-testing"><i class="fa fa-check"></i><b>15.1.1</b> Classical Hypothesis Testing</a></li>
+<li class="chapter" data-level="15.1.2" data-path="distribution-comparison.html"><a href="distribution-comparison.html#kolmogorovsmirnov-test"><i class="fa fa-check"></i><b>15.1.2</b> Kolmogorov–Smirnov Test</a></li>
+<li class="chapter" data-level="15.1.3" data-path="distribution-comparison.html"><a href="distribution-comparison.html#mannwhitney-test"><i class="fa fa-check"></i><b>15.1.3</b> Mann–Whitney Test</a></li>
+<li class="chapter" data-level="15.1.4" data-path="distribution-comparison.html"><a href="distribution-comparison.html#parametric-tests"><i class="fa fa-check"></i><b>15.1.4</b> Parametric Tests</a></li>
+<li class="chapter" data-level="15.1.5" data-path="distribution-comparison.html"><a href="distribution-comparison.html#nonparametric-distribution-comparison"><i class="fa fa-check"></i><b>15.1.5</b> Nonparametric Distribution Comparison</a></li>
+<li class="chapter" data-level="15.1.6" data-path="distribution-comparison.html"><a href="distribution-comparison.html#directional-probability-and-effect-size"><i class="fa fa-check"></i><b>15.1.6</b> Directional Probability and Effect Size</a></li>
+<li class="chapter" data-level="15.1.7" data-path="distribution-comparison.html"><a href="distribution-comparison.html#directional-probability-comparisons"><i class="fa fa-check"></i><b>15.1.7</b> Directional Probability Comparisons</a></li>
+<li class="chapter" data-level="15.1.8" data-path="distribution-comparison.html"><a href="distribution-comparison.html#the-discretecontinuous-cdf-distinction"><i class="fa fa-check"></i><b>15.1.8</b> The Discrete–Continuous CDF Distinction</a></li>
+</ul></li>
+<li class="chapter" data-level="15.2" data-path="distribution-comparison.html"><a href="distribution-comparison.html#block-ii-estimation-mechanics"><i class="fa fa-check"></i><b>15.2</b> Block II — Estimation mechanics</a>
+<ul>
+<li class="chapter" data-level="15.2.1" data-path="distribution-comparison.html"><a href="distribution-comparison.html#empirical-estimation-1"><i class="fa fa-check"></i><b>15.2.1</b> Empirical Estimation</a></li>
+</ul></li>
+<li class="chapter" data-level="15.3" data-path="distribution-comparison.html"><a href="distribution-comparison.html#block-iii-diagnostics-and-dominance-analysis"><i class="fa fa-check"></i><b>15.3</b> Block III — Diagnostics and dominance analysis</a>
+<ul>
+<li class="chapter" data-level="15.3.1" data-path="distribution-comparison.html"><a href="distribution-comparison.html#directional-dominance-curves"><i class="fa fa-check"></i><b>15.3.1</b> Directional Dominance Curves</a></li>
+<li class="chapter" data-level="15.3.2" data-path="distribution-comparison.html"><a href="distribution-comparison.html#severity-weighted-distribution-comparison"><i class="fa fa-check"></i><b>15.3.2</b> Severity-Weighted Distribution Comparison</a></li>
+</ul></li>
+<li class="chapter" data-level="15.4" data-path="distribution-comparison.html"><a href="distribution-comparison.html#block-iv-applied-workflow-and-practical-inference"><i class="fa fa-check"></i><b>15.4</b> Block IV — Applied workflow and practical inference</a>
+<ul>
+<li class="chapter" data-level="15.4.1" data-path="distribution-comparison.html"><a href="distribution-comparison.html#practical-threshold-comparison-across-degrees"><i class="fa fa-check"></i><b>15.4.1</b> Practical Threshold Comparison Across Degrees</a></li>
+<li class="chapter" data-level="15.4.2" data-path="distribution-comparison.html"><a href="distribution-comparison.html#example-1"><i class="fa fa-check"></i><b>15.4.2</b> Example</a></li>
+<li class="chapter" data-level="15.4.3" data-path="distribution-comparison.html"><a href="distribution-comparison.html#nns-anova-cdf-based-distribution-comparison"><i class="fa fa-check"></i><b>15.4.3</b> NNS ANOVA: CDF-Based Distribution Comparison</a></li>
+<li class="chapter" data-level="15.4.4" data-path="distribution-comparison.html"><a href="distribution-comparison.html#stochastic-superiority"><i class="fa fa-check"></i><b>15.4.4</b> Stochastic Superiority</a></li>
+<li class="chapter" data-level="15.4.5" data-path="distribution-comparison.html"><a href="distribution-comparison.html#stochastic-dominance"><i class="fa fa-check"></i><b>15.4.5</b> Stochastic Dominance</a></li>
+<li class="chapter" data-level="15.4.6" data-path="distribution-comparison.html"><a href="distribution-comparison.html#practical-inference-without-parametric-assumptions"><i class="fa fa-check"></i><b>15.4.6</b> Practical Inference Without Parametric Assumptions</a></li>
+<li class="chapter" data-level="15.4.7" data-path="distribution-comparison.html"><a href="distribution-comparison.html#example-dataset-workflow"><i class="fa fa-check"></i><b>15.4.7</b> Example Dataset Workflow</a></li>
+<li class="chapter" data-level="15.4.8" data-path="distribution-comparison.html"><a href="distribution-comparison.html#summary-9"><i class="fa fa-check"></i><b>15.4.8</b> Summary</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="16" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><i class="fa fa-check"></i><b>16</b> Directional Tail Thresholds, Probability Bounds, and Estimation Error</a>
+<ul>
+<li class="chapter" data-level="16.1" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#why-threshold-analysis-needs-more-than-quantiles"><i class="fa fa-check"></i><b>16.1</b> Why Threshold Analysis Needs More Than Quantiles</a></li>
+<li class="chapter" data-level="16.2" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#degree-zero-thresholds-and-their-directional-meaning"><i class="fa fa-check"></i><b>16.2</b> Degree-Zero Thresholds and Their Directional Meaning</a></li>
+<li class="chapter" data-level="16.3" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#from-frequency-to-severity-higher-degree-thresholds"><i class="fa fa-check"></i><b>16.3</b> From Frequency to Severity: Higher-Degree Thresholds</a></li>
+<li class="chapter" data-level="16.4" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#directional-probability-bounds-1"><i class="fa fa-check"></i><b>16.4</b> Directional Probability Bounds</a></li>
+<li class="chapter" data-level="16.5" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#severity-weighted-thresholds-as-early-intervention-rules"><i class="fa fa-check"></i><b>16.5</b> Severity-Weighted Thresholds as Early-Intervention Rules</a></li>
+<li class="chapter" data-level="16.6" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#model-misspecification-and-robustness"><i class="fa fa-check"></i><b>16.6</b> Model Misspecification and Robustness</a></li>
+<li class="chapter" data-level="16.7" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#estimation-error-and-sample-size-sensitivity"><i class="fa fa-check"></i><b>16.7</b> Estimation Error and Sample-Size Sensitivity</a></li>
+<li class="chapter" data-level="16.8" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#utility-decision-context-and-why-degree-matters"><i class="fa fa-check"></i><b>16.8</b> Utility, Decision Context, and Why Degree Matters</a></li>
+<li class="chapter" data-level="16.9" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#practical-workflow"><i class="fa fa-check"></i><b>16.9</b> Practical Workflow</a></li>
+<li class="chapter" data-level="16.10" data-path="directional-tail-thresholds-probability-bounds-and-estimation-error.html"><a href="directional-tail-thresholds-probability-bounds-and-estimation-error.html#summary-10"><i class="fa fa-check"></i><b>16.10</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="17" data-path="prediction-intervals.html"><a href="prediction-intervals.html"><i class="fa fa-check"></i><b>17</b> Prediction Intervals</a>
+<ul>
+<li class="chapter" data-level="17.1" data-path="prediction-intervals.html"><a href="prediction-intervals.html#confidence-intervals-versus-prediction-intervals"><i class="fa fa-check"></i><b>17.1</b> Confidence Intervals versus Prediction Intervals</a></li>
+<li class="chapter" data-level="17.2" data-path="prediction-intervals.html"><a href="prediction-intervals.html#the-discretecontinuous-distinction-recap-and-application-to-intervals"><i class="fa fa-check"></i><b>17.2</b> The Discrete–Continuous Distinction: Recap and Application to Intervals</a></li>
+<li class="chapter" data-level="17.3" data-path="prediction-intervals.html"><a href="prediction-intervals.html#prediction-as-a-quantile-problem"><i class="fa fa-check"></i><b>17.3</b> Prediction as a Quantile Problem</a></li>
+<li class="chapter" data-level="17.4" data-path="prediction-intervals.html"><a href="prediction-intervals.html#partial-moment-quantile-functions-lpm.var-and-upm.var"><i class="fa fa-check"></i><b>17.4</b> Partial-Moment Quantile Functions: LPM.VaR and UPM.VaR</a>
+<ul>
+<li class="chapter" data-level="17.4.1" data-path="prediction-intervals.html"><a href="prediction-intervals.html#generalized-threshold-operators"><i class="fa fa-check"></i><b>17.4.1</b> Generalized Threshold Operators</a></li>
+</ul></li>
+<li class="chapter" data-level="17.5" data-path="prediction-intervals.html"><a href="prediction-intervals.html#link-to-stochastic-dominance-chapter-15"><i class="fa fa-check"></i><b>17.5</b> Link to Stochastic Dominance (Chapter 15)</a></li>
+<li class="chapter" data-level="17.6" data-path="prediction-intervals.html"><a href="prediction-intervals.html#comparison-with-bootstrap-confidence-intervals"><i class="fa fa-check"></i><b>17.6</b> Comparison with Bootstrap Confidence Intervals</a></li>
+<li class="chapter" data-level="17.7" data-path="prediction-intervals.html"><a href="prediction-intervals.html#degree-zero-partial-moment-intervals"><i class="fa fa-check"></i><b>17.7</b> Degree-Zero Partial Moment Intervals</a></li>
+<li class="chapter" data-level="17.8" data-path="prediction-intervals.html"><a href="prediction-intervals.html#degree-one-partial-moment-intervals"><i class="fa fa-check"></i><b>17.8</b> Degree-One Partial Moment Intervals</a></li>
+<li class="chapter" data-level="17.9" data-path="prediction-intervals.html"><a href="prediction-intervals.html#distribution-free-prediction-intervals"><i class="fa fa-check"></i><b>17.9</b> Distribution-Free Prediction Intervals</a></li>
+<li class="chapter" data-level="17.10" data-path="prediction-intervals.html"><a href="prediction-intervals.html#example-2"><i class="fa fa-check"></i><b>17.10</b> Example</a>
+<ul>
+<li class="chapter" data-level="17.10.1" data-path="prediction-intervals.html"><a href="prediction-intervals.html#worked-threshold-example-frequency-versus-severity"><i class="fa fa-check"></i><b>17.10.1</b> Worked Threshold Example: Frequency versus Severity</a></li>
+</ul></li>
+<li class="chapter" data-level="17.11" data-path="prediction-intervals.html"><a href="prediction-intervals.html#interpretation-and-coverage"><i class="fa fa-check"></i><b>17.11</b> Interpretation and Coverage</a></li>
+<li class="chapter" data-level="17.12" data-path="prediction-intervals.html"><a href="prediction-intervals.html#residual-prediction-bands-via-nns-regression"><i class="fa fa-check"></i><b>17.12</b> Residual Prediction Bands via NNS Regression</a></li>
+<li class="chapter" data-level="17.13" data-path="prediction-intervals.html"><a href="prediction-intervals.html#advantages-of-the-directional-approach"><i class="fa fa-check"></i><b>17.13</b> Advantages of the Directional Approach</a></li>
+<li class="chapter" data-level="17.14" data-path="prediction-intervals.html"><a href="prediction-intervals.html#summary-11"><i class="fa fa-check"></i><b>17.14</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="18" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html"><i class="fa fa-check"></i><b>18</b> Recursive Mean-Split Estimation</a>
+<ul>
+<li class="chapter" data-level="18.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#motivation-for-partition-based-estimation"><i class="fa fa-check"></i><b>18.1</b> Motivation for Partition-Based Estimation</a>
+<ul>
+<li class="chapter" data-level="18.1.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#parametric-approaches"><i class="fa fa-check"></i><b>18.1.1</b> Parametric approaches</a></li>
+<li class="chapter" data-level="18.1.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#nonparametric-alternatives"><i class="fa fa-check"></i><b>18.1.2</b> Nonparametric alternatives</a></li>
+</ul></li>
+<li class="chapter" data-level="18.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#consistency-of-data-driven-nns-partitions"><i class="fa fa-check"></i><b>18.2</b> Consistency of Data-Driven NNS Partitions</a>
+<ul>
+<li class="chapter" data-level="18.2.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#the-relevant-regression-theory"><i class="fa fa-check"></i><b>18.2.1</b> The relevant regression theory</a></li>
+<li class="chapter" data-level="18.2.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#a-direct-consistency-proposition-for-nns-type-cells"><i class="fa fa-check"></i><b>18.2.2</b> A direct consistency proposition for NNS-type cells</a></li>
+<li class="chapter" data-level="18.2.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#how-the-proposition-maps-onto-the-nns-implementation"><i class="fa fa-check"></i><b>18.2.3</b> How the proposition maps onto the NNS implementation</a></li>
+<li class="chapter" data-level="18.2.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#a-consistency-compatible-refinement-regime"><i class="fa fa-check"></i><b>18.2.4</b> A consistency-compatible refinement regime</a></li>
+<li class="chapter" data-level="18.2.5" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#corollary-consistency-under-localized-univariate-interpolation"><i class="fa fa-check"></i><b>18.2.5</b> Corollary: consistency under localized univariate interpolation</a></li>
+<li class="chapter" data-level="18.2.6" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#sufficient-principle-for-multivariate-rpm-prediction"><i class="fa fa-check"></i><b>18.2.6</b> Sufficient principle for multivariate RPM prediction</a></li>
+<li class="chapter" data-level="18.2.7" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#three-different-limits-a-complete-interpretation"><i class="fa fa-check"></i><b>18.2.7</b> Three different limits: a complete interpretation</a></li>
+<li class="chapter" data-level="18.2.8" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#mean-reduction-and-the-conditional-mean-estimand"><i class="fa fa-check"></i><b>18.2.8</b> Mean reduction and the conditional-mean estimand</a></li>
+<li class="chapter" data-level="18.2.9" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#from-the-cell-theorem-to-the-complete-regression-predictor"><i class="fa fa-check"></i><b>18.2.9</b> From the cell theorem to the complete regression predictor</a></li>
+<li class="chapter" data-level="18.2.10" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#relationship-to-nonparametric-regression-using-clusters"><i class="fa fa-check"></i><b>18.2.10</b> Relationship to <em>Nonparametric Regression Using Clusters</em></a></li>
+<li class="chapter" data-level="18.2.11" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#relationship-to-the-earlier-partitional-estimation-study"><i class="fa fa-check"></i><b>18.2.11</b> Relationship to the earlier partitional-estimation study</a></li>
+</ul></li>
+<li class="chapter" data-level="18.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#conditional-mean-partitions"><i class="fa fa-check"></i><b>18.3</b> Conditional Mean Partitions</a></li>
+<li class="chapter" data-level="18.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#recursive-splitting-algorithms"><i class="fa fa-check"></i><b>18.4</b> Recursive Splitting Algorithms</a></li>
+<li class="chapter" data-level="18.5" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#joint-partitioning"><i class="fa fa-check"></i><b>18.5</b> Joint Partitioning</a>
+<ul>
+<li class="chapter" data-level="18.5.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#initialization"><i class="fa fa-check"></i><b>18.5.1</b> Initialization</a></li>
+<li class="chapter" data-level="18.5.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#splitting-rule"><i class="fa fa-check"></i><b>18.5.2</b> Splitting rule</a></li>
+<li class="chapter" data-level="18.5.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#recursion"><i class="fa fa-check"></i><b>18.5.3</b> Recursion</a></li>
+<li class="chapter" data-level="18.5.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#regression-points"><i class="fa fa-check"></i><b>18.5.4</b> Regression points</a></li>
+</ul></li>
+<li class="chapter" data-level="18.6" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#x-only-partitioning"><i class="fa fa-check"></i><b>18.6</b> <span class="math inline">\(X\)</span>-Only Partitioning</a>
+<ul>
+<li class="chapter" data-level="18.6.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#initialization-1"><i class="fa fa-check"></i><b>18.6.1</b> Initialization</a></li>
+<li class="chapter" data-level="18.6.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#splitting-rule-1"><i class="fa fa-check"></i><b>18.6.2</b> Splitting rule</a></li>
+<li class="chapter" data-level="18.6.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#recursion-1"><i class="fa fa-check"></i><b>18.6.3</b> Recursion</a></li>
+<li class="chapter" data-level="18.6.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#regression-points-1"><i class="fa fa-check"></i><b>18.6.4</b> Regression points</a></li>
+</ul></li>
+<li class="chapter" data-level="18.7" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#comparison-of-modes"><i class="fa fa-check"></i><b>18.7</b> Comparison of Modes</a>
+<ul>
+<li class="chapter" data-level="18.7.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#stopping-criteria"><i class="fa fa-check"></i><b>18.7.1</b> Stopping criteria</a></li>
+</ul></li>
+<li class="chapter" data-level="18.8" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#partial-moment-interpretation-of-joint-partitioning"><i class="fa fa-check"></i><b>18.8</b> Partial-Moment Interpretation of Joint Partitioning</a></li>
+<li class="chapter" data-level="18.9" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#multivariate-predictors"><i class="fa fa-check"></i><b>18.9</b> Multivariate Predictors</a>
+<ul>
+<li class="chapter" data-level="18.9.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#per-regressor-boundaries-and-joint-memberships"><i class="fa fa-check"></i><b>18.9.1</b> Per-regressor boundaries and joint memberships</a></li>
+<li class="chapter" data-level="18.9.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#regression-point-matrix"><i class="fa fa-check"></i><b>18.9.2</b> Regression point matrix</a></li>
+</ul></li>
+<li class="chapter" data-level="18.10" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#estimation-workflow"><i class="fa fa-check"></i><b>18.10</b> Estimation Workflow</a>
+<ul>
+<li class="chapter" data-level="18.10.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#step-1-data-preparation"><i class="fa fa-check"></i><b>18.10.1</b> Step 1 — Data preparation</a></li>
+<li class="chapter" data-level="18.10.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#step-2-select-partitioning-mode"><i class="fa fa-check"></i><b>18.10.2</b> Step 2 — Select partitioning mode</a></li>
+<li class="chapter" data-level="18.10.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#step-3-recursive-mean-splitting"><i class="fa fa-check"></i><b>18.10.3</b> Step 3 — Recursive mean splitting</a></li>
+<li class="chapter" data-level="18.10.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#step-4-stopping-rule"><i class="fa fa-check"></i><b>18.10.4</b> Step 4 — Stopping rule</a></li>
+<li class="chapter" data-level="18.10.5" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#step-5-prediction"><i class="fa fa-check"></i><b>18.10.5</b> Step 5 — Prediction</a></li>
+<li class="chapter" data-level="18.10.6" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#step-6-curve-fitting-optional"><i class="fa fa-check"></i><b>18.10.6</b> Step 6 — Curve fitting (optional)</a></li>
+</ul></li>
+<li class="chapter" data-level="18.11" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#refinement-and-interpolation"><i class="fa fa-check"></i><b>18.11</b> Refinement and Interpolation</a></li>
+<li class="chapter" data-level="18.12" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#properties-of-the-recursive-mean-split-estimator"><i class="fa fa-check"></i><b>18.12</b> Properties of the Recursive Mean-Split Estimator</a>
+<ul>
+<li class="chapter" data-level="18.12.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#a-connection-to-partition-estimation-theory"><i class="fa fa-check"></i><b>18.12.1</b> A connection to partition-estimation theory</a></li>
+<li class="chapter" data-level="18.12.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#nonparametric-flexibility"><i class="fa fa-check"></i><b>18.12.2</b> Nonparametric flexibility</a></li>
+<li class="chapter" data-level="18.12.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#grounding-in-partial-moments"><i class="fa fa-check"></i><b>18.12.3</b> Grounding in partial moments</a></li>
+<li class="chapter" data-level="18.12.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#data-dependent-geometry"><i class="fa fa-check"></i><b>18.12.4</b> Data-dependent geometry</a></li>
+<li class="chapter" data-level="18.12.5" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#implicit-smoothing"><i class="fa fa-check"></i><b>18.12.5</b> Implicit smoothing</a></li>
+<li class="chapter" data-level="18.12.6" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#interpolation-when-supported-by-the-data-and-settings"><i class="fa fa-check"></i><b>18.12.6</b> Interpolation when supported by the data and settings</a></li>
+</ul></li>
+<li class="chapter" data-level="18.13" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#relationship-to-other-methods"><i class="fa fa-check"></i><b>18.13</b> Relationship to Other Methods</a>
+<ul>
+<li class="chapter" data-level="18.13.1" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#cart-and-decision-trees"><i class="fa fa-check"></i><b>18.13.1</b> CART and decision trees</a></li>
+<li class="chapter" data-level="18.13.2" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#kernel-regression"><i class="fa fa-check"></i><b>18.13.2</b> Kernel regression</a></li>
+<li class="chapter" data-level="18.13.3" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#k-means-clustering"><i class="fa fa-check"></i><b>18.13.3</b> <span class="math inline">\(k\)</span>-means clustering</a></li>
+<li class="chapter" data-level="18.13.4" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#fixed-grid-estimators"><i class="fa fa-check"></i><b>18.13.4</b> Fixed-grid estimators</a></li>
+</ul></li>
+<li class="chapter" data-level="18.14" data-path="recursive-mean-split-estimation.html"><a href="recursive-mean-split-estimation.html#summary-12"><i class="fa fa-check"></i><b>18.14</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="19" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html"><i class="fa fa-check"></i><b>19</b> Dynamic Bandwidth Interpretation</a>
+<ul>
+<li class="chapter" data-level="19.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#bandwidth-in-classical-nonparametric-estimation"><i class="fa fa-check"></i><b>19.1</b> Bandwidth in Classical Nonparametric Estimation</a></li>
+<li class="chapter" data-level="19.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#from-partial-moment-splits-to-local-neighborhoods"><i class="fa fa-check"></i><b>19.2</b> From Partial-Moment Splits to Local Neighborhoods</a>
+<ul>
+<li class="chapter" data-level="19.2.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#the-mean-benchmark"><i class="fa fa-check"></i><b>19.2.1</b> The mean benchmark</a></li>
+<li class="chapter" data-level="19.2.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#the-cell-mean-building-block"><i class="fa fa-check"></i><b>19.2.2</b> The cell-mean building block</a></li>
+</ul></li>
+<li class="chapter" data-level="19.3" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#the-stochastic-partition-bandwidth"><i class="fa fa-check"></i><b>19.3</b> The Stochastic Partition Bandwidth</a>
+<ul>
+<li class="chapter" data-level="19.3.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#geometric-cell-diameter"><i class="fa fa-check"></i><b>19.3.1</b> Geometric cell diameter</a></li>
+<li class="chapter" data-level="19.3.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#the-support-and-boundary-qualification"><i class="fa fa-check"></i><b>19.3.2</b> The support and boundary qualification</a></li>
+<li class="chapter" data-level="19.3.3" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#adaptive-to-what"><i class="fa fa-check"></i><b>19.3.3</b> Adaptive to what?</a></li>
+</ul></li>
+<li class="chapter" data-level="19.4" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#bandwidth-occupancy-and-conditional-mean-consistency"><i class="fa fa-check"></i><b>19.4</b> Bandwidth, Occupancy, and Conditional-Mean Consistency</a>
+<ul>
+<li class="chapter" data-level="19.4.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#why-response-selection-does-not-defeat-this-result"><i class="fa fa-check"></i><b>19.4.1</b> Why response selection does not defeat this result</a></li>
+<li class="chapter" data-level="19.4.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#a-resolution-sequence-compatible-with-consistency"><i class="fa fa-check"></i><b>19.4.2</b> A resolution sequence compatible with consistency</a></li>
+</ul></li>
+<li class="chapter" data-level="19.5" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#two-bandwidths-in-the-complete-nns-predictor"><i class="fa fa-check"></i><b>19.5</b> Two Bandwidths in the Complete NNS Predictor</a>
+<ul>
+<li class="chapter" data-level="19.5.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#linear-interpolation-of-local-response-means"><i class="fa fa-check"></i><b>19.5.1</b> Linear interpolation of local response means</a></li>
+<li class="chapter" data-level="19.5.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#effective-sample-size-of-interpolation"><i class="fa fa-check"></i><b>19.5.2</b> Effective sample size of interpolation</a></li>
+<li class="chapter" data-level="19.5.3" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#endpoints-extrapolation-and-alternative-smoothing"><i class="fa fa-check"></i><b>19.5.3</b> Endpoints, extrapolation, and alternative smoothing</a></li>
+</ul></li>
+<li class="chapter" data-level="19.6" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#why-neither-extreme-guarantees-statistical-consistency"><i class="fa fa-check"></i><b>19.6</b> Why Neither Extreme Guarantees Statistical Consistency</a>
+<ul>
+<li class="chapter" data-level="19.6.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#bounded-order-an-approximation-floor"><i class="fa fa-check"></i><b>19.6.1</b> Bounded order: an approximation floor</a></li>
+<li class="chapter" data-level="19.6.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#maximum-order-a-noise-floor"><i class="fa fa-check"></i><b>19.6.2</b> Maximum order: a noise floor</a></li>
+<li class="chapter" data-level="19.6.3" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#the-positive-noiseless-interpolation-limit"><i class="fa fa-check"></i><b>19.6.3</b> The positive noiseless interpolation limit</a></li>
+</ul></li>
+<li class="chapter" data-level="19.7" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#arithmetic-means-gravity-and-the-target-of-estimation"><i class="fa fa-check"></i><b>19.7</b> Arithmetic Means, Gravity, and the Target of Estimation</a></li>
+<li class="chapter" data-level="19.8" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#multivariate-dynamic-bandwidth-and-the-rpm"><i class="fa fa-check"></i><b>19.8</b> Multivariate Dynamic Bandwidth and the RPM</a>
+<ul>
+<li class="chapter" data-level="19.8.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#coordinatewise-and-joint-scale"><i class="fa fa-check"></i><b>19.8.1</b> Coordinatewise and joint scale</a></li>
+<li class="chapter" data-level="19.8.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#a-third-scale-neighbor-reach"><i class="fa fa-check"></i><b>19.8.2</b> A third scale: neighbor reach</a></li>
+<li class="chapter" data-level="19.8.3" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#dimensionality-and-rates"><i class="fa fa-check"></i><b>19.8.3</b> Dimensionality and rates</a></li>
+</ul></li>
+<li class="chapter" data-level="19.9" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#comparison-with-other-partition-and-smoothing-methods"><i class="fa fa-check"></i><b>19.9</b> Comparison with Other Partition and Smoothing Methods</a>
+<ul>
+<li class="chapter" data-level="19.9.1" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#kernel-regression-1"><i class="fa fa-check"></i><b>19.9.1</b> Kernel regression</a></li>
+<li class="chapter" data-level="19.9.2" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#fixed-grid-and-partitioning-based-series-estimators"><i class="fa fa-check"></i><b>19.9.2</b> Fixed-grid and partitioning-based series estimators</a></li>
+<li class="chapter" data-level="19.9.3" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#cart-and-regression-trees"><i class="fa fa-check"></i><b>19.9.3</b> CART and regression trees</a></li>
+</ul></li>
+<li class="chapter" data-level="19.10" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#a-simple-illustration-of-partition-and-prediction-bandwidth"><i class="fa fa-check"></i><b>19.10</b> A Simple Illustration of Partition and Prediction Bandwidth</a></li>
+<li class="chapter" data-level="19.11" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#a-practical-consistency-diagnostic"><i class="fa fa-check"></i><b>19.11</b> A Practical Consistency Diagnostic</a></li>
+<li class="chapter" data-level="19.12" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#structural-interpretation-within-nns"><i class="fa fa-check"></i><b>19.12</b> Structural Interpretation within NNS</a></li>
+<li class="chapter" data-level="19.13" data-path="dynamic-bandwidth-interpretation.html"><a href="dynamic-bandwidth-interpretation.html#summary-13"><i class="fa fa-check"></i><b>19.13</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="20" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html"><i class="fa fa-check"></i><b>20</b> Synthetic Data and Maximum Entropy Bootstrap</a>
+<ul>
+<li class="chapter" data-level="20.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#bootstrap-methods"><i class="fa fa-check"></i><b>20.1</b> Bootstrap Methods</a></li>
+<li class="chapter" data-level="20.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#limitations-of-classical-bootstrap-for-time-series"><i class="fa fa-check"></i><b>20.2</b> Limitations of Classical Bootstrap for Time Series</a>
+<ul>
+<li class="chapter" data-level="20.2.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#block-bootstrap"><i class="fa fa-check"></i><b>20.2.1</b> Block Bootstrap</a></li>
+<li class="chapter" data-level="20.2.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#model-based-bootstrap"><i class="fa fa-check"></i><b>20.2.2</b> Model-Based Bootstrap</a></li>
+<li class="chapter" data-level="20.2.3" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#the-iid-correlation-constraint"><i class="fa fa-check"></i><b>20.2.3</b> The iid Correlation Constraint</a></li>
+</ul></li>
+<li class="chapter" data-level="20.3" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#maximum-entropy-principle"><i class="fa fa-check"></i><b>20.3</b> Maximum Entropy Principle</a></li>
+<li class="chapter" data-level="20.4" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#maximum-entropy-bootstrap-for-time-series"><i class="fa fa-check"></i><b>20.4</b> Maximum Entropy Bootstrap for Time Series</a>
+<ul>
+<li class="chapter" data-level="20.4.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#step-1-order-statistics"><i class="fa fa-check"></i><b>20.4.1</b> Step 1: Order Statistics</a></li>
+<li class="chapter" data-level="20.4.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#step-2-interval-construction"><i class="fa fa-check"></i><b>20.4.2</b> Step 2: Interval Construction</a></li>
+<li class="chapter" data-level="20.4.3" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#step-3-maximum-entropy-density"><i class="fa fa-check"></i><b>20.4.3</b> Step 3: Maximum Entropy Density</a></li>
+<li class="chapter" data-level="20.4.4" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#step-4-random-sampling"><i class="fa fa-check"></i><b>20.4.4</b> Step 4: Random Sampling</a></li>
+<li class="chapter" data-level="20.4.5" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#step-5-time-ordering"><i class="fa fa-check"></i><b>20.4.5</b> Step 5: Time Ordering</a></li>
+</ul></li>
+<li class="chapter" data-level="20.5" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#dependence-preserving-resampling"><i class="fa fa-check"></i><b>20.5</b> Dependence-Preserving Resampling</a>
+<ul>
+<li class="chapter" data-level="20.5.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#theoretical-basis-for-rank-matching"><i class="fa fa-check"></i><b>20.5.1</b> Theoretical Basis for Rank Matching</a></li>
+</ul></li>
+<li class="chapter" data-level="20.6" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#arbitrary-spearman-rank-correlation-the-rho-parameter"><i class="fa fa-check"></i><b>20.6</b> Arbitrary Spearman Rank Correlation: The <code>rho</code> Parameter</a>
+<ul>
+<li class="chapter" data-level="20.6.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#how-rank-targeting-works"><i class="fa fa-check"></i><b>20.6.1</b> How Rank Targeting Works</a></li>
+<li class="chapter" data-level="20.6.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#dependence-metric-options"><i class="fa fa-check"></i><b>20.6.2</b> Dependence Metric Options</a></li>
+<li class="chapter" data-level="20.6.3" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#simulation-evidence"><i class="fa fa-check"></i><b>20.6.3</b> Simulation Evidence</a></li>
+</ul></li>
+<li class="chapter" data-level="20.7" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#trend-decomposition-and-drift-control"><i class="fa fa-check"></i><b>20.7</b> Trend Decomposition and Drift Control</a>
+<ul>
+<li class="chapter" data-level="20.7.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#drift-arguments"><i class="fa fa-check"></i><b>20.7.1</b> Drift Arguments</a></li>
+</ul></li>
+<li class="chapter" data-level="20.8" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#scenario-scales-and-sampling-uncertainty"><i class="fa fa-check"></i><b>20.8</b> Scenario Scales and Sampling Uncertainty</a></li>
+<li class="chapter" data-level="20.9" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#synthetic-time-series-generation-with-nns.meboot"><i class="fa fa-check"></i><b>20.9</b> Synthetic Time-Series Generation with <code>NNS.meboot</code></a>
+<ul>
+<li class="chapter" data-level="20.9.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#basic-usage"><i class="fa fa-check"></i><b>20.9.1</b> Basic Usage</a></li>
+<li class="chapter" data-level="20.9.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#return-object"><i class="fa fa-check"></i><b>20.9.2</b> Return Object</a></li>
+<li class="chapter" data-level="20.9.3" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#vectorized-rho"><i class="fa fa-check"></i><b>20.9.3</b> Vectorized <code>rho</code></a></li>
+</ul></li>
+<li class="chapter" data-level="20.10" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#improved-monte-carlo-simulation"><i class="fa fa-check"></i><b>20.10</b> Improved Monte Carlo Simulation</a>
+<ul>
+<li class="chapter" data-level="20.10.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#the-limitation-of-standard-iid-mcs"><i class="fa fa-check"></i><b>20.10.1</b> The Limitation of Standard iid MCS</a></li>
+<li class="chapter" data-level="20.10.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#expanded-simulation-via-vectorized-rho"><i class="fa fa-check"></i><b>20.10.2</b> Expanded Simulation via Vectorized <code>rho</code></a></li>
+</ul></li>
+<li class="chapter" data-level="20.11" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#applications-in-forecasting-and-risk-analysis"><i class="fa fa-check"></i><b>20.11</b> Applications in Forecasting and Risk Analysis</a>
+<ul>
+<li class="chapter" data-level="20.11.1" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#financial-risk-management-value-at-risk-and-expected-shortfall"><i class="fa fa-check"></i><b>20.11.1</b> Financial Risk Management: Value at Risk and Expected Shortfall</a></li>
+<li class="chapter" data-level="20.11.2" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#forecast-model-evaluation"><i class="fa fa-check"></i><b>20.11.2</b> Forecast Model Evaluation</a></li>
+<li class="chapter" data-level="20.11.3" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#stationarity-diagnostics"><i class="fa fa-check"></i><b>20.11.3</b> Stationarity Diagnostics</a></li>
+</ul></li>
+<li class="chapter" data-level="20.12" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#relationship-to-the-nns-framework"><i class="fa fa-check"></i><b>20.12</b> Relationship to the NNS Framework</a></li>
+<li class="chapter" data-level="20.13" data-path="synthetic-data-and-maximum-entropy-bootstrap.html"><a href="synthetic-data-and-maximum-entropy-bootstrap.html#summary-14"><i class="fa fa-check"></i><b>20.13</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="21" data-path="clustering.html"><a href="clustering.html"><i class="fa fa-check"></i><b>21</b> Clustering</a>
+<ul>
+<li class="chapter" data-level="21.1" data-path="clustering.html"><a href="clustering.html#what-clustering-seeks-to-recover"><i class="fa fa-check"></i><b>21.1</b> What Clustering Seeks to Recover</a></li>
+<li class="chapter" data-level="21.2" data-path="clustering.html"><a href="clustering.html#why-distance-alone-can-mislead"><i class="fa fa-check"></i><b>21.2</b> Why Distance Alone Can Mislead</a>
+<ul>
+<li class="chapter" data-level="21.2.1" data-path="clustering.html"><a href="clustering.html#nonlinear-shape"><i class="fa fa-check"></i><b>21.2.1</b> Nonlinear shape</a></li>
+<li class="chapter" data-level="21.2.2" data-path="clustering.html"><a href="clustering.html#asymmetric-spread"><i class="fa fa-check"></i><b>21.2.2</b> Asymmetric spread</a></li>
+<li class="chapter" data-level="21.2.3" data-path="clustering.html"><a href="clustering.html#benchmark-relative-structure"><i class="fa fa-check"></i><b>21.2.3</b> Benchmark-relative structure</a></li>
+<li class="chapter" data-level="21.2.4" data-path="clustering.html"><a href="clustering.html#tail-co-movement"><i class="fa fa-check"></i><b>21.2.4</b> Tail co-movement</a></li>
+</ul></li>
+<li class="chapter" data-level="21.3" data-path="clustering.html"><a href="clustering.html#partition-based-clustering"><i class="fa fa-check"></i><b>21.3</b> Partition-Based Clustering</a></li>
+<li class="chapter" data-level="21.4" data-path="clustering.html"><a href="clustering.html#clusters-are-not-classes"><i class="fa fa-check"></i><b>21.4</b> Clusters Are Not Classes</a></li>
+<li class="chapter" data-level="21.5" data-path="clustering.html"><a href="clustering.html#directional-similarity"><i class="fa fa-check"></i><b>21.5</b> Directional Similarity</a></li>
+<li class="chapter" data-level="21.6" data-path="clustering.html"><a href="clustering.html#recursive-mean-splits-as-unsupervised-structure-discovery"><i class="fa fa-check"></i><b>21.6</b> Recursive Mean Splits as Unsupervised Structure Discovery</a>
+<ul>
+<li class="chapter" data-level="21.6.1" data-path="clustering.html"><a href="clustering.html#two-dimensional-case"><i class="fa fa-check"></i><b>21.6.1</b> Two-dimensional case</a></li>
+<li class="chapter" data-level="21.6.2" data-path="clustering.html"><a href="clustering.html#higher-dimensional-case"><i class="fa fa-check"></i><b>21.6.2</b> Higher-dimensional case</a></li>
+</ul></li>
+<li class="chapter" data-level="21.7" data-path="clustering.html"><a href="clustering.html#relationship-to-partial-moments"><i class="fa fa-check"></i><b>21.7</b> Relationship to Partial Moments</a></li>
+<li class="chapter" data-level="21.8" data-path="clustering.html"><a href="clustering.html#comparison-with-k-means"><i class="fa fa-check"></i><b>21.8</b> Comparison with k-Means</a>
+<ul>
+<li class="chapter" data-level="21.8.1" data-path="clustering.html"><a href="clustering.html#prespecified-k"><i class="fa fa-check"></i><b>21.8.1</b> Prespecified <span class="math inline">\(K\)</span></a></li>
+<li class="chapter" data-level="21.8.2" data-path="clustering.html"><a href="clustering.html#euclidean-symmetry"><i class="fa fa-check"></i><b>21.8.2</b> Euclidean symmetry</a></li>
+<li class="chapter" data-level="21.8.3" data-path="clustering.html"><a href="clustering.html#shape-restriction"><i class="fa fa-check"></i><b>21.8.3</b> Shape restriction</a></li>
+<li class="chapter" data-level="21.8.4" data-path="clustering.html"><a href="clustering.html#sensitivity-to-initialization"><i class="fa fa-check"></i><b>21.8.4</b> Sensitivity to initialization</a></li>
+</ul></li>
+<li class="chapter" data-level="21.9" data-path="clustering.html"><a href="clustering.html#comparison-with-hierarchical-clustering"><i class="fa fa-check"></i><b>21.9</b> Comparison with Hierarchical Clustering</a>
+<ul>
+<li class="chapter" data-level="21.9.1" data-path="clustering.html"><a href="clustering.html#geometry"><i class="fa fa-check"></i><b>21.9.1</b> Geometry</a></li>
+<li class="chapter" data-level="21.9.2" data-path="clustering.html"><a href="clustering.html#interpretation"><i class="fa fa-check"></i><b>21.9.2</b> Interpretation</a></li>
+<li class="chapter" data-level="21.9.3" data-path="clustering.html"><a href="clustering.html#local-adaptivity"><i class="fa fa-check"></i><b>21.9.3</b> Local adaptivity</a></li>
+</ul></li>
+<li class="chapter" data-level="21.10" data-path="clustering.html"><a href="clustering.html#stopping-rules-and-practical-cluster-formation"><i class="fa fa-check"></i><b>21.10</b> Stopping Rules and Practical Cluster Formation</a>
+<ul>
+<li class="chapter" data-level="21.10.1" data-path="clustering.html"><a href="clustering.html#minimum-cell-size"><i class="fa fa-check"></i><b>21.10.1</b> Minimum cell size</a></li>
+<li class="chapter" data-level="21.10.2" data-path="clustering.html"><a href="clustering.html#maximum-order"><i class="fa fa-check"></i><b>21.10.2</b> Maximum order</a></li>
+<li class="chapter" data-level="21.10.3" data-path="clustering.html"><a href="clustering.html#directional-compactness"><i class="fa fa-check"></i><b>21.10.3</b> Directional compactness</a></li>
+<li class="chapter" data-level="21.10.4" data-path="clustering.html"><a href="clustering.html#stability-criteria"><i class="fa fa-check"></i><b>21.10.4</b> Stability criteria</a></li>
+</ul></li>
+<li class="chapter" data-level="21.11" data-path="clustering.html"><a href="clustering.html#directional-similarity-matrices"><i class="fa fa-check"></i><b>21.11</b> Directional Similarity Matrices</a></li>
+<li class="chapter" data-level="21.12" data-path="clustering.html"><a href="clustering.html#unsupervised-learning-structures"><i class="fa fa-check"></i><b>21.12</b> Unsupervised Learning Structures</a>
+<ul>
+<li class="chapter" data-level="21.12.1" data-path="clustering.html"><a href="clustering.html#cluster-prototypes"><i class="fa fa-check"></i><b>21.12.1</b> Cluster prototypes</a></li>
+<li class="chapter" data-level="21.12.2" data-path="clustering.html"><a href="clustering.html#anomaly-detection"><i class="fa fa-check"></i><b>21.12.2</b> Anomaly detection</a></li>
+<li class="chapter" data-level="21.12.3" data-path="clustering.html"><a href="clustering.html#regime-identification"><i class="fa fa-check"></i><b>21.12.3</b> Regime identification</a></li>
+<li class="chapter" data-level="21.12.4" data-path="clustering.html"><a href="clustering.html#preprocessing-for-supervised-learning"><i class="fa fa-check"></i><b>21.12.4</b> Preprocessing for supervised learning</a></li>
+</ul></li>
+<li class="chapter" data-level="21.13" data-path="clustering.html"><a href="clustering.html#applications-1"><i class="fa fa-check"></i><b>21.13</b> Applications</a>
+<ul>
+<li class="chapter" data-level="21.13.1" data-path="clustering.html"><a href="clustering.html#finance"><i class="fa fa-check"></i><b>21.13.1</b> Finance</a></li>
+<li class="chapter" data-level="21.13.2" data-path="clustering.html"><a href="clustering.html#economics"><i class="fa fa-check"></i><b>21.13.2</b> Economics</a></li>
+<li class="chapter" data-level="21.13.3" data-path="clustering.html"><a href="clustering.html#risk-management"><i class="fa fa-check"></i><b>21.13.3</b> Risk management</a></li>
+<li class="chapter" data-level="21.13.4" data-path="clustering.html"><a href="clustering.html#operations"><i class="fa fa-check"></i><b>21.13.4</b> Operations</a></li>
+<li class="chapter" data-level="21.13.5" data-path="clustering.html"><a href="clustering.html#biostatistics"><i class="fa fa-check"></i><b>21.13.5</b> Biostatistics</a></li>
+</ul></li>
+<li class="chapter" data-level="21.14" data-path="clustering.html"><a href="clustering.html#conceptual-interpretation"><i class="fa fa-check"></i><b>21.14</b> Conceptual Interpretation</a></li>
+<li class="chapter" data-level="21.15" data-path="clustering.html"><a href="clustering.html#summary-15"><i class="fa fa-check"></i><b>21.15</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="22" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html"><i class="fa fa-check"></i><b>22</b> Nonparametric Regression</a>
+<ul>
+<li class="chapter" data-level="22.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#regression-as-conditional-expectation"><i class="fa fa-check"></i><b>22.1</b> Regression as Conditional Expectation</a>
+<ul>
+<li class="chapter" data-level="22.1.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#what-the-absence-of-a-parametric-formula-does-and-does-not-imply"><i class="fa fa-check"></i><b>22.1.1</b> What the absence of a parametric formula does and does not imply</a></li>
+</ul></li>
+<li class="chapter" data-level="22.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#from-partial-moment-partitions-to-local-regression-points"><i class="fa fa-check"></i><b>22.2</b> From Partial-Moment Partitions to Local Regression Points</a>
+<ul>
+<li class="chapter" data-level="22.2.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#a-local-mean-is-not-yet-a-complete-prediction-rule"><i class="fa fa-check"></i><b>22.2.1</b> A local mean is not yet a complete prediction rule</a></li>
+</ul></li>
+<li class="chapter" data-level="22.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#univariate-nns-regression-a-piecewise-linear-function"><i class="fa fa-check"></i><b>22.3</b> Univariate NNS Regression: A Piecewise-Linear Function</a>
+<ul>
+<li class="chapter" data-level="22.3.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#piecewise-constant-cell-estimator"><i class="fa fa-check"></i><b>22.3.1</b> Piecewise-constant cell estimator</a></li>
+<li class="chapter" data-level="22.3.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#piecewise-linear-regression-point-estimator"><i class="fa fa-check"></i><b>22.3.2</b> Piecewise-linear regression-point estimator</a></li>
+<li class="chapter" data-level="22.3.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#a-reproducible-illustration"><i class="fa fa-check"></i><b>22.3.3</b> A reproducible illustration</a></li>
+</ul></li>
+<li class="chapter" data-level="22.4" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#partition-clusters-and-the-meaning-of-the-fit"><i class="fa fa-check"></i><b>22.4</b> Partition Clusters and the Meaning of the Fit</a>
+<ul>
+<li class="chapter" data-level="22.4.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#distinguishing-predictor-adaptivity-from-curvature-adaptivity"><i class="fa fa-check"></i><b>22.4.1</b> Distinguishing predictor adaptivity from curvature adaptivity</a></li>
+</ul></li>
+<li class="chapter" data-level="22.5" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#bias-variance-and-three-scales-of-localization"><i class="fa fa-check"></i><b>22.5</b> Bias, Variance, and Three Scales of Localization</a>
+<ul>
+<li class="chapter" data-level="22.5.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#from-cell-bandwidth-to-prediction-bandwidth"><i class="fa fa-check"></i><b>22.5.1</b> From cell bandwidth to prediction bandwidth</a></li>
+</ul></li>
+<li class="chapter" data-level="22.6" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#conditional-mean-consistency-what-follows-from-data-adaptive-partitions"><i class="fa fa-check"></i><b>22.6</b> Conditional-Mean Consistency: What Follows from Data-Adaptive Partitions</a>
+<ul>
+<li class="chapter" data-level="22.6.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#the-interpolation-step"><i class="fa fa-check"></i><b>22.6.1</b> The interpolation step</a></li>
+<li class="chapter" data-level="22.6.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#a-feasible-but-nonautomatic-refinement-schedule"><i class="fa fa-check"></i><b>22.6.2</b> A feasible, but nonautomatic, refinement schedule</a></li>
+</ul></li>
+<li class="chapter" data-level="22.7" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#exact-fit-noiseless-approximation-and-noisy-interpolation"><i class="fa fa-check"></i><b>22.7</b> Exact Fit, Noiseless Approximation, and Noisy Interpolation</a>
+<ul>
+<li class="chapter" data-level="22.7.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#noiseless-interpolation"><i class="fa fa-check"></i><b>22.7.1</b> Noiseless interpolation</a></li>
+<li class="chapter" data-level="22.7.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#why-maximum-order-interpolation-need-not-denoise"><i class="fa fa-check"></i><b>22.7.2</b> Why maximum-order interpolation need not denoise</a></li>
+<li class="chapter" data-level="22.7.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#why-a-fixed-order-cannot-approximate-every-curve"><i class="fa fa-check"></i><b>22.7.3</b> Why a fixed order cannot approximate every curve</a></li>
+</ul></li>
+<li class="chapter" data-level="22.8" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#multivariate-regression-the-regression-point-matrix"><i class="fa fa-check"></i><b>22.8</b> Multivariate Regression: The Regression Point Matrix</a>
+<ul>
+<li class="chapter" data-level="22.8.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#step-1-construct-predictor-landmarks-by-coordinate"><i class="fa fa-check"></i><b>22.8.1</b> Step 1: construct predictor landmarks by coordinate</a></li>
+<li class="chapter" data-level="22.8.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#step-2-assign-joint-identifiers"><i class="fa fa-check"></i><b>22.8.2</b> Step 2: assign joint identifiers</a></li>
+<li class="chapter" data-level="22.8.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#step-3-assemble-the-rpm"><i class="fa fa-check"></i><b>22.8.3</b> Step 3: assemble the RPM</a></li>
+<li class="chapter" data-level="22.8.4" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#why-rpm-compression-can-matter"><i class="fa fa-check"></i><b>22.8.4</b> Why RPM compression can matter</a></li>
+</ul></li>
+<li class="chapter" data-level="22.9" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#from-the-rpm-to-an-actual-prediction"><i class="fa fa-check"></i><b>22.9</b> From the RPM to an Actual Prediction</a>
+<ul>
+<li class="chapter" data-level="22.9.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#distance-to-an-rpm-row"><i class="fa fa-check"></i><b>22.9.1</b> Distance to an RPM row</a></li>
+<li class="chapter" data-level="22.9.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#neighbors-and-ensemble-weights"><i class="fa fa-check"></i><b>22.9.2</b> Neighbors and ensemble weights</a></li>
+<li class="chapter" data-level="22.9.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#a-geometric-difference-from-local-linear-interpolation"><i class="fa fa-check"></i><b>22.9.3</b> A geometric difference from local linear interpolation</a></li>
+</ul></li>
+<li class="chapter" data-level="22.10" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#adaptive-partition-depth-and-neighbor-count"><i class="fa fa-check"></i><b>22.10</b> Adaptive Partition Depth and Neighbor Count</a>
+<ul>
+<li class="chapter" data-level="22.10.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#automatic-order-is-a-bounded-heuristic"><i class="fa fa-check"></i><b>22.10.1</b> Automatic order is a bounded heuristic</a></li>
+<li class="chapter" data-level="22.10.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#automatic-n.best-is-a-separate-rule"><i class="fa fa-check"></i><b>22.10.2</b> Automatic <code>n.best</code> is a separate rule</a></li>
+<li class="chapter" data-level="22.10.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#rhs.partitions-is-not-a-depth-report"><i class="fa fa-check"></i><b>22.10.3</b> <code>rhs.partitions</code> is not a depth report</a></li>
+</ul></li>
+<li class="chapter" data-level="22.11" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#a-multivariate-consistency-principle-for-rpm-mean-prediction"><i class="fa fa-check"></i><b>22.11</b> A Multivariate Consistency Principle for RPM Mean Prediction</a>
+<ul>
+<li class="chapter" data-level="22.11.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#observation-level-weights-and-effective-sample-size"><i class="fa fa-check"></i><b>22.11.1</b> Observation-level weights and effective sample size</a></li>
+</ul></li>
+<li class="chapter" data-level="22.12" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#optional-dimension-reduction-the-synthetic-predictor"><i class="fa fa-check"></i><b>22.12</b> Optional Dimension Reduction: The Synthetic Predictor</a>
+<ul>
+<li class="chapter" data-level="22.12.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#choosing-coefficients"><i class="fa fa-check"></i><b>22.12.1</b> Choosing coefficients</a></li>
+<li class="chapter" data-level="22.12.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#two-different-kinds-of-dimension-handling"><i class="fa fa-check"></i><b>22.12.2</b> Two different kinds of dimension handling</a></li>
+</ul></li>
+<li class="chapter" data-level="22.13" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#interpretation-diagnostics-and-derivatives"><i class="fa fa-check"></i><b>22.13</b> Interpretation, Diagnostics, and Derivatives</a>
+<ul>
+<li class="chapter" data-level="22.13.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#fit-summaries-and-their-meanings"><i class="fa fa-check"></i><b>22.13.1</b> Fit summaries and their meanings</a></li>
+<li class="chapter" data-level="22.13.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#univariate-slopes-and-derivatives"><i class="fa fa-check"></i><b>22.13.2</b> Univariate slopes and derivatives</a></li>
+<li class="chapter" data-level="22.13.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#prediction-intervals-1"><i class="fa fa-check"></i><b>22.13.3</b> Prediction intervals</a></li>
+</ul></li>
+<li class="chapter" data-level="22.14" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#worked-example-full-multivariate-mean-reducer-regression"><i class="fa fa-check"></i><b>22.14</b> Worked Example: Full Multivariate Mean-Reducer Regression</a>
+<ul>
+<li class="chapter" data-level="22.14.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#a-comparison-with-the-synthetic-index-path"><i class="fa fa-check"></i><b>22.14.1</b> A comparison with the synthetic-index path</a></li>
+</ul></li>
+<li class="chapter" data-level="22.15" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#relationship-to-classical-nonparametric-estimators"><i class="fa fa-check"></i><b>22.15</b> Relationship to Classical Nonparametric Estimators</a>
+<ul>
+<li class="chapter" data-level="22.15.1" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#linear-polynomial-and-additive-regression"><i class="fa fa-check"></i><b>22.15.1</b> Linear, polynomial, and additive regression</a></li>
+<li class="chapter" data-level="22.15.2" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#regression-trees"><i class="fa fa-check"></i><b>22.15.2</b> Regression trees</a></li>
+<li class="chapter" data-level="22.15.3" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#kernels-and-local-polynomials"><i class="fa fa-check"></i><b>22.15.3</b> Kernels and local polynomials</a></li>
+<li class="chapter" data-level="22.15.4" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#ordinary-k-nearest-neighbor-regression"><i class="fa fa-check"></i><b>22.15.4</b> Ordinary k-nearest-neighbor regression</a></li>
+<li class="chapter" data-level="22.15.5" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#structural-comparison-with-ordinary-knn"><i class="fa fa-check"></i><b>22.15.5</b> Structural comparison with ordinary kNN</a></li>
+<li class="chapter" data-level="22.15.6" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#the-curse-of-dimensionality"><i class="fa fa-check"></i><b>22.15.6</b> The curse of dimensionality</a></li>
+</ul></li>
+<li class="chapter" data-level="22.16" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#practical-perspective-on-nns-regression"><i class="fa fa-check"></i><b>22.16</b> Practical Perspective on NNS Regression</a></li>
+<li class="chapter" data-level="22.17" data-path="nonparametric-regression.html"><a href="nonparametric-regression.html#summary-16"><i class="fa fa-check"></i><b>22.17</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="23" data-path="classification.html"><a href="classification.html"><i class="fa fa-check"></i><b>23</b> Classification</a>
+<ul>
+<li class="chapter" data-level="23.1" data-path="classification.html"><a href="classification.html#classification-as-conditional-probability-estimation"><i class="fa fa-check"></i><b>23.1</b> Classification as Conditional Probability Estimation</a></li>
+<li class="chapter" data-level="23.2" data-path="classification.html"><a href="classification.html#why-classical-classification-methods-can-fail"><i class="fa fa-check"></i><b>23.2</b> Why Classical Classification Methods Can Fail</a>
+<ul>
+<li class="chapter" data-level="23.2.1" data-path="classification.html"><a href="classification.html#linear-decision-boundaries"><i class="fa fa-check"></i><b>23.2.1</b> Linear decision boundaries</a></li>
+<li class="chapter" data-level="23.2.2" data-path="classification.html"><a href="classification.html#symmetric-distance-assumptions"><i class="fa fa-check"></i><b>23.2.2</b> Symmetric distance assumptions</a></li>
+<li class="chapter" data-level="23.2.3" data-path="classification.html"><a href="classification.html#global-parameterization"><i class="fa fa-check"></i><b>23.2.3</b> Global parameterization</a></li>
+<li class="chapter" data-level="23.2.4" data-path="classification.html"><a href="classification.html#tuning-dependence"><i class="fa fa-check"></i><b>23.2.4</b> Tuning dependence</a></li>
+<li class="chapter" data-level="23.2.5" data-path="classification.html"><a href="classification.html#imbalance-sensitivity"><i class="fa fa-check"></i><b>23.2.5</b> Imbalance sensitivity</a></li>
+</ul></li>
+<li class="chapter" data-level="23.3" data-path="classification.html"><a href="classification.html#directional-decision-regions"><i class="fa fa-check"></i><b>23.3</b> Directional Decision Regions</a></li>
+<li class="chapter" data-level="23.4" data-path="classification.html"><a href="classification.html#binary-classification"><i class="fa fa-check"></i><b>23.4</b> Binary Classification</a></li>
+<li class="chapter" data-level="23.5" data-path="classification.html"><a href="classification.html#multiclass-classification"><i class="fa fa-check"></i><b>23.5</b> Multiclass Classification</a></li>
+<li class="chapter" data-level="23.6" data-path="classification.html"><a href="classification.html#recursive-mean-split-classification-geometry"><i class="fa fa-check"></i><b>23.6</b> Recursive Mean-Split Classification Geometry</a>
+<ul>
+<li class="chapter" data-level="23.6.1" data-path="classification.html"><a href="classification.html#regional-interpretation"><i class="fa fa-check"></i><b>23.6.1</b> Regional interpretation</a></li>
+<li class="chapter" data-level="23.6.2" data-path="classification.html"><a href="classification.html#boundary-interpretation"><i class="fa fa-check"></i><b>23.6.2</b> Boundary interpretation</a></li>
+<li class="chapter" data-level="23.6.3" data-path="classification.html"><a href="classification.html#refinement-interpretation"><i class="fa fa-check"></i><b>23.6.3</b> Refinement interpretation</a></li>
+</ul></li>
+<li class="chapter" data-level="23.7" data-path="classification.html"><a href="classification.html#directional-decision-boundaries"><i class="fa fa-check"></i><b>23.7</b> Directional Decision Boundaries</a>
+<ul>
+<li class="chapter" data-level="23.7.1" data-path="classification.html"><a href="classification.html#they-are-benchmark-relative"><i class="fa fa-check"></i><b>23.7.1</b> They are benchmark-relative</a></li>
+<li class="chapter" data-level="23.7.2" data-path="classification.html"><a href="classification.html#they-are-locally-adaptive"><i class="fa fa-check"></i><b>23.7.2</b> They are locally adaptive</a></li>
+<li class="chapter" data-level="23.7.3" data-path="classification.html"><a href="classification.html#they-preserve-asymmetry"><i class="fa fa-check"></i><b>23.7.3</b> They preserve asymmetry</a></li>
+</ul></li>
+<li class="chapter" data-level="23.8" data-path="classification.html"><a href="classification.html#probability-surfaces-and-class-assignment"><i class="fa fa-check"></i><b>23.8</b> Probability Surfaces and Class Assignment</a>
+<ul>
+<li class="chapter" data-level="23.8.1" data-path="classification.html"><a href="classification.html#local-class-probability-surface"><i class="fa fa-check"></i><b>23.8.1</b> Local class probability surface</a></li>
+<li class="chapter" data-level="23.8.2" data-path="classification.html"><a href="classification.html#hard-classification-map"><i class="fa fa-check"></i><b>23.8.2</b> Hard classification map</a></li>
+<li class="chapter" data-level="23.8.3" data-path="classification.html"><a href="classification.html#classification-certainty"><i class="fa fa-check"></i><b>23.8.3</b> Classification certainty</a></li>
+</ul></li>
+<li class="chapter" data-level="23.9" data-path="classification.html"><a href="classification.html#package-implementation-note"><i class="fa fa-check"></i><b>23.9</b> Package Implementation Note</a></li>
+<li class="chapter" data-level="23.10" data-path="classification.html"><a href="classification.html#boosting-and-stacking-in-the-nns-framework"><i class="fa fa-check"></i><b>23.10</b> Boosting and Stacking in the NNS Framework</a>
+<ul>
+<li class="chapter" data-level="23.10.1" data-path="classification.html"><a href="classification.html#boosting"><i class="fa fa-check"></i><b>23.10.1</b> Boosting</a></li>
+<li class="chapter" data-level="23.10.2" data-path="classification.html"><a href="classification.html#stacking"><i class="fa fa-check"></i><b>23.10.2</b> Stacking</a></li>
+<li class="chapter" data-level="23.10.3" data-path="classification.html"><a href="classification.html#illustrative-workflow"><i class="fa fa-check"></i><b>23.10.3</b> Illustrative Workflow</a></li>
+</ul></li>
+<li class="chapter" data-level="23.11" data-path="classification.html"><a href="classification.html#why-ensemble-classification-helps"><i class="fa fa-check"></i><b>23.11</b> Why Ensemble Classification Helps</a></li>
+<li class="chapter" data-level="23.12" data-path="classification.html"><a href="classification.html#performance-evaluation"><i class="fa fa-check"></i><b>23.12</b> Performance Evaluation</a>
+<ul>
+<li class="chapter" data-level="23.12.1" data-path="classification.html"><a href="classification.html#accuracy"><i class="fa fa-check"></i><b>23.12.1</b> Accuracy</a></li>
+<li class="chapter" data-level="23.12.2" data-path="classification.html"><a href="classification.html#confusion-matrix"><i class="fa fa-check"></i><b>23.12.2</b> Confusion matrix</a></li>
+<li class="chapter" data-level="23.12.3" data-path="classification.html"><a href="classification.html#precision-and-recall"><i class="fa fa-check"></i><b>23.12.3</b> Precision and recall</a></li>
+<li class="chapter" data-level="23.12.4" data-path="classification.html"><a href="classification.html#f-score"><i class="fa fa-check"></i><b>23.12.4</b> F-score</a></li>
+<li class="chapter" data-level="23.12.5" data-path="classification.html"><a href="classification.html#probability-calibration"><i class="fa fa-check"></i><b>23.12.5</b> Probability calibration</a></li>
+<li class="chapter" data-level="23.12.6" data-path="classification.html"><a href="classification.html#directional-error-interpretation"><i class="fa fa-check"></i><b>23.12.6</b> Directional error interpretation</a></li>
+</ul></li>
+<li class="chapter" data-level="23.13" data-path="classification.html"><a href="classification.html#comparison-with-random-forests-and-svms"><i class="fa fa-check"></i><b>23.13</b> Comparison with Random Forests and SVMs</a>
+<ul>
+<li class="chapter" data-level="23.13.1" data-path="classification.html"><a href="classification.html#random-forests"><i class="fa fa-check"></i><b>23.13.1</b> Random forests</a></li>
+<li class="chapter" data-level="23.13.2" data-path="classification.html"><a href="classification.html#support-vector-machines"><i class="fa fa-check"></i><b>23.13.2</b> Support vector machines</a></li>
+<li class="chapter" data-level="23.13.3" data-path="classification.html"><a href="classification.html#conceptual-contrast"><i class="fa fa-check"></i><b>23.13.3</b> Conceptual contrast</a></li>
+</ul></li>
+<li class="chapter" data-level="23.14" data-path="classification.html"><a href="classification.html#advantages-of-the-directional-classification-view"><i class="fa fa-check"></i><b>23.14</b> Advantages of the Directional Classification View</a>
+<ul>
+<li class="chapter" data-level="23.14.1" data-path="classification.html"><a href="classification.html#nonparametric-flexibility-1"><i class="fa fa-check"></i><b>23.14.1</b> Nonparametric flexibility</a></li>
+<li class="chapter" data-level="23.14.2" data-path="classification.html"><a href="classification.html#local-interpretability"><i class="fa fa-check"></i><b>23.14.2</b> Local interpretability</a></li>
+<li class="chapter" data-level="23.14.3" data-path="classification.html"><a href="classification.html#natural-handling-of-nonlinearity"><i class="fa fa-check"></i><b>23.14.3</b> Natural handling of nonlinearity</a></li>
+<li class="chapter" data-level="23.14.4" data-path="classification.html"><a href="classification.html#compatibility-with-imbalance-aware-probability-analysis"><i class="fa fa-check"></i><b>23.14.4</b> Compatibility with imbalance-aware probability analysis</a></li>
+<li class="chapter" data-level="23.14.5" data-path="classification.html"><a href="classification.html#structural-continuity-with-the-rest-of-the-framework"><i class="fa fa-check"></i><b>23.14.5</b> Structural continuity with the rest of the framework</a></li>
+</ul></li>
+<li class="chapter" data-level="23.15" data-path="classification.html"><a href="classification.html#limitations-and-practical-considerations"><i class="fa fa-check"></i><b>23.15</b> Limitations and Practical Considerations</a>
+<ul>
+<li class="chapter" data-level="23.15.1" data-path="classification.html"><a href="classification.html#high-dimensional-sparsity"><i class="fa fa-check"></i><b>23.15.1</b> High-dimensional sparsity</a></li>
+<li class="chapter" data-level="23.15.2" data-path="classification.html"><a href="classification.html#sensitivity-to-occupancy-thresholds"><i class="fa fa-check"></i><b>23.15.2</b> Sensitivity to occupancy thresholds</a></li>
+<li class="chapter" data-level="23.15.3" data-path="classification.html"><a href="classification.html#computational-cost"><i class="fa fa-check"></i><b>23.15.3</b> Computational cost</a></li>
+<li class="chapter" data-level="23.15.4" data-path="classification.html"><a href="classification.html#boundary-roughness"><i class="fa fa-check"></i><b>23.15.4</b> Boundary roughness</a></li>
+</ul></li>
+<li class="chapter" data-level="23.16" data-path="classification.html"><a href="classification.html#conceptual-interpretation-1"><i class="fa fa-check"></i><b>23.16</b> Conceptual Interpretation</a></li>
+<li class="chapter" data-level="23.17" data-path="classification.html"><a href="classification.html#summary-17"><i class="fa fa-check"></i><b>23.17</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="24" data-path="ensemble-methods.html"><a href="ensemble-methods.html"><i class="fa fa-check"></i><b>24</b> Ensemble Methods</a>
+<ul>
+<li class="chapter" data-level="24.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#why-ensemble-learning-helps"><i class="fa fa-check"></i><b>24.1</b> Why Ensemble Learning Helps</a></li>
+<li class="chapter" data-level="24.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#ensemble-logic-in-the-nns-framework"><i class="fa fa-check"></i><b>24.2</b> Ensemble Logic in the NNS Framework</a></li>
+<li class="chapter" data-level="24.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#base-learners-recursive-partition-estimation"><i class="fa fa-check"></i><b>24.3</b> Base Learners: Recursive Partition Estimation</a></li>
+<li class="chapter" data-level="24.4" data-path="ensemble-methods.html"><a href="ensemble-methods.html#resampling-and-aggregation-via-nns.boost"><i class="fa fa-check"></i><b>24.4</b> Resampling and Aggregation via <code>NNS.boost</code></a>
+<ul>
+<li class="chapter" data-level="24.4.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#threshold-learning-stage"><i class="fa fa-check"></i><b>24.4.1</b> Threshold-learning stage</a></li>
+<li class="chapter" data-level="24.4.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#re-testing-survivors-in-the-epoch-loop"><i class="fa fa-check"></i><b>24.4.2</b> Re-testing survivors in the epoch loop</a></li>
+<li class="chapter" data-level="24.4.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#user-specified-objectives"><i class="fa fa-check"></i><b>24.4.3</b> User-specified objectives</a></li>
+<li class="chapter" data-level="24.4.4" data-path="ensemble-methods.html"><a href="ensemble-methods.html#feature-frequency-aggregation"><i class="fa fa-check"></i><b>24.4.4</b> Feature-frequency aggregation</a></li>
+<li class="chapter" data-level="24.4.5" data-path="ensemble-methods.html"><a href="ensemble-methods.html#final-estimate"><i class="fa fa-check"></i><b>24.4.5</b> Final estimate</a></li>
+</ul></li>
+<li class="chapter" data-level="24.5" data-path="ensemble-methods.html"><a href="ensemble-methods.html#optimized-stacking-via-nns.stack"><i class="fa fa-check"></i><b>24.5</b> Optimized Stacking via <code>NNS.stack</code></a>
+<ul>
+<li class="chapter" data-level="24.5.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#optimizing-k-neighbor-count-selection-in-the-regression-point-search"><i class="fa fa-check"></i><b>24.5.1</b> Optimizing <span class="math inline">\(k\)</span>: neighbor count selection in the regression-point search</a></li>
+<li class="chapter" data-level="24.5.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#classification-threshold-optimization"><i class="fa fa-check"></i><b>24.5.2</b> Classification threshold optimization</a></li>
+<li class="chapter" data-level="24.5.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#distance-options"><i class="fa fa-check"></i><b>24.5.3</b> Distance options</a></li>
+<li class="chapter" data-level="24.5.4" data-path="ensemble-methods.html"><a href="ensemble-methods.html#python-workflow"><i class="fa fa-check"></i><b>24.5.4</b> Python workflow</a></li>
+</ul></li>
+<li class="chapter" data-level="24.6" data-path="ensemble-methods.html"><a href="ensemble-methods.html#cross-validation-in-nonparametric-settings"><i class="fa fa-check"></i><b>24.6</b> Cross-Validation in Nonparametric Settings</a>
+<ul>
+<li class="chapter" data-level="24.6.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#what-cross-validation-is-optimizing"><i class="fa fa-check"></i><b>24.6.1</b> What cross-validation is optimizing</a></li>
+<li class="chapter" data-level="24.6.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#general-formulation"><i class="fa fa-check"></i><b>24.6.2</b> General formulation</a></li>
+<li class="chapter" data-level="24.6.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#random-versus-temporal-validation"><i class="fa fa-check"></i><b>24.6.3</b> Random versus temporal validation</a></li>
+</ul></li>
+<li class="chapter" data-level="24.7" data-path="ensemble-methods.html"><a href="ensemble-methods.html#ensemble-learning-and-the-biasvariance-tradeoff"><i class="fa fa-check"></i><b>24.7</b> Ensemble Learning and the Bias–Variance Tradeoff</a></li>
+<li class="chapter" data-level="24.8" data-path="ensemble-methods.html"><a href="ensemble-methods.html#regression-ensembles-and-classification-ensembles"><i class="fa fa-check"></i><b>24.8</b> Regression Ensembles and Classification Ensembles</a>
+<ul>
+<li class="chapter" data-level="24.8.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#regression-ensembles"><i class="fa fa-check"></i><b>24.8.1</b> Regression ensembles</a></li>
+<li class="chapter" data-level="24.8.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#classification-ensembles"><i class="fa fa-check"></i><b>24.8.2</b> Classification ensembles</a></li>
+</ul></li>
+<li class="chapter" data-level="24.9" data-path="ensemble-methods.html"><a href="ensemble-methods.html#relation-to-classical-ensemble-methods"><i class="fa fa-check"></i><b>24.9</b> Relation to Classical Ensemble Methods</a>
+<ul>
+<li class="chapter" data-level="24.9.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#comparison-with-bagging"><i class="fa fa-check"></i><b>24.9.1</b> Comparison with bagging</a></li>
+<li class="chapter" data-level="24.9.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#comparison-with-adaboost-and-gradient-boosting"><i class="fa fa-check"></i><b>24.9.2</b> Comparison with AdaBoost and gradient boosting</a></li>
+<li class="chapter" data-level="24.9.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#comparison-with-random-forests"><i class="fa fa-check"></i><b>24.9.3</b> Comparison with random forests</a></li>
+<li class="chapter" data-level="24.9.4" data-path="ensemble-methods.html"><a href="ensemble-methods.html#comparison-with-classical-stacking"><i class="fa fa-check"></i><b>24.9.4</b> Comparison with classical stacking</a></li>
+</ul></li>
+<li class="chapter" data-level="24.10" data-path="ensemble-methods.html"><a href="ensemble-methods.html#practical-performance-considerations"><i class="fa fa-check"></i><b>24.10</b> Practical Performance Considerations</a>
+<ul>
+<li class="chapter" data-level="24.10.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#computational-cost-1"><i class="fa fa-check"></i><b>24.10.1</b> Computational cost</a></li>
+<li class="chapter" data-level="24.10.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#feature-dimensionality"><i class="fa fa-check"></i><b>24.10.2</b> Feature dimensionality</a></li>
+<li class="chapter" data-level="24.10.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#class-imbalance"><i class="fa fa-check"></i><b>24.10.3</b> Class imbalance</a></li>
+<li class="chapter" data-level="24.10.4" data-path="ensemble-methods.html"><a href="ensemble-methods.html#missing-data"><i class="fa fa-check"></i><b>24.10.4</b> Missing data</a></li>
+<li class="chapter" data-level="24.10.5" data-path="ensemble-methods.html"><a href="ensemble-methods.html#objective-function-choice"><i class="fa fa-check"></i><b>24.10.5</b> Objective-function choice</a></li>
+</ul></li>
+<li class="chapter" data-level="24.11" data-path="ensemble-methods.html"><a href="ensemble-methods.html#interpretation-of-ensemble-output"><i class="fa fa-check"></i><b>24.11</b> Interpretation of Ensemble Output</a>
+<ul>
+<li class="chapter" data-level="24.11.1" data-path="ensemble-methods.html"><a href="ensemble-methods.html#prediction-interpretation"><i class="fa fa-check"></i><b>24.11.1</b> Prediction interpretation</a></li>
+<li class="chapter" data-level="24.11.2" data-path="ensemble-methods.html"><a href="ensemble-methods.html#neighbor-count-interpretation"><i class="fa fa-check"></i><b>24.11.2</b> Neighbor-count interpretation</a></li>
+<li class="chapter" data-level="24.11.3" data-path="ensemble-methods.html"><a href="ensemble-methods.html#feature-frequency-interpretation"><i class="fa fa-check"></i><b>24.11.3</b> Feature-frequency interpretation</a></li>
+<li class="chapter" data-level="24.11.4" data-path="ensemble-methods.html"><a href="ensemble-methods.html#structural-interpretation-2"><i class="fa fa-check"></i><b>24.11.4</b> Structural interpretation</a></li>
+</ul></li>
+<li class="chapter" data-level="24.12" data-path="ensemble-methods.html"><a href="ensemble-methods.html#conceptual-summary"><i class="fa fa-check"></i><b>24.12</b> Conceptual Summary</a></li>
+<li class="chapter" data-level="24.13" data-path="ensemble-methods.html"><a href="ensemble-methods.html#summary-18"><i class="fa fa-check"></i><b>24.13</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="25" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html"><i class="fa fa-check"></i><b>25</b> Nonparametric Time Series Models</a>
+<ul>
+<li class="chapter" data-level="25.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#time-series-as-ordered-nonparametric-data"><i class="fa fa-check"></i><b>25.1</b> Time Series as Ordered Nonparametric Data</a></li>
+<li class="chapter" data-level="25.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#why-classical-time-series-models-can-fail"><i class="fa fa-check"></i><b>25.2</b> Why Classical Time-Series Models Can Fail</a>
+<ul>
+<li class="chapter" data-level="25.2.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#linearity"><i class="fa fa-check"></i><b>25.2.1</b> Linearity</a></li>
+<li class="chapter" data-level="25.2.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#stationarity-requirements"><i class="fa fa-check"></i><b>25.2.2</b> Stationarity requirements</a></li>
+<li class="chapter" data-level="25.2.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#parametric-identification"><i class="fa fa-check"></i><b>25.2.3</b> Parametric identification</a></li>
+<li class="chapter" data-level="25.2.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#symmetric-error-treatment"><i class="fa fa-check"></i><b>25.2.4</b> Symmetric error treatment</a></li>
+</ul></li>
+<li class="chapter" data-level="25.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#autoregression-as-a-subset-regression-problem"><i class="fa fa-check"></i><b>25.3</b> Autoregression as a Subset Regression Problem</a></li>
+<li class="chapter" data-level="25.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#seasonal-decomposition-without-parametric-filters"><i class="fa fa-check"></i><b>25.4</b> Seasonal Decomposition Without Parametric Filters</a></li>
+<li class="chapter" data-level="25.5" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#seasonal-detection-by-predictive-power"><i class="fa fa-check"></i><b>25.5</b> Seasonal Detection by Predictive Power</a>
+<ul>
+<li class="chapter" data-level="25.5.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#a-worked-illustration"><i class="fa fa-check"></i><b>25.5.1</b> A worked illustration</a></li>
+</ul></li>
+<li class="chapter" data-level="25.6" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#multiple-seasonalities"><i class="fa fa-check"></i><b>25.6</b> Multiple Seasonalities</a></li>
+<li class="chapter" data-level="25.7" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#predictive-lag-and-fundamental-period"><i class="fa fa-check"></i><b>25.7</b> Predictive Lag and Fundamental Period</a></li>
+<li class="chapter" data-level="25.8" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#nonlinear-autoregressive-structures"><i class="fa fa-check"></i><b>25.8</b> Nonlinear Autoregressive Structures</a></li>
+<li class="chapter" data-level="25.9" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#directional-temporal-dependence"><i class="fa fa-check"></i><b>25.9</b> Directional Temporal Dependence</a></li>
+<li class="chapter" data-level="25.10" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#forecasting-from-component-regressions"><i class="fa fa-check"></i><b>25.10</b> Forecasting from Component Regressions</a>
+<ul>
+<li class="chapter" data-level="25.10.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#step-1-select-candidate-seasonal-lags"><i class="fa fa-check"></i><b>25.10.1</b> Step 1: Select candidate seasonal lags</a></li>
+<li class="chapter" data-level="25.10.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#step-2-form-component-series"><i class="fa fa-check"></i><b>25.10.2</b> Step 2: Form component series</a></li>
+<li class="chapter" data-level="25.10.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#step-3-regress-each-component-forward"><i class="fa fa-check"></i><b>25.10.3</b> Step 3: Regress each component forward</a></li>
+<li class="chapter" data-level="25.10.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#step-4-weight-and-aggregate"><i class="fa fa-check"></i><b>25.10.4</b> Step 4: Weight and aggregate</a></li>
+<li class="chapter" data-level="25.10.5" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#step-5-iterate-if-forecasting-multiple-steps-ahead"><i class="fa fa-check"></i><b>25.10.5</b> Step 5: Iterate if forecasting multiple steps ahead</a></li>
+</ul></li>
+<li class="chapter" data-level="25.11" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#dynamic-updating-and-recursive-forecast-paths"><i class="fa fa-check"></i><b>25.11</b> Dynamic Updating and Recursive Forecast Paths</a>
+<ul>
+<li class="chapter" data-level="25.11.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#static-seasonal-structure"><i class="fa fa-check"></i><b>25.11.1</b> Static seasonal structure</a></li>
+<li class="chapter" data-level="25.11.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#dynamic-seasonal-structure"><i class="fa fa-check"></i><b>25.11.2</b> Dynamic seasonal structure</a></li>
+</ul></li>
+<li class="chapter" data-level="25.12" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#bias-correction-and-its-validation"><i class="fa fa-check"></i><b>25.12</b> Bias Correction and Its Validation</a></li>
+<li class="chapter" data-level="25.13" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#prediction-intervals-for-forecasts"><i class="fa fa-check"></i><b>25.13</b> Prediction Intervals for Forecasts</a></li>
+<li class="chapter" data-level="25.14" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#relation-to-earlier-nns-chapters"><i class="fa fa-check"></i><b>25.14</b> Relation to Earlier NNS Chapters</a>
+<ul>
+<li class="chapter" data-level="25.14.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#from-chapter-18"><i class="fa fa-check"></i><b>25.14.1</b> From Chapter 18</a></li>
+<li class="chapter" data-level="25.14.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#from-chapter-19"><i class="fa fa-check"></i><b>25.14.2</b> From Chapter 19</a></li>
+<li class="chapter" data-level="25.14.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#from-chapter-22"><i class="fa fa-check"></i><b>25.14.3</b> From Chapter 22</a></li>
+<li class="chapter" data-level="25.14.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#from-chapter-24"><i class="fa fa-check"></i><b>25.14.4</b> From Chapter 24</a></li>
+</ul></li>
+<li class="chapter" data-level="25.15" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#comparison-with-arima"><i class="fa fa-check"></i><b>25.15</b> Comparison with ARIMA</a>
+<ul>
+<li class="chapter" data-level="25.15.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#structural-form"><i class="fa fa-check"></i><b>25.15.1</b> Structural form</a></li>
+<li class="chapter" data-level="25.15.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#stationarity"><i class="fa fa-check"></i><b>25.15.2</b> Stationarity</a></li>
+<li class="chapter" data-level="25.15.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#identification-burden"><i class="fa fa-check"></i><b>25.15.3</b> Identification burden</a></li>
+<li class="chapter" data-level="25.15.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#nonlinearity"><i class="fa fa-check"></i><b>25.15.4</b> Nonlinearity</a></li>
+</ul></li>
+<li class="chapter" data-level="25.16" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#comparison-with-ets-models"><i class="fa fa-check"></i><b>25.16</b> Comparison with ETS Models</a>
+<ul>
+<li class="chapter" data-level="25.16.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#component-meaning"><i class="fa fa-check"></i><b>25.16.1</b> Component meaning</a></li>
+<li class="chapter" data-level="25.16.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#smoothing-mechanism"><i class="fa fa-check"></i><b>25.16.2</b> Smoothing mechanism</a></li>
+<li class="chapter" data-level="25.16.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#parametric-structure"><i class="fa fa-check"></i><b>25.16.3</b> Parametric structure</a></li>
+<li class="chapter" data-level="25.16.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#nonlinear-interactions"><i class="fa fa-check"></i><b>25.16.4</b> Nonlinear interactions</a></li>
+</ul></li>
+<li class="chapter" data-level="25.17" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#when-the-nns-approach-is-especially-useful"><i class="fa fa-check"></i><b>25.17</b> When the NNS Approach Is Especially Useful</a></li>
+<li class="chapter" data-level="25.18" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#limitations"><i class="fa fa-check"></i><b>25.18</b> Limitations</a>
+<ul>
+<li class="chapter" data-level="25.18.1" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#primarily-univariate-in-this-chapter"><i class="fa fa-check"></i><b>25.18.1</b> Primarily univariate in this chapter</a></li>
+<li class="chapter" data-level="25.18.2" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#data-requirements"><i class="fa fa-check"></i><b>25.18.2</b> Data requirements</a></li>
+<li class="chapter" data-level="25.18.3" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#computational-cost-2"><i class="fa fa-check"></i><b>25.18.3</b> Computational cost</a></li>
+<li class="chapter" data-level="25.18.4" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#interpretability-of-dynamics"><i class="fa fa-check"></i><b>25.18.4</b> Interpretability of dynamics</a></li>
+</ul></li>
+<li class="chapter" data-level="25.19" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#leakage-safe-backtesting-protocol"><i class="fa fa-check"></i><b>25.19</b> Leakage-Safe Backtesting Protocol</a></li>
+<li class="chapter" data-level="25.20" data-path="nonparametric-time-series-models.html"><a href="nonparametric-time-series-models.html#summary-19"><i class="fa fa-check"></i><b>25.20</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="26" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html"><i class="fa fa-check"></i><b>26</b> Multivariate Forecasting</a>
+<ul>
+<li class="chapter" data-level="26.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#from-univariate-to-multivariate-forecasting"><i class="fa fa-check"></i><b>26.1</b> From Univariate to Multivariate Forecasting</a></li>
+<li class="chapter" data-level="26.2" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#classical-var-and-its-limits"><i class="fa fa-check"></i><b>26.2</b> Classical VAR and Its Limits</a>
+<ul>
+<li class="chapter" data-level="26.2.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#linearity-1"><i class="fa fa-check"></i><b>26.2.1</b> Linearity</a></li>
+<li class="chapter" data-level="26.2.2" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#uniform-lag-structure"><i class="fa fa-check"></i><b>26.2.2</b> Uniform lag structure</a></li>
+<li class="chapter" data-level="26.2.3" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#parametric-residual-thinking"><i class="fa fa-check"></i><b>26.2.3</b> Parametric residual thinking</a></li>
+<li class="chapter" data-level="26.2.4" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#mixed-frequency-difficulty"><i class="fa fa-check"></i><b>26.2.4</b> Mixed-frequency difficulty</a></li>
+</ul></li>
+<li class="chapter" data-level="26.3" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#nonparametric-vector-autoregression"><i class="fa fa-check"></i><b>26.3</b> Nonparametric Vector Autoregression</a>
+<ul>
+<li class="chapter" data-level="26.3.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#stage-1-complete-each-series-individually"><i class="fa fa-check"></i><b>26.3.1</b> Stage 1: complete each series individually</a></li>
+<li class="chapter" data-level="26.3.2" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#stage-2-construct-lagged-predictors"><i class="fa fa-check"></i><b>26.3.2</b> Stage 2: construct lagged predictors</a></li>
+<li class="chapter" data-level="26.3.3" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#stage-3-reduce-lagged-predictors"><i class="fa fa-check"></i><b>26.3.3</b> Stage 3: reduce lagged predictors</a></li>
+<li class="chapter" data-level="26.3.4" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#stage-4-estimate-nonlinear-multivariate-forecasts"><i class="fa fa-check"></i><b>26.3.4</b> Stage 4: estimate nonlinear multivariate forecasts</a></li>
+<li class="chapter" data-level="26.3.5" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#stage-5-combine-univariate-and-multivariate-information"><i class="fa fa-check"></i><b>26.3.5</b> Stage 5: combine univariate and multivariate information</a></li>
+</ul></li>
+<li class="chapter" data-level="26.4" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#lagged-predictor-geometry"><i class="fa fa-check"></i><b>26.4</b> Lagged Predictor Geometry</a></li>
+<li class="chapter" data-level="26.5" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#mixed-frequency-inputs"><i class="fa fa-check"></i><b>26.5</b> Mixed-Frequency Inputs</a></li>
+<li class="chapter" data-level="26.6" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#dimension-reduction-and-directional-relevance"><i class="fa fa-check"></i><b>26.6</b> Dimension Reduction and Directional Relevance</a>
+<ul>
+<li class="chapter" data-level="26.6.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#step-1-compute-relevance-scores"><i class="fa fa-check"></i><b>26.6.1</b> Step 1: compute relevance scores</a></li>
+<li class="chapter" data-level="26.6.2" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#step-2-tune-and-apply-a-threshold-before-fitting-stack"><i class="fa fa-check"></i><b>26.6.2</b> Step 2: tune and apply a threshold before fitting Stack</a></li>
+</ul></li>
+<li class="chapter" data-level="26.7" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#directional-cross-variable-interactions"><i class="fa fa-check"></i><b>26.7</b> Directional Cross-Variable Interactions</a></li>
+<li class="chapter" data-level="26.8" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#multivariate-forecasting-as-nonlinear-regression"><i class="fa fa-check"></i><b>26.8</b> Multivariate Forecasting as Nonlinear Regression</a></li>
+<li class="chapter" data-level="26.9" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#ensemble-construction"><i class="fa fa-check"></i><b>26.9</b> Ensemble Construction</a></li>
+<li class="chapter" data-level="26.10" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#relevant-variables-as-a-structural-map"><i class="fa fa-check"></i><b>26.10</b> Relevant Variables as a Structural Map</a></li>
+<li class="chapter" data-level="26.11" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#a-small-synthetic-illustration"><i class="fa fa-check"></i><b>26.11</b> A Small Synthetic Illustration</a></li>
+<li class="chapter" data-level="26.12" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#nowcasting-with-nns.var"><i class="fa fa-check"></i><b>26.12</b> Nowcasting with <code>NNS.VAR</code></a>
+<ul>
+<li class="chapter" data-level="26.12.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#what-the-nowcast-output-means"><i class="fa fa-check"></i><b>26.12.1</b> What the nowcast output means</a></li>
+</ul></li>
+<li class="chapter" data-level="26.13" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#prediction-intervals-2"><i class="fa fa-check"></i><b>26.13</b> Prediction Intervals</a></li>
+<li class="chapter" data-level="26.14" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#comparison-with-classical-var"><i class="fa fa-check"></i><b>26.14</b> Comparison with Classical VAR</a></li>
+<li class="chapter" data-level="26.15" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#why-the-directional-framework-matters"><i class="fa fa-check"></i><b>26.15</b> Why the Directional Framework Matters</a>
+<ul>
+<li class="chapter" data-level="26.15.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#nonlinearity-is-primary"><i class="fa fa-check"></i><b>26.15.1</b> Nonlinearity is primary</a></li>
+<li class="chapter" data-level="26.15.2" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#cross-variable-effects-can-be-asymmetric"><i class="fa fa-check"></i><b>26.15.2</b> Cross-variable effects can be asymmetric</a></li>
+<li class="chapter" data-level="26.15.3" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#mixed-frequency-panels-become-tractable"><i class="fa fa-check"></i><b>26.15.3</b> Mixed-frequency panels become tractable</a></li>
+<li class="chapter" data-level="26.15.4" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#univariate-structure-is-preserved"><i class="fa fa-check"></i><b>26.15.4</b> Univariate structure is preserved</a></li>
+<li class="chapter" data-level="26.15.5" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#forecast-combination-is-structural"><i class="fa fa-check"></i><b>26.15.5</b> Forecast combination is structural</a></li>
+</ul></li>
+<li class="chapter" data-level="26.16" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#empirical-applications"><i class="fa fa-check"></i><b>26.16</b> Empirical Applications</a>
+<ul>
+<li class="chapter" data-level="26.16.1" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#macroeconomics"><i class="fa fa-check"></i><b>26.16.1</b> Macroeconomics</a></li>
+<li class="chapter" data-level="26.16.2" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#finance-1"><i class="fa fa-check"></i><b>26.16.2</b> Finance</a></li>
+<li class="chapter" data-level="26.16.3" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#operations-and-supply-chains"><i class="fa fa-check"></i><b>26.16.3</b> Operations and supply chains</a></li>
+<li class="chapter" data-level="26.16.4" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#energy-and-commodities"><i class="fa fa-check"></i><b>26.16.4</b> Energy and commodities</a></li>
+</ul></li>
+<li class="chapter" data-level="26.17" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#leakage-safe-validation-in-multivariate-and-mixed-frequency-settings"><i class="fa fa-check"></i><b>26.17</b> Leakage-Safe Validation in Multivariate and Mixed-Frequency Settings</a></li>
+<li class="chapter" data-level="26.18" data-path="multivariate-forecasting.html"><a href="multivariate-forecasting.html#summary-20"><i class="fa fa-check"></i><b>26.18</b> Summary</a></li>
+</ul></li>
+<li class="chapter" data-level="27" data-path="conclusion-and-next-steps.html"><a href="conclusion-and-next-steps.html"><i class="fa fa-check"></i><b>27</b> Conclusion and Next Steps</a>
+<ul>
+<li class="chapter" data-level="27.1" data-path="conclusion-and-next-steps.html"><a href="conclusion-and-next-steps.html#what-the-framework-has-achieved"><i class="fa fa-check"></i><b>27.1</b> What the Framework Has Achieved</a></li>
+<li class="chapter" data-level="27.2" data-path="conclusion-and-next-steps.html"><a href="conclusion-and-next-steps.html#further-resources"><i class="fa fa-check"></i><b>27.2</b> Further Resources</a></li>
+</ul></li>
+<li class="chapter" data-level="28" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html"><i class="fa fa-check"></i><b>28</b> Appendix: Notation and Function Reference</a>
+<ul>
+<li class="chapter" data-level="28.1" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#rpython-function-crosswalk"><i class="fa fa-check"></i><b>28.1</b> R–Python Function Crosswalk</a></li>
+<li class="chapter" data-level="28.2" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#core-directional-operators-and-partial-moments"><i class="fa fa-check"></i><b>28.2</b> Core directional operators and partial moments</a></li>
+<li class="chapter" data-level="28.3" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#co-partial-moments-dependence-and-causation"><i class="fa fa-check"></i><b>28.3</b> Co-partial moments, dependence, and causation</a></li>
+<li class="chapter" data-level="28.4" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#distribution-comparison-dominance-and-interval-objects"><i class="fa fa-check"></i><b>28.4</b> Distribution comparison, dominance, and interval objects</a></li>
+<li class="chapter" data-level="28.5" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#directional-decision-regions-crosswalk-classical-nns"><i class="fa fa-check"></i><b>28.5</b> Directional Decision Regions Crosswalk (Classical → NNS)</a></li>
+<li class="chapter" data-level="28.6" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#regression-and-forecasting-workflow-objects"><i class="fa fa-check"></i><b>28.6</b> Regression and forecasting workflow objects</a></li>
+<li class="chapter" data-level="28.7" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#technical-note-adaptive-order-and-consistency-conditions"><i class="fa fa-check"></i><b>28.7</b> Technical Note: Adaptive Order and Consistency Conditions</a></li>
+<li class="chapter" data-level="28.8" data-path="appendix-notation-and-function-reference.html"><a href="appendix-notation-and-function-reference.html#validation-and-compatibility-choices"><i class="fa fa-check"></i><b>28.8</b> Validation and compatibility choices</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path="references.html"><a href="references.html"><i class="fa fa-check"></i>References</a></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Nonlinear Nonparametric Statistics: Using Partial Moments</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="references" class="section level1 unnumbered hasAnchor">
+<h1>References<a href="references.html#references" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+<div class="csl-entry">
+Atwood, J. 1985. <span>“Demonstration of the Use of Lower Partial Moments to Improve Safety-First Probability Limits.”</span> <em>American Journal of Agricultural Economics</em> 67 (4): 787–93. <a href="https://doi.org/10.2307/1241818">https://doi.org/10.2307/1241818</a>.
+</div>
+<div class="csl-entry">
+Bawa, V. S. 1975. <span>“Optimal Rules for Ordering Uncertain Prospects.”</span> <em>Journal of Financial Economics</em> 2 (1): 95–121. <a href="https://doi.org/10.1016/0304-405X(75)90025-2">https://doi.org/10.1016/0304-405X(75)90025-2</a>.
+</div>
+<div class="csl-entry">
+Berck, P., and J. Hihn. 1982. <span>“Using the Semivariance to Estimate Safety-First Rules.”</span> <em>American Journal of Agricultural Economics</em> 64 (2): 298–300. <a href="https://doi.org/10.2307/1241139">https://doi.org/10.2307/1241139</a>.
+</div>
+<div class="csl-entry">
+Breeden, D. T., and R. H. Litzenberger. 1978. <span>“Prices of State-Contingent Claims Implicit in Option Prices.”</span> <em>Journal of Business</em> 51 (4): 621–51. <a href="https://doi.org/10.1086/296025">https://doi.org/10.1086/296025</a>.
+</div>
+<div class="csl-entry">
+Breiman, L., J. H. Friedman, R. A. Olshen, and C. J. Stone. 1984. <em>Classification and Regression Trees</em>. Wadsworth.
+</div>
+<div class="csl-entry">
+Cattaneo, M. D., M. H. Farrell, and Y. Feng. 2020. <span>“Large Sample Properties of Partitioning-Based Series Estimators.”</span> <em>Annals of Statistics</em> 48 (3): 1718–41. <a href="https://doi.org/10.1214/19-AOS1865">https://doi.org/10.1214/19-AOS1865</a>.
+</div>
+<div class="csl-entry">
+Chatterjee, S. 2021. <span>“A New Coefficient of Correlation.”</span> <em>Journal of the American Statistical Association</em> 116 (536): 2009–22. <a href="https://doi.org/10.1080/01621459.2020.1758115">https://doi.org/10.1080/01621459.2020.1758115</a>.
+</div>
+<div class="csl-entry">
+Chebyshev, P. L. 1867. <span>“Des valeurs moyennes.”</span> <em>Journal de Mathématiques Pures et Appliquées</em> 12: 177–84.
+</div>
+<div class="csl-entry">
+Chen, T., and C. Guestrin. 2016. <span>“<span>XGBoost</span>: A Scalable Tree Boosting System.”</span> <em>Proceedings of the 22nd <span>ACM</span> <span>SIGKDD</span> International Conference on Knowledge Discovery and Data Mining</em>, 785–94. <a href="https://doi.org/10.1145/2939672.2939785">https://doi.org/10.1145/2939672.2939785</a>.
+</div>
+<div class="csl-entry">
+Efron, B., and R. J. Tibshirani. 1993. <em>An Introduction to the Bootstrap</em>. <span>Chapman and Hall</span>. <a href="https://doi.org/10.1007/978-1-4899-4541-9">https://doi.org/10.1007/978-1-4899-4541-9</a>.
+</div>
+<div class="csl-entry">
+Fan, J., and I. Gijbels. 1996. <em>Local Polynomial Modelling and Its Applications</em>. <span>Chapman and Hall</span>.
+</div>
+<div class="csl-entry">
+Fishburn, P. C. 1977. <span>“Mean-Risk Analysis with Risk Associated with Below-Target Returns.”</span> <em>American Economic Review</em> 67 (2): 116–26.
+</div>
+<div class="csl-entry">
+Granger, C. W. J. 1969. <span>“Investigating Causal Relations by Econometric Models and Cross-Spectral Methods.”</span> <em>Econometrica</em> 37 (3): 424–38. <a href="https://doi.org/10.2307/1912791">https://doi.org/10.2307/1912791</a>.
+</div>
+<div class="csl-entry">
+Györfi, L., M. Kohler, A. Krzyżak, and H. Walk. 2002. <em>A Distribution-Free Theory of Nonparametric Regression</em>. Springer. <a href="https://doi.org/10.1007/b97848">https://doi.org/10.1007/b97848</a>.
+</div>
+<div class="csl-entry">
+Joag-Dev, K. 1984. <span>“Measures of Dependence.”</span> In <em>Handbook of Statistics</em>, edited by P. R. Krishnaiah and P. K. Sen, vol. 4. North-Holland. <a href="https://doi.org/10.1016/S0169-7161(84)04006-2">https://doi.org/10.1016/S0169-7161(84)04006-2</a>.
+</div>
+<div class="csl-entry">
+Keating, C., and W. F. Shadwick. 2002. <span>“A Universal Performance Measure.”</span> <em>Journal of Performance Measurement</em> 6 (3): 59–84.
+</div>
+<div class="csl-entry">
+Lei, J., M. G’Sell, A. Rinaldo, R. J. Tibshirani, and L. Wasserman. 2018. <span>“Distribution-Free Predictive Inference for Regression.”</span> <em>Journal of the American Statistical Association</em> 113 (523): 1094–111. <a href="https://doi.org/10.1080/01621459.2017.1307116">https://doi.org/10.1080/01621459.2017.1307116</a>.
+</div>
+<div class="csl-entry">
+Lugosi, G., and A. Nobel. 1996. <span>“Consistency of Data-Driven Histogram Methods for Density Estimation and Classification.”</span> <em>Annals of Statistics</em> 24 (2): 687–706. <a href="https://doi.org/10.1214/aos/1032894460">https://doi.org/10.1214/aos/1032894460</a>.
+</div>
+<div class="csl-entry">
+Markowitz, H. M. 1959. <em>Portfolio Selection: Efficient Diversification of Investments</em>. John Wiley &amp; Sons.
+</div>
+<div class="csl-entry">
+Nawrocki, D., and F. Viole. 2024. <span>“Estimation Error and Partial Moments.”</span> <em>International Review of Financial Analysis</em> 95 (Part B): 103443. <a href="https://doi.org/10.1016/j.irfa.2024.103443">https://doi.org/10.1016/j.irfa.2024.103443</a>.
+</div>
+<div class="csl-entry">
+Newey, W. K., and J. L. Powell. 1987. <span>“Asymmetric Least Squares Estimation and Testing.”</span> <em>Econometrica</em> 55 (4): 819–47. <a href="https://doi.org/10.2307/1911031">https://doi.org/10.2307/1911031</a>.
+</div>
+<div class="csl-entry">
+Nobel, A. 1996. <span>“Histogram Regression Estimation Using Data-Dependent Partitions.”</span> <em>Annals of Statistics</em> 24 (3): 1084–105. <a href="https://doi.org/10.1214/aos/1032526958">https://doi.org/10.1214/aos/1032526958</a>.
+</div>
+<div class="csl-entry">
+Rockafellar, R. T., and S. Uryasev. 2000. <span>“Optimization of Conditional Value-at-Risk.”</span> <em>Journal of Risk</em> 2 (3): 21–41. <a href="https://doi.org/10.21314/JOR.2000.038">https://doi.org/10.21314/JOR.2000.038</a>.
+</div>
+<div class="csl-entry">
+Schreiber, T. 2000. <span>“Measuring Information Transfer.”</span> <em>Physical Review Letters</em> 85 (2): 461–64. <a href="https://doi.org/10.1103/PhysRevLett.85.461">https://doi.org/10.1103/PhysRevLett.85.461</a>.
+</div>
+<div class="csl-entry">
+Stone, C. J. 1977. <span>“Consistent Nonparametric Regression.”</span> <em>Annals of Statistics</em> 5 (4): 595–620. <a href="https://doi.org/10.1214/aos/1176343886">https://doi.org/10.1214/aos/1176343886</a>.
+</div>
+<div class="csl-entry">
+Stone, H. 1961. <span>“Approximation of Curves by Line Segments.”</span> <em>Mathematics of Computation</em> 15 (73): 40–47. <a href="https://doi.org/10.1090/S0025-5718-1961-0119390-6">https://doi.org/10.1090/S0025-5718-1961-0119390-6</a>.
+</div>
+<div class="csl-entry">
+Székely, G. J., M. L. Rizzo, and N. K. Bakirov. 2007. <span>“Measuring and Testing Dependence by Correlation of Distances.”</span> <em>Annals of Statistics</em> 35 (6): 2769–94. <a href="https://doi.org/10.1214/009053607000000505">https://doi.org/10.1214/009053607000000505</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D. 2004. <span>“Ranking Mutual Funds Using Unconventional Utility Theory and Stochastic Dominance.”</span> <em>Journal of Empirical Finance</em> 11 (3): 353–77. <a href="https://doi.org/10.1016/j.jempfin.2003.06.002">https://doi.org/10.1016/j.jempfin.2003.06.002</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D. 2006. <span>“Maximum Entropy Ensembles for Time Series Inference in Economics.”</span> <em>Journal of Asian Economics</em> 17 (6): 955–78. <a href="https://doi.org/10.1016/j.asieco.2006.09.001">https://doi.org/10.1016/j.asieco.2006.09.001</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D. 2013. <em>Maximum Entropy Bootstrap Algorithm Enhancements</em>. Working Paper No. 2285041. SSRN. <a href="https://doi.org/10.2139/ssrn.2285041">https://doi.org/10.2139/ssrn.2285041</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D., and J. López-de-Lacalle. 2009. <span>“Maximum Entropy Bootstrap for Time Series: The <span class="nocase">meboot</span> <span>R</span> Package.”</span> <em>Journal of Statistical Software</em> 29 (5): 1–19. <a href="https://doi.org/10.18637/jss.v029.i05">https://doi.org/10.18637/jss.v029.i05</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D., and F. Viole. 2018a. <em>Clustering and Curve Fitting by Line Segments</em>. Preprint No. 2018010090. Preprints. <a href="https://doi.org/10.20944/preprints201801.0090.v1">https://doi.org/10.20944/preprints201801.0090.v1</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D., and F. Viole. 2018b. <span>“Nonparametric Regression Using Clusters.”</span> <em>Computational Economics</em> 52 (4): 1317–34. <a href="https://doi.org/10.1007/s10614-017-9713-5">https://doi.org/10.1007/s10614-017-9713-5</a>.
+</div>
+<div class="csl-entry">
+Vinod, H. D., and F. Viole. 2020. <em>Arbitrary <span class="nocase">Spearman’s</span> Rank Correlations in Maximum Entropy Bootstrap and Improved <span>Monte Carlo</span> Simulations</em>. Working Paper No. 3621614. SSRN. <a href="https://doi.org/10.2139/ssrn.3621614">https://doi.org/10.2139/ssrn.3621614</a>.
+</div>
+<div class="csl-entry">
+Viole, F. 2016. <em><span>NNS</span>: Nonlinear Nonparametric Statistics</em>. R package. <a href="https://doi.org/10.32614/CRAN.package.NNS">https://doi.org/10.32614/CRAN.package.NNS</a>.
+</div>
+<div class="csl-entry">
+Viole, F. 2021. <em>Partitional Estimation Using Partial Moments</em>. Working Paper No. 3592491. SSRN. <a href="https://doi.org/10.2139/ssrn.3592491">https://doi.org/10.2139/ssrn.3592491</a>.
+</div>
+<div class="csl-entry">
+Viole, F. 2025. <em>Value-at-Risk (<span>VaR</span>) and Probability Bounds Analysis</em>. Working Paper No. 5310345. SSRN. <a href="https://doi.org/10.2139/ssrn.5310345">https://doi.org/10.2139/ssrn.5310345</a>.
+</div>
+<div class="csl-entry">
+Viole, F., and D. Nawrocki. 2012a. <em>Cumulative Distribution Functions and <span>UPM/LPM</span> Analysis</em>. Working Paper No. 2148482. SSRN. <a href="https://doi.org/10.2139/ssrn.2148482">https://doi.org/10.2139/ssrn.2148482</a>.
+</div>
+<div class="csl-entry">
+Viole, F., and D. Nawrocki. 2012b. <em>Deriving Nonlinear Correlation Coefficients from Partial Moments</em>. Working Paper No. 2148522. SSRN. <a href="https://doi.org/10.2139/ssrn.2148522">https://doi.org/10.2139/ssrn.2148522</a>.
+</div>
+<div class="csl-entry">
+Viole, F., and D. Nawrocki. 2013. <em>Nonlinear Nonparametric Statistics: Using Partial Moments</em>. CreateSpace.
+</div>
+<div class="csl-entry">
+Vovk, V., A. Gammerman, and G. Shafer. 2005. <em>Algorithmic Learning in a Random World</em>. Springer. <a href="https://doi.org/10.1007/b106715">https://doi.org/10.1007/b106715</a>.
+</div>
+<div class="csl-entry">
+Wand, M. P., and M. C. Jones. 1995. <em>Kernel Smoothing</em>. <span>Chapman and Hall</span>. <a href="https://doi.org/10.1007/978-1-4899-4493-1">https://doi.org/10.1007/978-1-4899-4493-1</a>.
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="appendix-notation-and-function-reference.html" class="navigation navigation-prev navigation-unique" aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": {
+    "github": false,
+    "facebook": true,
+    "twitter": true,
+    "linkedin": false,
+    "weibo": false,
+    "instapaper": false,
+    "vk": false,
+    "whatsapp": false,
+    "all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+  },
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "subsection"
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>
