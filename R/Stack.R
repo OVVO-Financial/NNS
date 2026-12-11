@@ -759,8 +759,8 @@ NNS.stack <- function(IVs.train,
     if (denom < 1L) stop("No active dimension-reduction coefficients.",
                          call. = FALSE)
     list(
-      train = as.numeric(as.matrix(train_design) %*% coef / denom),
-      test = as.numeric(as.matrix(test_design) %*% coef / denom)
+      train = .nns_xstar_index(train_design, coef, denom),
+      test = .nns_xstar_index(test_design, coef, denom)
     )
   }
   

@@ -145,11 +145,19 @@ test_that("C: a one-ulp split in a dimension-reduction index stays bounded", {
   expect_true(all(is.finite(s$dim.red)))
   expect_equal(s$dim.red, fit$Point.est, tolerance = 1e-12)
 
-  # With the reference BLAS the two largest X* values are one ulp apart and
-  # both are regression points; the trend passes over that segment.
-  if (rp$x[n] - rp$x[n - 1L] > 2 * ulp(rp$x[n])) {
-    skip("this platform's matrix product rounds the two index sums alike")
-  }
+  # X* is accumulated column by column in double precision, not by the
+  # platform's matrix product. R's internal product sums in long double where
+  # that is wider than double and so rounds the two index sums alike, as the
+  # matrix product on CRAN's arm64 macOS checks did; the fit must not change.
+  withr::with_options(list(matprod = "internal"), {
+    internal <- fit_reg(d$X, d$y, d$test, dim.red.method = "equal", order = "max")
+  })
+  expect_identical(internal$x.star, fit$x.star)
+  expect_identical(internal$Point.est, fit$Point.est)
+
+  # The two largest X* values are one ulp apart and both are regression
+  # points; the trend passes over that segment.
+  expect_lte(rp$x[n] - rp$x[n - 1L], 2 * ulp(rp$x[n]))
   expect_gt(abs(rp$y[n] - rp$y[n - 1L]), 0.1)
   expect_equal(slope, (rp$y[n - 1L] - rp$y[n - 3L]) / (rp$x[n - 1L] - rp$x[n - 3L]),
                tolerance = 1e-12)
