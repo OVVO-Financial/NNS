@@ -164,19 +164,17 @@ The bandwidth interpretation should accordingly be read as: the **realized regio
 
 ## Bandwidth, Occupancy, and Conditional-Mean Consistency
 
-Chapter 18 established an elementary pointwise result for response-adaptive, axis-aligned predictor cells. Here the same result becomes a statement about stochastic bandwidth.
-
-Assume independent identically distributed observations \((X_i,Y_i)\), a fixed predictor dimension \(d\), bounded responses \(|Y_i|\le M\), and a version of \(f(x)=E[Y\mid X=x]\) continuous at the query \(x\). Let \(A_n(x)\) be an axis-aligned rectangular predictor cell selected by a measurable rule that may use the **full sample, including the responses**. The sufficient conditions are
+Chapter 18's cell-mean proposition (Section \@ref(nns-cell-consistency)) reads directly as a statement about stochastic bandwidth. Under its assumptions (independent identically distributed observations \((X_i,Y_i)\), a fixed predictor dimension \(d\), bounded responses \(|Y_i|\le M\), and a version of \(f(x)=E[Y\mid X=x]\) continuous at the query \(x\)), the arithmetic mean of an axis-aligned rectangular cell is mean-square consistent whenever
 
 \[
 \boxed{
  r_n^{\mathrm{cell}}(x)\xrightarrow{P}0,
  \qquad
- \frac{N_n(x)}{\log n}\xrightarrow{P}\infty.
+ \frac{N_n(x)}{\log n}\xrightarrow{P}\infty,
 }
 \]
 
-One may replace observed reach by a shrinking support-restricted diameter. Under these conditions, the arithmetic cell mean satisfies
+even when the rule that selects the cell uses the **full sample, including the responses**:
 
 \[
 \boxed{
@@ -185,48 +183,11 @@ E\bigl[(\hat f_n^{\mathrm{cell}}(x)-f(x))^2\bigr]
 }
 \]
 
-The point is not that choosing cells with \(Y\) is harmless in every circumstance. Rather, selection over **all rectangular cells** has sufficiently controlled complexity that one can bound the random response-average error *simultaneously* over those candidate cells. The selected cell then inherits that uniform bound, even if the selection used the responses.
+In bandwidth terms, the shrinking reach controls the localization bias and the growing occupancy controls the noise average. One may replace observed reach by a shrinking support-restricted diameter.
 
-### Why response selection does not defeat this result
+Choosing cells with \(Y\) is permitted because the family of rectangular cells has controlled complexity: Chapter 18 bounds the response-average error simultaneously over every candidate cell, so the selected cell inherits the bound. The split positions need not be preselected, independent of \(Y\), or symmetric about \(x\). The broader integrated theory of @nobel1996 uses partition complexity and shrinking cells without requiring the pointwise \(N_n/\log n\) condition in every selected cell.
 
-Write \(\varepsilon_i=Y_i-f(X_i)\). Since \(|Y_i|\le M\), conditionally on \(X_i\) each \(\varepsilon_i\) lies in \([-M-f(X_i),\,M-f(X_i)]\), an interval of length \(2M\), and \(E[\varepsilon_i\mid X_i]=0\). For any nonempty predictor cell,
-
-\[
-\hat f_n^{\mathrm{cell}}(x)-f(x)
-=\underbrace{\frac1{N_n(x)}\sum_{i:X_i\in A_n(x)}\varepsilon_i}_{\text{sample noise}}
-+\underbrace{\frac1{N_n(x)}\sum_{i:X_i\in A_n(x)}\{f(X_i)-f(x)\}}_{\text{localization error}}.
-\]
-
-Let \(\omega_{f,x}(r)=\sup_{\|z-x\|\le r}|f(z)-f(x)|\). The second term is bounded in magnitude by \(\omega_{f,x}(r_n^{\mathrm{cell}}(x))\), which tends to zero by continuity and shrinking reach.
-
-For the first term, conditional on the predictors, the number of distinct sample subsets selected by axis-aligned rectangles in fixed dimension is at most \((n+1)^{2d}\). Hoeffding's inequality and a union bound therefore yield, for any \(m\ge1\) and \(t>0\),
-
-\[
-\Pr\!\left(
-\sup_{\substack{A\text{ rectangular}\\N_n(A)\ge m}}
-\left|\frac1{N_n(A)}\sum_{i:X_i\in A}\varepsilon_i\right|>t
-\right)
-\le
-2(n+1)^{2d}\exp\!\left(-\frac{m t^2}{2M^2}\right).
-\]
-
-This bound concerns the supremum over candidate rectangular subsets, *before* the selected partition is known. If the chosen cell's occupancy grows faster than \(\log n\), the right side tends to zero. Since both the cell average and \(f(x)\) are bounded, convergence in probability also gives mean-square convergence.
-
-This argument establishes the cell-mean building block. It does not require the split positions to be preselected, independent of \(Y\), or symmetric about \(x\). It does require fixed dimension, appropriate localization and occupancy, and the specified rectangular candidate class. The broader integrated theory of @nobel1996 uses partition complexity and shrinking cells without requiring the same pointwise \(N_n/\log n\) condition in every selected cell.
-
-### A resolution sequence compatible with consistency
-
-For a regular one-dimensional design, suppose recursive splits remain sufficiently balanced that cells at depth \(O_n\) have widths of order \(2^{-O_n}\) and occupancies of order \(n2^{-O_n}\). Then a sufficient *illustrative scaling regime* is
-
-\[
-O_n\longrightarrow\infty,
-\qquad
-\frac{n2^{-O_n}}{\log n}\longrightarrow\infty.
-\]
-
-For example, a depth sequence of order \(O_n\asymp \tfrac12\log_2 n\) gives widths of order \(n^{-1/2}\) and local counts of order \(n^{1/2}\), subject to those balancing assumptions. That example establishes **compatibility** between refinement and noise averaging. It does not prove that the actual iterative-mean recursion always yields balanced daughters; ties, atoms, uneven predictor distributions, depth caps, and stopping rules must be examined.
-
-More abstractly, if \(K_n\) cells of comparable probability are produced, the heuristic requirements are
+The two conditions pull against each other: more cells shrink the reach but thin the occupancy. Chapter 18 gives a refinement regime under which both can hold (Section \@ref(nns-refinement-regime)). Heuristically, if \(K_n\) cells of comparable probability are produced, the requirements are
 
 \[
 K_n\longrightarrow\infty,
@@ -311,7 +272,7 @@ n_{\mathrm{eff}}(x)
 +\frac{\lambda_+^2}{N_+}\right)^{-1}.
 \]
 
-For response-selected cells, the displayed conditional variance calculation must **not** be applied as though the selected groups were independent of their own noise. The weight formula remains an algebraic description, but uniform concentration over the eligible cell family is the rigorous tool used above. Effective sample size is still informative as a measure of dispersion of prediction weights; it is not a substitute for the selection-aware proof.
+For response-selected cells, the displayed conditional variance calculation must **not** be applied as though the selected groups were independent of their own noise. The weight formula remains an algebraic description, but uniform concentration over the eligible cell family is the rigorous tool (Section \@ref(nns-cell-consistency)). Effective sample size is still informative as a measure of dispersion of prediction weights; it is not a substitute for the selection-aware proof.
 
 ### Endpoints, extrapolation, and alternative smoothing
 
@@ -325,57 +286,13 @@ Consequently, the statement "NNS has a dynamic bandwidth" is accurate only after
 
 ## Why Neither Extreme Guarantees Statistical Consistency
 
-The 2018 Vinod-Viole paper, *Nonparametric Regression Using Clusters* (published online in 2017), stresses a genuine geometric feature: as order increases, NNS can represent increasingly fine structure and, in a sufficiently refined limit, connect all observed points. Its discussion also cautions that excessive order can be undesirable in noisy data. The following examples explain both observations mathematically.
+The 2018 Vinod-Viole paper, *Nonparametric Regression Using Clusters* (published online in 2017), stresses a genuine geometric feature: as order increases, NNS can represent increasingly fine structure and, in a sufficiently refined limit, connect all observed points. Its discussion also cautions that excessive order can be undesirable in noisy data. Chapter 18 proves both observations with explicit examples (Section \@ref(nns-three-limits)). In bandwidth terms:
 
-### Bounded order: an approximation floor
+- **Bounded order leaves an approximation floor.** The automatic `NNS.reg` order is dependence-selected but bounded above by 10, so a univariate fit has at most 513 linear pieces. However adaptively they are placed, a curved function such as \(f(x)=x^2\) keeps a strictly positive integrated squared error at every sample size. The architecture allows larger orders; **the bounded default order does not implement an order sequence growing without bound**.
+- **Maximum order leaves a noise floor.** With every observation its own regression point, pure noise on an evenly spaced design gives mean squared error \(\sigma^2/2\) midway between two observations, for every even \(n\). The prediction neighborhood shrinks, but its effective sample size stays at two.
+- **Noiseless data have a positive limit.** On increasingly dense predictor meshes, the maximum-order interpolant of a continuous \(f\) converges to it uniformly. This recovers the structural intuition of the 2018 paper; it must not be confused with statistical recovery of \(E[Y\mid X=x]\) from noisy observations.
 
-The current automatic `NNS.reg` order is dependence-selected but bounded above by 10. For a numeric X-only order \(O\), the partitioner supplies at most \(2^{O-1}\) regression-point centers, and the univariate regression-point builder adds the two observed predictor endpoints. At \(O\le10\), the fitted curve therefore has at most 513 linear pieces.
-
-Consider noiseless data from \(f(x)=x^2\) with a predictor distributed uniformly on \([0,1]\). Regardless of where those pieces are placed, the best integrated squared approximation error of an affine function on an interval of length \(\ell\) is \(\ell^5/180\). By convexity, the best possible piecewise-affine approximation with at most \(m\) pieces has integrated squared error at least
-
-\[
-\frac{1}{180m^4}.
-\]
-
-With \(m\le513\), that gives
-
-\[
-\int_0^1\{\hat f_n(x)-x^2\}^2\,dx
-\ge\frac{1}{180(513)^4}>0.
-\]
-
-The bound is extremely small, but strictly positive independent of sample size. An adaptive *placement* of finitely many line segments cannot guarantee asymptotically zero error for every curved regression function. The issue is not that the NNS architecture lacks increasing-resolution capability; it is that **the bounded default order does not implement an order sequence growing without bound**.
-
-### Maximum order: a noise floor
-
-At the opposite extreme, consider evenly spaced predictors \(X_i=i/(n+1)\), even \(n\), and independent responses \(Y_i=\varepsilon_i\) with mean zero and variance \(\sigma^2>0\). The true regression function is \(f(x)=0\). With mean reduction and `order = "max"`, each distinct predictor is its own regression point.
-
-At \(x=1/2\), midway between two observations, the linear interpolant is
-
-\[
-\hat f_n(1/2)=\frac{\varepsilon_{n/2}+\varepsilon_{n/2+1}}2,
-\]
-
-and hence
-
-\[
-E[(\hat f_n(1/2)-f(1/2))^2]=\frac{\sigma^2}{2},
-\]
-
-for every even \(n\). The fitted values interpolate the training responses perfectly, yet the error at a new interior point does not vanish. In bandwidth language, the prediction neighborhood shrinks, but its effective sample size stays at two.
-
-### The positive noiseless interpolation limit
-
-The maximum-order construction does have a genuine positive approximation theorem. Suppose \(f\) is continuous on a compact interval and we observe its noiseless values on increasingly dense predictor meshes. When the maximal gap between successive predictors tends to zero, the linear interpolant through those observations converges uniformly to \(f\).
-
-Indeed, if \(\delta_n\) is the largest observed gap and \(\omega_f\) is the modulus of continuity of \(f\), then on the range covered by the observed endpoints,
-
-\[
-\sup_x|\hat f_n^{\mathrm{max}}(x)-f(x)|
-\le\omega_f(\delta_n)\longrightarrow0.
-\]
-
-This recovers the structural intuition of the 2018 paper: increasingly fine line segments approximate a continuous *noiseless* function. It must not be confused with statistical recovery of \(f(x)=E[Y\mid X=x]\) in the presence of observation noise. For noisy data, consistency requires a sequence that shrinks neighborhoods **without reducing the effective number of observations to a fixed small value**.
+For noisy data, consistency requires a sequence that shrinks neighborhoods **without reducing the effective number of observations to a fixed small value**.
 
 ---
 
@@ -391,7 +308,7 @@ Under `noise.reduction = "mean"`, each regression point's response coordinate is
 
 The current package default is different: `noise.reduction = "off"` uses `NNS.gravity`, a blend of mean, median, quartile midpoint and a histogram-based modal component. Gravity can be a valuable alternative central tendency, but generally targets a different functional of a conditional response distribution.
 
-To see why reducer choice matters independently of bandwidth, suppose \(Y\) is Bernoulli with \(P(Y=1\mid X=x)=0.2\), constant in \(x\). Its conditional mean is 0.2. In sufficiently large local samples, the median, modal component, and quartile midpoint approach 0 while the mean approaches 0.2. Gravity therefore approaches 0.05 in this example, rather than 0.2. Even perfect localization and growing occupancy need not make the default gravity response center a consistent estimator of the conditional *arithmetic mean*.
+Reducer choice matters independently of bandwidth. For a Bernoulli response with conditional mean 0.2, gravity tends to 0.05 in large local samples while the mean tends to 0.2 (Section \@ref(nns-mean-target)). Even perfect localization and growing occupancy need not make the default gravity response center a consistent estimator of the conditional *arithmetic mean*.
 
 This observation does not make gravity an invalid estimator. It means that any consistency assertion must **name the estimand**. Median, mode, gravity, and arithmetic mean are not interchangeable for asymmetric conditional distributions. Similarly, `type = "CLASS"` is a classification workflow and should not be treated as the arithmetic mean regression path merely because its responses may be coded numerically. When demonstrating numeric regression for a two-valued response, use `type = "REG"` explicitly.
 
@@ -460,9 +377,7 @@ For `NNS.reg`, interpolation changes the weighting beyond a pure cell indicator.
 
 ### Fixed-grid and partitioning-based series estimators
 
-A fixed grid chooses boundaries without looking at the observed predictor distribution. Recursive mean splitting instead places cuts at local centers of occupied regions. Both may use piecewise-constant or piecewise-polynomial approximations, and both require complexity and localization conditions for consistency.
-
-The partitioning-based least-squares series framework developed by @cattaneo2020 helps interpret resolution, local basis functions and approximation bias. Its principal asymptotic statements do not automatically prove the full response-selected NNS interpolation procedure. Nobel's [-@nobel1996] histogram-regression theory is the more direct general precedent for **data-dependent response-selected partitions**; Chapter 18 supplies the elementary fixed-dimensional rectangle argument for NNS-style cell means.
+A fixed grid chooses boundaries without looking at the observed predictor distribution. Recursive mean splitting instead places cuts at local centers of occupied regions. Both may use piecewise-constant or piecewise-polynomial approximations, and both require complexity and localization conditions for consistency. Chapter 18 relates NNS cells to the partitioning-based series theory of @cattaneo2020 and to the response-selected histogram regression of @nobel1996.
 
 ### CART and regression trees
 
