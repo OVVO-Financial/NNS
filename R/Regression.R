@@ -578,6 +578,20 @@
   coef
 }
 
+# Synthetic index sum_j m[, j] * coef[j] / denominator, accumulated column by
+# column in double precision. This is the reference BLAS matrix-vector order,
+# written out so that X* does not depend on the platform's matrix product: an
+# optimized or extended-precision product can round two near-equal row sums
+# alike (CRAN's arm64 macOS checks did, for quantized rows that sum one ulp
+# apart), which changes the regression points. NNS.stack builds the same index,
+# so the two must agree on every platform.
+.nns_xstar_index <- function(m, coef, denominator) {
+  m <- as.matrix(m)
+  acc <- numeric(nrow(m))
+  for (j in seq_along(coef)) acc <- acc + m[, j] * coef[[j]]
+  as.numeric(acc / denominator)
+}
+
 .nns_reg_dimreduce <- function(x, point.est, y, dim.red.method, tau, threshold,
                                stack.index = FALSE) {
   coef <- .nns_reg_dimred_coefficients(x, y, dim.red.method, tau, threshold)
@@ -602,8 +616,8 @@
   denominator <- sum(abs(coef) > 0)
   if (denominator < 1L) stop("Dimension reduction retained no predictors.", call. = FALSE)
   
-  x.star <- as.numeric((nx %*% coef) / denominator)
-  point.star <- if (is.null(np)) NULL else as.numeric((np %*% coef) / denominator)
+  x.star <- .nns_xstar_index(nx, coef, denominator)
+  point.star <- if (is.null(np)) NULL else .nns_xstar_index(np, coef, denominator)
   equation <- data.frame(
     Variable = c(colnames(x), "DENOMINATOR"),
     Coefficient = c(coef, denominator),

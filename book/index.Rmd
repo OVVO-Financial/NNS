@@ -6,13 +6,17 @@ date: 2026
 site: bookdown::bookdown_site
 output: bookdown::gitbook
 documentclass: book
+bibliography: references.bib
+link-citations: true
+nocite: |
+  @fan1996, @gyorfi2002, @rockafellar2000, @stone1961, @vinod2013, @vinod2018segments, @viole2012correlation, @viole2016, @viole2025
 header-includes:
   - \usepackage{xcolor}
 ---
 
 # Preface {-}
 
-This is the **Second Edition** of *Nonlinear Nonparametric Statistics: Using Partial Moments*, updated and expanded by Fred Viole in 2026, building upon the foundational 2013 work with David Nawrocki.
+This is the **Second Edition** of *Nonlinear Nonparametric Statistics: Using Partial Moments*, updated and expanded by Fred Viole in 2026, building upon the foundational 2013 work with David Nawrocki [@viole2013].
 
 This book presents the **Nonlinear Nonparametric Statistics (NNS)** framework as a coherent toolkit for modeling dependence, uncertainty, prediction, and decision-making without imposing restrictive distributional assumptions.
 
@@ -61,7 +65,7 @@ The examples repository is intended for hands-on implementation, not as a substi
 
 ## About the Formal Proofs {-}
 
-Mathematical claims from this book and from the package help pages are formalized in Lean 4. See [`lean/README.md`](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md) in the package repository.
+Mathematical claims from this book and from the package help pages are formalized in Lean 4. See [`lean/README.md`](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md) in the package repository. Its claim index lists each formalized claim with the Lean theorem that proves it, the proof status, and a link to the passage it formalizes.
 
 ## About the Python Code {-}
 

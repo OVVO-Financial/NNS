@@ -431,6 +431,8 @@ w \\
 
 Therefore \(\operatorname{CoLPM}^{(r)}\) is positive semidefinite. The same argument applies to \(\operatorname{CoUPM}^{(r)}\).
 
+For \(r=1\) and nonnegative weights, the quadratic form also bounds the portfolio's own sample degree-two lower partial moment at the benchmark \(\sum_i w_i t_i\) from above, because \(\big(\sum_i w_i (t_i-X_{i,t})\big)_+ \le \sum_i w_i (t_i-X_{i,t})_+\) in every period when all \(w_i\ge0\); with short positions there is no general ordering, so \(w^\top \operatorname{CoLPM}^{(1)} w\) should not be read as the portfolio's downside risk.
+
 This explains why concordant co-partial moment matrices are symmetric and positive semidefinite: they are matrices of inner products between directional deviation vectors. The result is structural, not distributional. It does not require normality, linearity, or parametric assumptions.
 
 This point should not be confused with the covariance reconstruction above. The concordant matrices \(\operatorname{CoLPM}\) and \(\operatorname{CoUPM}\) are positive semidefinite Gram matrices. The covariance matrix is a **signed aggregation** that subtracts the divergent matrices:

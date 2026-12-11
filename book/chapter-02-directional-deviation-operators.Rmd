@@ -135,7 +135,7 @@ and the **upper partial moment**
 U_r(t;X) = E[(X-t)_+^r].
 \]
 
-These quantities measure directional deviation magnitudes relative to the benchmark.
+These quantities measure directional deviation magnitudes relative to the benchmark. Lower partial moments were developed as measures of downside risk by @bawa1975 and @fishburn1977, generalizing the semivariance of @markowitz1959.
 
 For these expectations to be finite, it is sufficient that the corresponding directional powers are integrable (for example, \(E[|X|^r]<\infty\) for fixed \(r\)).
 

@@ -400,7 +400,7 @@ $$
 T_0 = |2p_0 - 1|, \qquad T_1 = \frac{\left|\sum d_x d_y\right|}{\sum |d_x d_y|},
 $$
 
-where $p_0$ is the share of the cell's points in the co-lower or co-upper orthant (frequency, degree 0) and $T_1$ is the corresponding share of co-moment area (degree 1). The divergent shares are $1 - p_0$ and $1 - p_1$, so they add nothing. Each term is centred at its expectation under random pairing of the cell's $x$ and $y$ values and rescaled so that a perfectly concordant or discordant cell still scores 1,
+where $p_0$ is the share of the cell's points in the co-lower or co-upper orthant (frequency, degree 0) and $p_1 = \sum_{d_x d_y > 0} d_x d_y \big/ \sum |d_x d_y|$ is the corresponding concordant share of co-moment area (degree 1), so $T_1 = |2p_1 - 1|$. The divergent shares are $1 - p_0$ and $1 - p_1$, so they add nothing. Each term is centred at its expectation under random pairing of the cell's $x$ and $y$ values and rescaled so that a perfectly concordant or discordant cell still scores 1,
 
 $$
 T^{*} = \frac{T - E_0[T]}{1 - E_0[T]}, \qquad d_c = \frac{T_0^{*} + T_1^{*}}{2},
@@ -410,7 +410,7 @@ where $d_c$ is negative when $T_0$ and $T_1$ are on balance below their chance e
 
 **Levels and selection.** The dependence of a level is the cell-size-weighted average $D_l = \sum_c (m_c / n)\, d_c$, and its correlation is $\sum_c (m_c / n)\, s_c d_c$, where $s_c$ is the sign of $\sum d_x d_y$ in the cell (the sign of the overall covariance for a cell that is constant in the conditioning variable). `NNS.dep(x, y, asym = TRUE)` reports the largest $D_l$ over the levels of the partition on $x$; with `asym = FALSE` the largest over the levels of all three partitions. Dependence is floored at 0, and Correlation is the signed average at the selected level, kept within $[-\text{Dependence}, \text{Dependence}]$. Chapter 14's $\rho_{X \to Y}$ uses the same cells on lagged copula pairs but averages $D_l$ over the levels of the partition on the candidate cause instead of taking the largest.
 
-A numerical value of 1 corresponds to maximal contrast under the statistic's cellwise calibration. It is not guaranteed for every noiseless function: a coarse cell can contain several branches or oscillations of \(Y=f(X)\), so considerable response variation remains inside that cell. Finer partitions can resolve more structure, but also change sampling variation and the effect of selecting the strongest level. Conversely, a score near zero does not establish independence against every possible relationship.
+A numerical value of 1 corresponds to maximal contrast under the statistic's cellwise calibration. It is not guaranteed for every noiseless function: a coarse cell can contain several branches or oscillations of \(Y=f(X)\), so considerable response variation remains inside that cell. Finer partitions can resolve more structure, but also change sampling variation and the effect of selecting the strongest level. Conversely, a score near zero does not establish independence against every possible relationship. In the population, distance correlation [@szekely2007], for variables with finite means, and Chatterjee's [-@chatterjee2021] coefficient are zero exactly when the variables are independent, but neither separates dependence by quadrant or benchmark, which the co-partial moments of this chapter do.
 
 The implementation compares cells with their permutation-null expectations. Some small-cell calculations use exact enumeration and larger cells use approximations; this is distinct from an exact universal null law for the final selected score. When a p-value is requested, its permutation interpretation depends on the exchangeability of the observations under the null. Serially dependent data require a null resampling scheme appropriate to their process.
 
@@ -435,4 +435,4 @@ Correlation therefore represents only a limited summary of joint behavior.
 
 Directional dependence provides a richer representation of relationships between variables.
 
-Chapter 12 connects this framework to **copula interpretation**, linking directional partial moments with rank-based dependence structures used in multivariate statistics.
+Chapter 11 carries this framework into the eigensystem of the covariance matrix through **directional spectral decomposition**, and Chapter 12 connects it to **copula interpretation**, linking directional partial moments with rank-based dependence structures used in multivariate statistics.

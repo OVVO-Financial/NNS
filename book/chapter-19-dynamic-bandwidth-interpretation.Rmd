@@ -32,7 +32,7 @@ where the regression target is
 f(x)=E[Y\mid X=x].
 \]
 
-The Nadaraya-Watson kernel estimator is
+The Nadaraya-Watson kernel estimator [see @wand1995] is
 
 \[
 \hat f_h(x)=
@@ -189,7 +189,7 @@ The point is not that choosing cells with \(Y\) is harmless in every circumstanc
 
 ### Why response selection does not defeat this result
 
-Write \(\varepsilon_i=Y_i-f(X_i)\). Since \(|Y_i|\le M\), we have \(|\varepsilon_i|\le 2M\) and \(E[\varepsilon_i\mid X_i]=0\). For any nonempty predictor cell,
+Write \(\varepsilon_i=Y_i-f(X_i)\). Since \(|Y_i|\le M\), conditionally on \(X_i\) each \(\varepsilon_i\) lies in \([-M-f(X_i),\,M-f(X_i)]\), an interval of length \(2M\), and \(E[\varepsilon_i\mid X_i]=0\). For any nonempty predictor cell,
 
 \[
 \hat f_n^{\mathrm{cell}}(x)-f(x)
@@ -207,12 +207,12 @@ For the first term, conditional on the predictors, the number of distinct sample
 \left|\frac1{N_n(A)}\sum_{i:X_i\in A}\varepsilon_i\right|>t
 \right)
 \le
-2(n+1)^{2d}\exp\!\left(-\frac{m t^2}{8M^2}\right).
+2(n+1)^{2d}\exp\!\left(-\frac{m t^2}{2M^2}\right).
 \]
 
 This bound concerns the supremum over candidate rectangular subsets, *before* the selected partition is known. If the chosen cell's occupancy grows faster than \(\log n\), the right side tends to zero. Since both the cell average and \(f(x)\) are bounded, convergence in probability also gives mean-square convergence.
 
-This argument establishes the cell-mean building block. It does not require the split positions to be preselected, independent of \(Y\), or symmetric about \(x\). It does require fixed dimension, appropriate localization and occupancy, and the specified rectangular candidate class. The broader integrated theory of Nobel (1996) uses partition complexity and shrinking cells without requiring the same pointwise \(N_n/\log n\) condition in every selected cell.
+This argument establishes the cell-mean building block. It does not require the split positions to be preselected, independent of \(Y\), or symmetric about \(x\). It does require fixed dimension, appropriate localization and occupancy, and the specified rectangular candidate class. The broader integrated theory of @nobel1996 uses partition complexity and shrinking cells without requiring the same pointwise \(N_n/\log n\) condition in every selected cell.
 
 ### A resolution sequence compatible with consistency
 
@@ -462,11 +462,11 @@ For `NNS.reg`, interpolation changes the weighting beyond a pure cell indicator.
 
 A fixed grid chooses boundaries without looking at the observed predictor distribution. Recursive mean splitting instead places cuts at local centers of occupied regions. Both may use piecewise-constant or piecewise-polynomial approximations, and both require complexity and localization conditions for consistency.
 
-The partitioning-based least-squares series framework developed by Cattaneo, Farrell, and Feng (2020) helps interpret resolution, local basis functions and approximation bias. Its principal asymptotic statements do not automatically prove the full response-selected NNS interpolation procedure. Nobel's (1996) histogram-regression theory is the more direct general precedent for **data-dependent response-selected partitions**; Chapter 18 supplies the elementary fixed-dimensional rectangle argument for NNS-style cell means.
+The partitioning-based least-squares series framework developed by @cattaneo2020 helps interpret resolution, local basis functions and approximation bias. Its principal asymptotic statements do not automatically prove the full response-selected NNS interpolation procedure. Nobel's [-@nobel1996] histogram-regression theory is the more direct general precedent for **data-dependent response-selected partitions**; Chapter 18 supplies the elementary fixed-dimensional rectangle argument for NNS-style cell means.
 
 ### CART and regression trees
 
-CART typically selects boundaries to improve an impurity or prediction-error criterion. NNS mean splits instead use the local central benchmark, without a greedy search for the split that best reduces squared error. Both produce partitions with locally varying cell sizes, but their adaptivity is driven by different rules. For a fixed predictor sample and fixed order, mean-based X-only splits do not relocate in response to a change in \(Y\), whereas regression-tree splits ordinarily can.
+CART [@breiman1984] typically selects boundaries to improve an impurity or prediction-error criterion. NNS mean splits instead use the local central benchmark, without a greedy search for the split that best reduces squared error. Both produce partitions with locally varying cell sizes, but their adaptivity is driven by different rules. For a fixed predictor sample and fixed order, mean-based X-only splits do not relocate in response to a change in \(Y\), whereas regression-tree splits ordinarily can.
 
 This explains why two methods may both have stochastic bandwidths without making the same predictions or satisfying the same convergence assumptions.
 
@@ -568,7 +568,7 @@ The dynamic-bandwidth view connects the probability and estimation parts of the 
 
 Earlier chapters defined directional deviations and partial moments relative to benchmarks. Chapter 18 converted local benchmark geometry into recursive partitions and regression points. This chapter shows that the resulting regions are also **local smoothing neighborhoods**, each with its own stochastic size and occupancy. Mean splitting places their boundaries at locally balanced first-order partial moments, and the chosen prediction rule converts the corresponding response centers into a regression function.
 
-This is also the appropriate place to reconcile the historical NNS papers. Vinod and Viole (2018) established the significance of connecting local cluster means by line segments, including the exact limiting interpolation of noiseless observed functions. Viole (2021) recognized the iterative partitioning device as an adaptive bandwidth mechanism and linked it to the broader partition-estimation literature. The present chapter supplies the explicit statistical separation that complements those contributions: **increasing approximation resolution is not equivalent to suppressing observation noise**. Both effects must be controlled when the target is a conditional mean.
+This is also the appropriate place to reconcile the historical NNS papers. @vinod2018clusters established the significance of connecting local cluster means by line segments, including the exact limiting interpolation of noiseless observed functions. @viole2021 recognized the iterative partitioning device as an adaptive bandwidth mechanism and linked it to the broader partition-estimation literature. The present chapter supplies the explicit statistical separation that complements those contributions: **increasing approximation resolution is not equivalent to suppressing observation noise**. Both effects must be controlled when the target is a conditional mean.
 
 The contribution remains distinctive: directional-benchmark geometry generates data-adaptive representation scales without requiring the analyst to specify a kernel bandwidth as the primitive tuning parameter. But order, occupancy, choice of center and the ultimate prediction weights still matter. Bandwidth has become **implicit**, not irrelevant.
 
@@ -590,29 +590,3 @@ Recursive mean splitting admits a direct bandwidth interpretation, but the full 
 **The coherent conclusion of Chapters 18 and 19 is that NNS with arithmetic-mean reduction is a consistency-capable data-adaptive partition architecture. Its consistency arises from a sequence that both localizes and continues to average enough observations, not from a perfect fit or a particular bounded default order alone.**
 
 Chapter 21 develops clustering as another consequence of recursive partition geometry, and Chapter 22 uses the regression-point matrix to construct complete multivariate predictors.
-
----
-
-## References
-
-- Stone, C. J. (1977). Consistent nonparametric regression. *Annals of Statistics*, 5(4), 595-620.
-
-- Nobel, A. (1996). Histogram regression estimation using data-dependent partitions. *Annals of Statistics*, 24(3), 1084-1105. https://doi.org/10.1214/aos/1032526958
-
-- Lugosi, G., & Nobel, A. (1996). Consistency of data-driven histogram methods for density estimation and classification. *Annals of Statistics*, 24(2), 687-706.
-
-- Cattaneo, M. D., Farrell, M. H., & Feng, Y. (2020). Large sample properties of partitioning-based series estimators. *Annals of Statistics*, 48(3), 1718-1741. https://doi.org/10.1214/19-AOS1865
-
-- Györfi, L., Kohler, M., Krzyżak, A., & Walk, H. (2002). *A Distribution-Free Theory of Nonparametric Regression*. Springer.
-
-- Wand, M. P., & Jones, M. C. (1995). *Kernel Smoothing*. Chapman and Hall.
-
-- Fan, J., & Gijbels, I. (1996). *Local Polynomial Modelling and Its Applications*. Chapman and Hall.
-
-- Breiman, L., Friedman, J. H., Olshen, R. A., & Stone, C. J. (1984). *Classification and Regression Trees*. Wadsworth.
-
-- Vinod, H. D., & Viole, F. (2018). Nonparametric regression using clusters. *Computational Economics*, 52, 1317-1334 (published online June 19, 2017). https://doi.org/10.1007/s10614-017-9713-5
-
-- Viole, F. (2021, April 22). *Partitional Estimation Using Partial Moments*. Working paper.
-
-- Stone, H. (1961). Approximation of curves by line segments. *Mathematics of Computation*, 15(73), 40-47.

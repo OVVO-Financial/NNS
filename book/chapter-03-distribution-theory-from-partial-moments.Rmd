@@ -112,6 +112,8 @@ The degree-zero lower partial moment can be computed directly and compared to th
 
 ```r
 library(NNS)
+set.seed(123)
+x <- rnorm(100)
 P = ecdf(x)
 P(0) ; P(1)
 LPM(degree = 0, target = 0, variable = x) ; LPM(degree = 0, target = 1, variable = x)

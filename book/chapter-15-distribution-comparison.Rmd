@@ -221,7 +221,7 @@ LPM_1(t, X) = \frac{1}{n} \sum_{i=1}^n \max(0,\, t - x_i),
 UPM_1(t, X) = \frac{1}{n} \sum_{i=1}^n \max(0,\, x_i - t).
 $$
 
-Rather than counting the fraction of observations below $t$, this ratio measures the fraction of the **total area of deviations** that lies below $t$. Each observation is weighted by its distance from $t$, so this is a severity-weighted share, not the probability $P(X \le t)$: for an exponential sample, the point with 5% of the deviation area below it has about a quarter of the observations below it. That point is the 5% expectile (Newey and Powell, 1987): the degree-one ratio is the inverse of the expectile function, as the degree-zero ratio is the inverse of the quantile function. What the degree-one ratio offers instead is continuity in $t$, where the empirical CDF jumps by $1/n$, and the distribution-free anchor derived next. Probability statements about the original variable, such as event frequencies and ordinary quantiles, use degree 0. For a nondegenerate integrable variable, the univariate $F_1$ is itself continuous, increasing, and has limits 0 and 1, so it is a valid induced CDF. Its induced law differs from the original law; continuity does not erase this distinction.
+Rather than counting the fraction of observations below $t$, this ratio measures the fraction of the **total area of deviations** that lies below $t$. Each observation is weighted by its distance from $t$, so this is a severity-weighted share, not the probability $P(X \le t)$: for an exponential sample, the point with 5% of the deviation area below it has about a quarter of the observations below it. That point is the 5% expectile [@newey1987]: the degree-one ratio is the inverse of the expectile function, as the degree-zero ratio is the inverse of the quantile function. What the degree-one ratio offers instead is continuity in $t$, where the empirical CDF jumps by $1/n$, and the distribution-free anchor derived next. Probability statements about the original variable, such as event frequencies and ordinary quantiles, use degree 0. For a nondegenerate integrable variable, the univariate $F_1$ is itself continuous, increasing, and has limits 0 and 1, so it is a valid induced CDF. Its induced law differs from the original law; continuity does not erase this distinction.
 
 In NNS, this is computed via `LPM.ratio(degree = 1, target, variable)`.
 
@@ -487,16 +487,16 @@ Compute cross-sample comparisons.
 
 There are $5 \times 5 = 25$ comparisons.
 
-Counting cases where $x_i > y_j$ yields
+Counting cases where $x_i > y_j$ yields 16 of the 25 comparisons. Both samples contain $-2$, so one comparison is a tie:
 
 $$
-\hat p = 0.64.
+\hat P(X' > Y') = 0.64, \qquad \hat P(X' = Y') = 0.04, \qquad \hat p^* = 0.64 + \tfrac{1}{2}(0.04) = 0.66.
 $$
 
 Interpretation:
 
 - Distribution $X$ tends to produce larger values than $Y$.
-- The estimated directional exceedance probability is $0.64$, indicating moderate directional advantage for $X$.
+- The estimated directional exceedance probability is $0.64$, or $0.66$ after splitting the tie, indicating moderate directional advantage for $X$.
 
 This effect-size interpretation provides a clear and intuitive comparison without invoking hypothesis tests.
 
@@ -820,7 +820,7 @@ $$
 LPM_2(t, X) \le LPM_2(t, Y) \quad \text{for all } t.
 $$
 
-These equivalences identify **stochastic dominance with partial moment inequalities** over all real benchmarks. In an empirical support-restricted computation, TSD also requires $E[X] \ge E[Y]$ so that the inequality continues beyond the maximum support point. `NNS.TSD` checks this mean condition. The ratios used by `type = "continuous"` in `NNS.FSD` define the separate area ordering described below.
+These equivalences, due to @bawa1975, identify **stochastic dominance with partial moment inequalities** over all real benchmarks. In an empirical support-restricted computation, TSD also requires $E[X] \ge E[Y]$ so that the inequality continues beyond the maximum support point. `NNS.TSD` checks this mean condition. The ratios used by `type = "continuous"` in `NNS.FSD` define the separate area ordering described below.
 
 This is also the bridge to Chapter 17: the degree-one quantile objects used for magnitude-calibrated bands (`LPM.VaR(..., degree = 1, ...)`, `UPM.VaR(..., degree = 1, ...)`) are generated from the same degree-one lower/upper partial moment geometry used here for SSD and TSD diagnostics. Put differently, interval construction and dominance testing are not separate methods — they are two uses of the same directional representation.
 
@@ -840,7 +840,7 @@ The default `NNS.FSD(..., type = "discrete")`, `NNS.SSD()`, and `NNS.TSD()` perf
 
 #### Degree-one area ordering
 
-The legacy option `NNS.FSD(..., type = "continuous")` deliberately compares $F_1(t)=L_1(t)/(L_1(t)+U_1(t))$. Where defined, $F_1(t)=1/(1+\Omega(t))$ with $\Omega=U_1/L_1$. Pointwise ordering is therefore an Omega/expectile ordering. It remains useful for benchmark-relative magnitude comparisons but does not imply ordinary FSD or preference for every increasing utility.
+The legacy option `NNS.FSD(..., type = "continuous")` deliberately compares $F_1(t)=L_1(t)/(L_1(t)+U_1(t))$. Where defined, $F_1(t)=1/(1+\Omega(t))$ with $\Omega=U_1/L_1$, the Omega ratio of @keating2002. Pointwise ordering is therefore an Omega/expectile ordering. It remains useful for benchmark-relative magnitude comparisons but does not imply ordinary FSD or preference for every increasing utility.
 
 For example, $x=(0,1,4,5)$ has its degree-one curve below that of $y=(0,2,2.5,3)$, while their empirical CDFs cross. The increasing utility $\mathbf{1}\{z>1\}$ prefers $y$ (0.75 versus 0.50). The function consequently labels continuous results `X OMEGA Y`, `Y OMEGA X`, or `NO OMEGA DOMINANCE EXISTS`; its input option and numerical criterion are retained. `NNS.FSD.uni` keeps its 0/1 return in the selected order. Efficient sets and clusters use the same selected order when `degree = 1`; SSD and TSD are unchanged.
 

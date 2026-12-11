@@ -1,6 +1,6 @@
 # Conditional Probability and Bayes' Theorem
 
-Chapters 9–11 established the directional framework for analyzing relationships between variables. A central missing ingredient for inference is **conditional probability**: how the probability of one event changes when information about another event becomes available.
+Chapters 9–12 established the directional framework for analyzing relationships between variables. A central missing ingredient for inference is **conditional probability**: how the probability of one event changes when information about another event becomes available.
 
 Classical statistics defines conditional probability through probability ratios. The directional framework provides a deeper interpretation: conditional probabilities arise directly from **degree-zero co-partial moments**, and Bayes' theorem follows as a simple algebraic identity within this structure. Moreover, degree-one co-partial moments go further — they are not merely risk metrics but **distributional generators** from which the full joint law can be recovered through differentiation.
 
@@ -365,6 +365,8 @@ E[\mathbf{1}\{X\le t_X\}\mathbf{1}\{Y\le t_Y\}]
 \]
 
 The density statement follows by differentiating the CDF under the stated smoothness conditions. ∎
+
+In one dimension the same argument gives \(D^+_t L_1(t;X)=F_X(t)\), and a second derivative gives the density where it exists. Because \(L_1(t;X)\) and \(U_1(t;X)\) are the expected payoffs of a put and a call struck at \(t\), this is the identity @breeden1978 used to recover state-price densities from option prices; the theorem extends it to the bivariate hinge surface.
 
 The surface \(H\) is directly estimable from data by averaging hinge products. Mixed second derivatives recover the joint CDF numerically via finite differences; further differentiation recovers the density, though this is noisier due to higher-order amplification of sampling variation.
 

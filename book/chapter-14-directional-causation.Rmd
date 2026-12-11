@@ -5,7 +5,7 @@ output:
 ---
 # Directional Causation
 
-Chapters 9–11 developed the directional framework for measuring dependence between variables. Co-partial moments were shown to capture asymmetric, nonlinear, and tail-specific joint behavior that classical correlation obscures. The copula interpretation then demonstrated how dependence structure can be separated from marginal distributions entirely.
+Chapters 9–12 developed the directional framework for measuring dependence between variables. Co-partial moments were shown to capture asymmetric, nonlinear, and tail-specific joint behavior that classical correlation obscures. The copula interpretation then demonstrated how dependence structure can be separated from marginal distributions entirely.
 
 Dependence alone, however, does not imply **causation**. Building on the conditional-probability and Bayes machinery from the previous chapter, we now turn to directional influence.
 Two variables may move together because
@@ -16,7 +16,7 @@ Two variables may move together because
 
 Identifying the direction and strength of causal influence requires more than a symmetric dependence measure. It requires a framework that can detect **which variable is doing the driving**.
 
-Classical approaches to this problem rely on **Granger causality**, which uses parametric time-series regressions to test whether lagged values of one variable improve linear predictions of another. The directional framework offers a different approach: **nonlinear lagged relationships are compared in both directions** without specifying a parametric regression model. Interpreting that association as a structural causal arrow requires additional identification assumptions.
+Classical approaches to this problem rely on **Granger causality** [@granger1969], which uses parametric time-series regressions to test whether lagged values of one variable improve linear predictions of another. The directional framework offers a different approach: **nonlinear lagged relationships are compared in both directions** without specifying a parametric regression model. Interpreting that association as a structural causal arrow requires additional identification assumptions.
 
 This chapter develops the **directional causation framework** in three stages: forming explicitly lagged pairs and placing them on the copula scale, measuring how strongly the lagged cause constrains the effect through partial-moment conditional probability and asymmetric directional dependence, and comparing the two directions in a single normalized index.
 
@@ -51,7 +51,7 @@ The parametric Granger approach carries four limitations that are familiar from 
 
 **Model dependence.** Results are sensitive to lag length selection, variable inclusion, and specification choices that the investigator must make before seeing the data.
 
-The directional construction avoids a specified linear response model and parametric error distribution. It still requires choices of lag, partition resolution, and null resampling, and it does not remove the identification or specification questions above. Granger-style predictability can also be studied with nonlinear models; it is not inherently limited to the displayed linear VAR.
+The directional construction avoids a specified linear response model and parametric error distribution. It still requires choices of lag, partition resolution, and null resampling, and it does not remove the identification or specification questions above. Granger-style predictability can also be studied with nonlinear models; it is not inherently limited to the displayed linear VAR. Transfer entropy [@schreiber2000] is a model-free example: it measures how much \(X\)'s past reduces uncertainty about \(Y\)'s next value beyond \(Y\)'s own past, so, unlike the index below, it conditions on own history.
 
 ---
 
@@ -271,7 +271,7 @@ For an applied macroeconomic example using `NNS.nowcast`, `NNS.caus`, noise benc
 The next chapter develops distribution comparison methods, providing nonparametric tools for directly comparing distributions without parametric assumptions.
 
 
-```{r invisible_marker_ch13, echo=FALSE, results='asis'}
+```{r invisible_marker_ch14, echo=FALSE, results='asis'}
 name <- "OVVO Labs Registrant"
 date <- Sys.Date()
 

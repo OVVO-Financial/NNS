@@ -181,7 +181,7 @@ for order in (1, 2, 3):
 ![Figure 22.1. Univariate NNS regression of a noiseless cubic at orders 1-3, paired with the corresponding predictor-only partitions. The fitted line connects ordered regression points rather than fitting a separate polynomial in each region.](images/ch22_part_reg.png)
 </center>
 
-*Figure note.* The image link retains the existing book asset. The R and Python code above describes how to regenerate the underlying illustration with the explicitly selected arithmetic-mean option; exact visual output can depend on plotting defaults and package version.
+*Figure note.* Figure 22.1 is drawn by the R code above. With the mean reducer each regression point is the arithmetic mean of its cell, so interior points need not lie on the cubic. The figure can be regenerated from the repository root with `Rscript book/scripts/ch22_part_reg.R`.
 
 ---
 
@@ -269,7 +269,7 @@ then the arithmetic cell average satisfies
 
 *Why selection on the responses is permitted.* Conditional on the observed predictor values, axis-aligned rectangles in fixed dimension generate at most polynomially many distinct sample-membership sets (at most \((n+1)^{2d}\)). A Hoeffding bound followed by a union bound controls the centered response average *uniformly over every rectangle* containing sufficiently many sample points. It therefore also controls a rectangle chosen after looking at the responses. Continuity and a shrinking cell control the approximation bias. Boundedness then upgrades convergence in probability to mean-square convergence. See Chapter 18 for the complete argument.
 
-The proposition supplies a sufficient *pointwise* condition for a predictor-cell mean, not a universal theorem for `NNS.reg` defaults. Nobel (1996) gives a broader integrated consistency framework for data-dependent regression partitions with appropriate complexity and shrinking-cell conditions. The Lugosi--Nobel (1996) paper, often cited nearby, specifically concerns density estimation and classification rather than this regression statement.
+The proposition supplies a sufficient *pointwise* condition for a predictor-cell mean, not a universal theorem for `NNS.reg` defaults. @nobel1996 gives a broader integrated consistency framework for data-dependent regression partitions with appropriate complexity and shrinking-cell conditions. The @lugosi1996 paper, often cited nearby, specifically concerns density estimation and classification rather than this regression statement.
 
 ### The interpolation step
 
@@ -721,23 +721,3 @@ NNS avoids prescribing a fixed numerical bandwidth and creates location-dependen
 The next chapter turns from numeric responses to **classification**, where conditional class probabilities and discrete decisions introduce additional prediction and calibration questions.
 
 > **Further reading and examples.** See the NNS repository's [regression examples](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md#regression). The [imputation study](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/NNS_Objective_Dependent_Imputation.pdf) applies these methods to missing responses. For the package's implemented arguments and return values, consult the current `R/Regression.R` and `R/Multivariate_Regression.R` sources; for Python, consult `src/nns/_public_reg.py` and `src/nns/_reg_engine.py` in NNS-Python.
-
----
-
-## References
-
-- Györfi, L., Kohler, M., Krzyżak, A., & Walk, H. (2002). *A Distribution-Free Theory of Nonparametric Regression*. Springer.
-
-- Lugosi, G., & Nobel, A. (1996). Consistency of data-driven histogram methods for density estimation and classification. *Annals of Statistics*, 24(2), 687-706. https://doi.org/10.1214/aos/1032894460
-
-- Nobel, A. (1996). Histogram regression estimation using data-dependent partitions. *Annals of Statistics*, 24(3), 1084-1105. https://doi.org/10.1214/aos/1032526958
-
-- Stone, C. J. (1977). Consistent nonparametric regression. *Annals of Statistics*, 5(4), 595-620.
-
-- Vinod, H. D., & Viole, F. (2018). Nonparametric regression using clusters. *Computational Economics*, 52(4), 1317-1334. https://doi.org/10.1007/s10614-017-9713-5 (published online in 2017).
-
-- Vinod, H. D., & Viole, F. (2018). Clustering and curve fitting by line segments. *Preprints*, 2018010090. https://doi.org/10.20944/preprints201801.0090.v1
-
-- Viole, F. (2020; revised 2021). Partitional estimation using partial moments. *SSRN*. https://doi.org/10.2139/ssrn.3592491
-
-- Viole, F., & Nawrocki, D. (2013). *Nonlinear Nonparametric Statistics: Using Partial Moments*. CreateSpace.
