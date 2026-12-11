@@ -251,9 +251,7 @@ These scales need not shrink together. Even when each coordinate interval is nar
 
 ## Conditional-Mean Consistency: What Follows from Data-Adaptive Partitions
 
-The main mathematical result from Chapter 18 is stronger than the old objection that any response-selected partition invalidates a simple averaging argument.
-
-**Proposition (response-adaptive rectangular cell means; restated).** Suppose \((X_i,Y_i)\) are i.i.d., predictor dimension \(d\) is fixed, \(|Y_i|\le B<\infty\), and the conditional mean \(f\) is continuous at \(x\). Let \(A_n(x)\) be any axis-aligned rectangular predictor-space cell containing \(x\), selected using the full training sample, including the observed responses. If
+Chapter 18 proves when these local averages estimate the conditional mean (Section \@ref(nns-cell-consistency)). Take i.i.d. observations, a fixed predictor dimension \(d\), bounded responses \(|Y_i|\le B<\infty\), and a conditional mean \(f\) continuous at \(x\). If an axis-aligned predictor-space cell \(A_n(x)\) containing \(x\) is selected using the full training sample, including the observed responses, and
 
 \[
 \operatorname{diam}(A_n(x))\xrightarrow{P}0,
@@ -267,56 +265,17 @@ then the arithmetic cell average satisfies
 \boxed{E[(\hat f_n^{\mathrm{cell}}(x)-f(x))^2]\longrightarrow0.}
 \]
 
-*Why selection on the responses is permitted.* Conditional on the observed predictor values, axis-aligned rectangles in fixed dimension generate at most polynomially many distinct sample-membership sets (at most \((n+1)^{2d}\)). A Hoeffding bound followed by a union bound controls the centered response average *uniformly over every rectangle* containing sufficiently many sample points. It therefore also controls a rectangle chosen after looking at the responses. Continuity and a shrinking cell control the approximation bias. Boundedness then upgrades convergence in probability to mean-square convergence. See Chapter 18 for the complete argument.
+Selecting the cell with the responses is permitted because the proof bounds the centered response average simultaneously over every rectangular cell with enough sample points, so a cell chosen after looking at the responses inherits the bound. The same argument covers the interpolation step: a convex interpolation between two bracketing regression points is consistent when both are local, well-occupied arithmetic means (Section \@ref(nns-interpolation-corollary)). The standard endpoint anchors and linear extrapolation outside the training support fall outside that argument.
 
-The proposition supplies a sufficient *pointwise* condition for a predictor-cell mean, not a universal theorem for `NNS.reg` defaults. @nobel1996 gives a broader integrated consistency framework for data-dependent regression partitions with appropriate complexity and shrinking-cell conditions. The @lugosi1996 paper, often cited nearby, specifically concerns density estimation and classification rather than this regression statement.
-
-### The interpolation step
-
-For univariate NNS interpolation, an additional sufficient condition is that the two regression-point centers bracketing an interior query represent **local, well-occupied** predictor intervals. If their observed reaches from \(x\) tend to zero, their occupancies grow faster than \(\log n\), and their response coordinates are arithmetic means, each regression-point response converges to \(f(x)\). A convex interpolation of the two converges as well.
-
-The standard endpoint anchors do not necessarily represent growing groups; they require special attention when the query approaches the support boundary. Linear extrapolation outside the training support also falls outside that convexity argument.
-
-### A feasible, but nonautomatic, refinement schedule
-
-Suppose a regular one-dimensional design permits sufficiently balanced mean-split recursion. If the depth grows on the order of \(O_n\asymp\alpha\log_2 n\), with \(0<\alpha<1\), then a suitable balance-and-contraction result can produce \(2^{O_n}\asymp n^\alpha\) cells, typical occupancy of order \(n^{1-\alpha}\), and shrinking widths. Under those extra geometric assumptions, the cell consistency requirements can coexist.
-
-That is an illustrative **sequence of tuned models**, not the automatic depth rule currently used by `NNS.reg`. Its default depth is bounded even as the sample grows. A fixed small stopping occupancy can also prevent the cell counts from diverging in the way the theorem requires. Neither response-sensitive partition selection nor mean reduction alone proves the appropriate asymptotic refinement.
+These are sufficient *pointwise* conditions for a predictor-cell mean, not a universal theorem for `NNS.reg` defaults. Chapter 18 also gives a refinement schedule under which they can hold (Section \@ref(nns-refinement-regime)), but it describes a sequence of tuned models: the default depth stays bounded as the sample grows, and a fixed small stopping occupancy can keep cell counts from diverging. @nobel1996 gives the broader integrated consistency framework for data-dependent regression partitions.
 
 ---
 
 ## Exact Fit, Noiseless Approximation, and Noisy Interpolation
 
-Two limiting results from Vinod and Viole's clustering interpretation are useful, but they must be assigned their correct statistical meaning.
+Two limiting results from Vinod and Viole's clustering interpretation are useful, but they must be assigned their correct statistical meaning; Chapter 18 proves both (Section \@ref(nns-three-limits)). With noiseless data, maximum-order interpolation converges uniformly to a continuous \(f\) as the largest gap between sampled predictors shrinks, which makes the limiting-fit claim precise. With noisy data, the same interpolation need not denoise: for pure noise on an evenly spaced design, the prediction midway between two observations averages just their two errors, so its mean squared error stays at \(\sigma^2/2\) however large the sample. The default order has the opposite problem. It is capped at 10, which caps the number of line segments, and a fixed number of segments cannot approximate every curved \(f\) with vanishing integrated squared error.
 
-### Noiseless interpolation
-
-Suppose \(Y_i=f(X_i)\) exactly, with distinct ordered predictor locations, and select `order = "max"` with the mean reducer. At observed predictor locations the fitted line can recover the observed responses. On a compact interval, if \(f\) is continuous and the maximum gap between sampled predictor points tends to zero, linear interpolation satisfies the uniform bound
-
-\[
-\sup_{x\ \mathrm{between\ sampled\ endpoints}}
-|\hat f_n(x)-f(x)|\le\omega_f(\delta_n)\longrightarrow0,
-\]
-
-where \(\delta_n\) is the largest consecutive predictor gap and \(\omega_f\) is the modulus of continuity. This makes the noiseless limiting-fit claim precise. It is a positive uniform approximation result, not just a visual observation about high-order plots.
-
-### Why maximum-order interpolation need not denoise
-
-Now let \(Y_i=\varepsilon_i\), with independent mean-zero errors of variance \(\sigma^2>0\), and let \(X_i=i/(n+1)\), with even \(n\). The true regression function is \(f(x)=0\). At \(x=1/2\), exactly between two consecutive observations, maximum-order linear interpolation gives
-
-\[
-\hat f_n(1/2)=\frac{\varepsilon_{n/2}+\varepsilon_{n/2+1}}2,
-\qquad
-E[\hat f_n(1/2)^2]=\frac{\sigma^2}{2}.
-\]
-
-The error does not vanish with \(n\). The method interpolates the noisy training observations but does not, in this configuration, consistently estimate their conditional mean.
-
-### Why a fixed order cannot approximate every curve
-
-The other extreme has a bias problem. For numeric univariate `NNS.reg`, the dependence-driven default order is capped at 10. Its finite set of mean-split regression points, plus boundary anchors, gives a uniform cap on the number of straight segments. A fixed number of linear segments cannot approximate every curved \(f\) with vanishing integrated squared error. Chapter 18 derives an explicit positive approximation floor for \(f(x)=x^2\).
-
-Both limits teach the same lesson: consistent noisy-data nonparametric estimation generally requires *increasing local resolution while retaining increasing local sample support*.
+Both failures teach the same lesson: consistent noisy-data nonparametric estimation generally requires *increasing local resolution while retaining increasing local sample support*.
 
 ---
 
@@ -459,7 +418,7 @@ The returned `rhs.partitions` object contains **partition-point values or bounda
 
 ---
 
-## A Multivariate Consistency Principle for RPM Mean Prediction
+## A Multivariate Consistency Principle for RPM Mean Prediction {#rpm-consistency}
 
 The cell-mean theorem from Chapter 18 can be carried through the multivariate RPM weights, but only under conditions on the **joint occupied groups actually receiving weight**.
 

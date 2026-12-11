@@ -42,7 +42,7 @@ Directional statistics separates these components.
 
 ---
 
-## Directional Moment Decomposition
+## Directional Moment Decomposition {#moments-decomposition}
 
 Recall the directional deviation operators
 
@@ -82,7 +82,7 @@ Thus **every classical moment can be written as a signed combination of directio
 
 ---
 
-## Mean
+## Mean {#moments-mean}
 
 Setting \(r=1\) and \(t=0\) yields
 
@@ -115,7 +115,7 @@ Thus the classical property that deviations around the mean sum to zero has a na
 
 ---
 
-## Variance
+## Variance {#moments-variance}
 
 Variance is defined as
 
@@ -129,7 +129,7 @@ Applying the directional decomposition with \(t=\mu\) yields
 Var(X) = U_2(\mu;X) + L_2(\mu;X).
 \]
 
-As in Chapter 2, this is a population identity. When verifying numerically in R, use `UPM(2, mean(x), x) + LPM(2, mean(x), x)` for population variance, and multiply by \(n/(n-1)\) to match `var(x)`.
+As in Chapter 2, this is a population identity; matching R's sample variance `var(x)` takes the factor \(n/(n-1)\).
 
 This equality is exact because both terms are computed around the same global mean \(\mu\). It should not be confused with averaging conditional subgroup variances, which omits a nonnegative between-group term unless explicitly added.
 
@@ -144,7 +144,7 @@ Two distributions may share identical variance while exhibiting very different d
 
 ---
 
-## Higher-Order Moments
+## Higher-Order Moments {#moments-higher-order}
 
 Higher-order moments follow the same decomposition.
 
@@ -168,7 +168,7 @@ In each case, classical moments aggregate directional components into a single s
 
 ---
 
-## Standardized Skewness and Kurtosis
+## Standardized Skewness and Kurtosis {#moments-skew-kurt}
 
 In practice, third and fourth moments are normalized by variance to produce dimensionless statistics.
 
@@ -210,7 +210,7 @@ Thus the familiar standardized statistics also arise directly from directional p
 
 ---
 
-## Information Loss in Symmetric Aggregation
+## Information Loss in Symmetric Aggregation {#moments-information-loss}
 
 The mapping from partial moments to classical moments is **many-to-one**.
 

@@ -94,7 +94,7 @@ The separate shrinking-cell condition must be verified for the rule's selected p
 
 The presence of response-dependent order selection in `NNS.reg` is therefore not, on its own, a mathematical objection to consistency. Nor does the mere availability of Nobel's theorem prove a particular implementation satisfies its hypotheses. The admissible partition family, realized cell refinement, and final prediction operator must still be examined.
 
-### A direct consistency proposition for NNS-type cells
+### A direct consistency proposition for NNS-type cells {#nns-cell-consistency}
 
 The rectangular geometry of predictor-only partitions permits a transparent, stronger-than-necessary local occupancy assumption and a proof that remains valid under response-dependent partition selection.
 
@@ -156,7 +156,7 @@ In the current numeric-order regression code, `NNS.reg` calls `NNS.part(x, y, ty
 
 The proposition does **not** assert that the hypotheses hold automatically. An asymptotic consistency regime requires a sequence of fitted models with increasing resolution, sufficiently large local sample support, and shrinking cells at the prediction points under study. For instance, a sample-size-dependent sequence of orders can be permitted to grow while the number of occupied groups stays small relative to \(n\); whether a *particular mean- or gravity-split recursion* achieves the required diameter and occupancy bounds depends on the predictor distribution and stopping behavior. An observed finite-sample order, or a maximum-order setting alone, proves neither property.
 
-### A consistency-compatible refinement regime
+### A consistency-compatible refinement regime {#nns-refinement-regime}
 
 The conditions above are not contradictory. Consider a sequence of one-dimensional, predictor-only partitions in which every split remains sufficiently balanced and each new level contracts the widths of the cells relevant to a query. If the selected depth grows as
 
@@ -179,7 +179,7 @@ This is an **illustration of a suitable asymptotic tuning regime, not a claim ab
 
 The proposition describes arithmetic response averages. `NNS.reg` uses additional prediction operators: linear interpolation of univariate regression points, and distance-based neighbor combinations of rows of the multivariate regression point matrix (RPM). A direct transfer to these complete predictors additionally requires that the points receiving nonnegligible weight become local to the query and that the weighted response-center errors vanish. Interpolation **between nearby, well-supported centers** is compatible with consistency; its extrapolation at the support boundary and the package's extra singleton response anchors require separate attention. In the multivariate path, a neighbor count of one may be adequate if its RPM row itself averages an increasing number of observations, but not if it is merely a noisy singleton.
 
-### Corollary: consistency under localized univariate interpolation
+### Corollary: consistency under localized univariate interpolation {#nns-interpolation-corollary}
 
 The cell-mean result is not the whole `NNS.reg` prediction rule. In univariate numeric regression with `smooth = FALSE`, the package sorts its regression points and linearly interpolates their response coordinates, adding the observed predictor-range endpoints as anchors. The following corollary states when this additional operation preserves consistency.
 
@@ -203,11 +203,9 @@ The boundedness qualification matters because the actual package **extrapolates*
 
 ### Sufficient principle for multivariate RPM prediction
 
-For the fixed-dimensional multivariate construction, the RPM response coordinate of an occupied predictor-space group is its mean response under `noise.reduction = "mean"`. The actual prediction function selects neighboring RPM rows in predictor-center space and aggregates their response coordinates, usually with nonnegative normalized weights.
+Chapter 22 states and proves the multivariate counterpart for the regression point matrix (Section \@ref(rpm-consistency)): an RPM prediction that convexly combines arithmetic group means is mean-square consistent at \(x\) when the groups carrying weight are local to \(x\) and their occupancies grow faster than \(\log n\). Because responses are bounded, it is enough that the groups failing these conditions receive total weight tending to zero in probability. This is a **condition on the actual weighted predictor**, not a claim that any neighbor count, `dist` option, or high-dimensional RPM automatically satisfies it. Exact nearest-distance ties and optional dimension reduction must also preserve the intended predictor locality.
 
-A sufficient consistency condition is that, at a fixed query \(x\), the total weight on RPM rows whose underlying predictor cells are not shrinking around \(x\), or whose occupancies fail to grow faster than \(\log n\), tends to zero; the remaining rows must have uniformly local cells and well-supported arithmetic response means. For such rows, the uniform rectangular concentration argument gives vanishing response noise and bias, and a convex aggregation preserves convergence. This statement is a **condition on the actual weighted predictor**, not a claim that any neighbor count, `dist` option, or high-dimensional RPM automatically satisfies it. Exact nearest-distance ties and optional dimension reduction must also preserve the intended predictor locality.
-
-### Three different limits: a complete interpretation
+### Three different limits: a complete interpretation {#nns-three-limits}
 
 The original cluster-regression paper stresses that refining the partition gives increasingly accurate line-segment representations of a noiseless function and can eventually recover the supplied observations exactly. That statement is about **approximation and interpolation**. For statistical estimation, the behavior of observation noise and local support must additionally be considered. The two following obstructions show why merely changing the `noise.reduction` argument to `"mean"` does not, on its own, settle every asymptotic question.
 
@@ -272,7 +270,7 @@ Thus the three limits have different interpretations:
 | Maximum order with nonzero observation noise | Exact recovery of compatible training responses | Vanishing prediction variance or conditional-mean consistency |
 | Growing, localized, well-supported mean-split cells | Consistency of the cell means under the theorem above | Automatic consistency of unrestricted extrapolation or every RPM weighting scheme |
 
-### Mean reduction and the conditional-mean estimand
+### Mean reduction and the conditional-mean estimand {#nns-mean-target}
 
 Selecting `noise.reduction = "mean"` makes arithmetic cell averages natural estimates of \(E[Y\mid X=x]\). This eliminates the **response-center estimand mismatch** associated with gravity but does not by itself control the partition depth or interpolation geometry.
 
