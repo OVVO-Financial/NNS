@@ -14,7 +14,7 @@ concurrency:
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
-    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }}${{ matrix.config.blas && format(', {0} BLAS', matrix.config.blas) || '' }})
     strategy:
       fail-fast: false
       matrix:
@@ -25,6 +25,11 @@ jobs:
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: macos-latest,   r: 'release'}
           - {os: macos-latest,   r: 'oldrel'}
+          # TEMPORARY: run NNS 14.3 (bdf13893) to see which setup reproduces CRAN's r-oldrel-macos-arm64 failure
+          - {os: macos-14,       r: 'oldrel', ref: 'bdf13893b4df652bb1bb1a380bbb94403c8faeb6'}
+          - {os: macos-14,       r: 'oldrel', blas: 'vecLib', ref: 'bdf13893b4df652bb1bb1a380bbb94403c8faeb6'}
+          - {os: macos-15,       r: 'oldrel', blas: 'vecLib', ref: 'bdf13893b4df652bb1bb1a380bbb94403c8faeb6'}
+          - {os: macos-latest,   r: 'oldrel', blas: 'vecLib', ref: 'bdf13893b4df652bb1bb1a380bbb94403c8faeb6'}
 
     env:
       R_REMOTES_NO_ERRORS_FROM_WARNINGS: true
@@ -35,6 +40,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.config.ref || github.sha }}
 
       - name: Install system libraries (Ubuntu)
         if: runner.os == 'Linux'
@@ -53,6 +60,22 @@ jobs:
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: ${{ matrix.config.r }}
+
+      - name: Use Apple's vecLib BLAS
+        if: matrix.config.blas == 'vecLib'
+        run: |
+          lib="$(Rscript -e 'cat(R.home("lib"))')"
+          ls -l "$lib"/libRblas*
+          sudo ln -sf libRblas.vecLib.dylib "$lib/libRblas.dylib"
+          ls -l "$lib"/libRblas*
+          Rscript -e 'cat("BLAS:", extSoftVersion()[["BLAS"]], "\n"); print(sessionInfo())'
+
+      - name: Show R, BLAS and compiler (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sw_vers
+          clang --version | head -1
+          Rscript -e 'cat("BLAS:", extSoftVersion()[["BLAS"]], "\n"); print(sessionInfo())'
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
