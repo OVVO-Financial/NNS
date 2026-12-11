@@ -181,7 +181,7 @@ for order in (1, 2, 3):
 ![Figure 22.1. Univariate NNS regression of a noiseless cubic at orders 1-3, paired with the corresponding predictor-only partitions. The fitted line connects ordered regression points rather than fitting a separate polynomial in each region.](images/ch22_part_reg.png)
 </center>
 
-*Figure note.* The image link retains the existing book asset. The R and Python code above describes how to regenerate the underlying illustration with the explicitly selected arithmetic-mean option; exact visual output can depend on plotting defaults and package version.
+*Figure note.* Figure 22.1 is drawn by the R code above. With the mean reducer each regression point is the arithmetic mean of its cell, so interior points need not lie on the cubic. The figure can be regenerated from the repository root with `Rscript book/scripts/ch22_part_reg.R`.
 
 ---
 
