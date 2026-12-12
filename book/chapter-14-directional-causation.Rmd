@@ -18,7 +18,9 @@ Identifying the direction and strength of causal influence requires more than a 
 
 Classical approaches to this problem rely on **Granger causality** [@granger1969], which uses parametric time-series regressions to test whether lagged values of one variable improve linear predictions of another. The directional framework offers a different approach: **nonlinear lagged relationships are compared in both directions** without specifying a parametric regression model. Interpreting that association as a structural causal arrow requires additional identification assumptions.
 
-This chapter develops the **directional causation framework** in three stages: forming explicitly lagged pairs and placing them on the copula scale, measuring how strongly the lagged cause constrains the effect through the resolved variance score and asymmetric directional dependence, and comparing the two directions in a single normalized index.
+Suppose yesterday's value of \(X\) tells us something about today's value of \(Y\). How much does yesterday's value of \(Y\) tell us about today's value of \(X\)?
+
+We will measure both relationships on the copula scale and compare them.
 
 ---
 
@@ -164,11 +166,21 @@ R(X \to Y)
 \qquad E=\{c:n_c\ge 2\},
 \]
 
-where only cells with at least two observations enter the average. The score is zero if there are fewer than three pairs, no eligible cells, or no variation in the effect. A score of 0.60 means that the weighted within-cell variance is 40% of the original variance. It carries no probability statement about causation. Under independent random grouping, a nonsingleton cell's sample variance is unbiased for the global sample variance. Clipping, finite cells, and subsequent score selection still affect the sampling distribution, so the final score need not have exactly zero expectation under independence.
+Only cells with at least two observations enter the average. If there are fewer than three pairs, no such cells, or no variation in the response, the score is set to zero.
 
-The measure is zero when the effect is spread as widely inside each cell of the cause as it is overall, and it approaches one when the cause's position pins the effect down. It is not symmetric: \(R(X \to Y) \ne R(Y \to X)\) in general. For a symmetric nondegenerate driver with \(Y=X^2\), knowing \(X\) fixes \(Y\), while knowing \(Y\) leaves the sign of \(X\) unresolved. Sufficiently fine cells can reveal this asymmetry; the finite score depends on the sample and resolution. It uses no kernel bandwidth or parametric response model, but its cell resolution and inferential assumptions still matter.
+What does a score of 0.60 mean?
 
-The rank transformation puts both variables on a common coordinate scale. Direction is then assessed through resolved within-cell variation, not by comparing their numerical ranges. Empirical ranks with ties need not fill the unit interval, and range overlap alone does not identify directional influence.
+Suppose the variance of \(Y\) on the copula scale was 0.05. After grouping the observations according to \(X\), the average variance remaining within the groups is 0.02. We have resolved
+
+\[
+1-\frac{0.02}{0.05}=0.60
+\]
+
+of the original variation. This tells us how much variation the grouping accounts for. It does not give the probability that \(X\) causes \(Y\).
+
+Why should the answer depend on the direction? Consider \(Y=X^2\) with \(X\) equally likely to be positive or negative at any given nonzero magnitude. Knowing \(X\) tells us \(Y\) exactly. Knowing \(Y\) still leaves us to determine the sign of \(X\).
+
+The size of the groups matters. Even a random grouping can reduce the observed variance by chance. Since we set negative scores to zero, the positive values need not average out under independence.
 
 ---
 
@@ -188,7 +200,7 @@ Define the **excess directional dependence** of \(Y\) on \(X\) as
 \Delta\rho = \rho_{X \to Y} - \rho_{Y \to X}.
 \]
 
-When \(\Delta\rho > 0\), the lagged movements of \(X\) are more closely tracked by \(Y\) than the reverse — an additional summary of directional lagged association from \(X\) to \(Y\) beyond what the resolved variance score alone captures. When \(\Delta\rho \le 0\), this component contributes nothing to the \(X \to Y\) direction.
+When \(\Delta\rho>0\), \(Y\) follows the earlier movements of \(X\) more closely than \(X\) follows those of \(Y\). We add this excess to the \(X\to Y\) side of the comparison. When the difference is negative, its magnitude goes to the other side.
 
 The use of asymmetric directional dependence here — rather than Pearson correlation — is a direct consequence of Chapter 10. Copula-space variables still exhibit asymmetric tail co-movements that the Chapter 10 framework is designed to detect. Classical symmetric correlation would average away exactly the directional asymmetry that makes the causation statistic informative.
 
@@ -262,7 +274,9 @@ Structural interpretation requires a stated design or assumptions addressing own
 
 ## Summary
 
-This chapter formalized directional causation as a three-stage construction: explicitly lagged pairs on the copula scale, the resolved variance score and asymmetric directional dependence for each direction, and a bidirectional index of resolved lagged asymmetry.
+We began with two sets of pairs. In one, \(X\) leads \(Y\). In the other, \(Y\) leads \(X\).
+
+For each set of pairs we measured how much variance was resolved and how strongly the variables depended on one another. The directional causation index combines these two comparisons.
 
 The resulting statistic is nonparametric and invariant to increasing transformations of either variable, while avoiding the linear-model restrictions of classical Granger-style tests. It measures directional lagged association without conditioning on own history or third variables. Its regularization and shift null do not supply those missing conditions, and causal interpretation requires additional assumptions.
 

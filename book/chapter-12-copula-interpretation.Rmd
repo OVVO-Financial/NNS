@@ -217,7 +217,8 @@ Plot the **Co-Lower Partial Moment surface** over the grid of benchmark pairs \(
 rgl::plot3d(
   z[,1],
   z[,2],
-  Co.LPM(0,x,y,z[,1],z[,2]),
+  Co.LPM(degree_lpm = 0, x = x, y = y,
+         target_x = z[,1], target_y = z[,2]),
   xlab = "x", ylab = "y", zlab = "F(x,y)", col = "red"
 )
 ```
@@ -228,9 +229,7 @@ rgl::plot3d(
 
 Which pairs do we count? The 100 observations in `x` and `y` stay together. The grid `z` simply tells us where to ask the question. At the two medians, 36 of the 100 observations fall below both benchmarks. If we paired every \(x\) with every \(y\), we would get \(0.50\times0.50=0.25\) regardless of how the original observations moved together.
 
-The arguments of `Co.LPM` are `degree_lpm`, `x`, `y`, `target_x` and `target_y`, with an optional `degree_y` if the two degrees differ. The first argument is zero here because we are counting pairs.
-
-The height of the red surface at each pair of benchmarks is the empirical joint CDF. The interactive plot lets us turn the surface and view it from different angles.
+At degree zero we are simply counting pairs. The height of the red surface at each pair of benchmarks is the empirical joint CDF.
 
 Next transform the variables into probability space:
 

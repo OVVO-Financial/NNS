@@ -81,11 +81,11 @@ The examples repository is intended for hands-on implementation, not as a substi
 
 ## About the Formal Proofs {-}
 
-Readers who would like to follow an identity all the way to its proof can start with the table in Section \@ref(key-identities). The [Lean 4 index](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md#claim-index) covers selected claims from both the book and the package help pages. Of the 398 claims in this edition's index, 378 are proved as stated and 19 require additional conditions. One is partial. For the numerical expectiles in Chapter 15, the calculation verifies agreement to a specified tolerance. The index links to the passages as they stood when the claims were recorded.
+Many of the identities developed in this book have also been proved formally in Lean 4. Section \@ref(key-identities) links several familiar results to their proofs. The [complete index](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md#claim-index) includes results from the book and the NNS package help pages, together with the conditions under which each holds.
 
 ## About the Python Code {-}
 
-The NNS framework is also available as a Python package. The Python examples follow the same ideas as the R examples. Where the implementations differ, the discussion identifies which calculation is being illustrated. The Python blocks show the functional calls only; outputs and figures are shown once through the R examples and are not reprinted.
+Readers who prefer Python can follow the examples alongside the R illustrations. We show the figures and numerical results once, with the R examples.
 
 The distribution package is **`ovvo-nns`** and the import package is **`nns`**:
 

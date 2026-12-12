@@ -610,8 +610,6 @@ All five discrepancies vanish. The raw score is 1 and the reported score is \((1
 
 Now move the benchmark to 3 and count. Four observations in A are at or below 3, compared with three in B. **Agreement at five benchmarks leaves room for disagreement between them.**
 
-The arithmetic here uses exact expectiles. With computed targets we check how closely the area ratios meet their intended levels. This is the tolerance qualification in claim C303 of the [proof index](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md#claim-index).
-
 #### Comparing the Profile or Just the Means {#full-distribution-vs.-means-only-comparison}
 
 NNS ANOVA can be applied in two modes.
@@ -1012,9 +1010,11 @@ fsd(manual_mpg, auto_mpg)   # 1: "X FSD Y", -1: "Y FSD X", 0: no FSD
 
 In the 247 possible pairs, the manual car has higher mileage in 204 and ties in two. Giving each tie half weight brings the comparison to \(205/247\), or about 83%.
 
-The five-benchmark score is 0.02345583. With the seed shown, the bootstrap gives a robust estimate of 0.01555244. Both indicate little agreement at the selected benchmarks.
+The two groups also differ considerably at the five benchmarks. The agreement score is approximately 0.023 and the bootstrap estimate is approximately 0.016.
 
-Finally, `NNS.FSD` reports "X FSD Y". Across the full sample support the manual group first-order stochastically dominates the automatic group in miles per gallon. The three comparisons tell us, in turn, how often one car wins, how closely the profiles agree, and whether the ordering holds across the distribution.
+What if we vary the mileage requirement? At every cutoff, at least as large a proportion of the manual cars exceeds it. This is **first-order stochastic dominance** in our sample.
+
+We have answered three different questions with the same observations. How often does one car outperform the other? How closely do the two groups agree at the five benchmarks? Does the ordering hold over the entire range of mileage?
 
 ### Summary
 

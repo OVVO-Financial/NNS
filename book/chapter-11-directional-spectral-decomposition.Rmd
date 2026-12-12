@@ -9,9 +9,11 @@ One further classical object lies downstream of covariance: its **eigenvalue dec
 Principal component analysis, factor models, covariance ellipses, and multivariate risk diagnostics all begin from the eigensystem of the covariance matrix.
 Since covariance itself is recovered from directional co-partial moment matrices, the eigensystem is also recoverable from those directional components.
 
-**PCA tells us where the variance lies. Which observations put it there?**
+PCA diagonalizes covariance.
 
-We can answer that question by returning to the four regions of Chapter 10.
+**Directional decomposition explains where that covariance came from.**
+
+We can see this by returning to the four regions of Chapter 10.
 
 ---
 
@@ -702,7 +704,7 @@ How close is the leading direction? Let \(v\) and \(u\) be leading unit eigenvec
 \le \|W_O\|_2.
 \]
 
-To see the first inequality, resolve \(u\) along \(v\) and perpendicular to it. The perpendicular part can earn at most the second eigenvalue per unit of squared length. For the second inequality, \(u\) already maximizes the variance explained by \(B_O\), and the remaining variance along \(u\) is nonnegative.
+To see the first inequality, resolve \(u\) along \(v\) and perpendicular to it. The largest variance in a direction perpendicular to \(v\) is \(\lambda_2\). For the second inequality, \(u\) already maximizes the variance explained by \(B_O\), and the remaining variance along \(u\) is nonnegative.
 
 A larger gap allows more unexplained variance for the same angular accuracy. The number of splits still depends on how quickly that variance falls. For a more general treatment of changes in principal directions, see @yu2015.
 
@@ -784,9 +786,9 @@ Symmetric aggregates do not generally determine directional components.
 
 ---
 
-## Correct Claims and Caveats
+## Where Does the Variance Come From? {#correct-claims-and-caveats}
 
-Three different directions have appeared in this chapter. A line from the overall mean to a quadrant mean describes that quadrant's contribution. The axes of \(\Sigma_Q\) summarize all the quadrant means together. The axes of \(\Sigma\) also include the scatter within the quadrants.
+Which direction are we measuring? A line from the overall mean to a quadrant mean describes that quadrant's contribution. The axes of \(\Sigma_Q\) summarize all the quadrant means together. The axes of \(\Sigma\) also include the scatter within the quadrants.
 
 It is tempting to take the largest variance from each source and add them. But the two maxima may occur in different directions. We must measure both contributions along the **same axis**.
 

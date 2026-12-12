@@ -340,7 +340,7 @@ satisfy \(w^{--} + w^{++} + w^{+-} + w^{-+} = 1\) with all weights non-negative 
 
 The degree-zero co-lower partial moment is already complete: \(CoLPM_{0,0}(a,b) = P(X\le a, Y\le b)\) is the joint CDF, which determines the joint law (rectangle probabilities follow from its four corner values). The hinge surface is a second complete representation, and the following result shows how it recovers the joint CDF.
 
-Which surface do we differentiate? Keep the **unscaled lower hinge product** \(H(t_X,t_Y)=E[(t_X-X)_+(t_Y-Y)_+]\). Dividing by the sum of all four areas gives a useful share, but that sum changes as we move the benchmarks. Differentiating the share introduces the change in the denominator as well.
+What happens if we differentiate the lower share \(C^{--}/S\)? As we move either benchmark, the denominator changes as well. To recover the joint distribution, we return to the area itself, \(H=C^{--}\).
 
 **Theorem** (Distributional Recovery). Assume the hinge surface is finite at every finite benchmark pair; a sufficient condition is \(E[(1+|X|)(1+|Y|)]<\infty\). Let \(D^+\) denote a right derivative in the indicated benchmark. Then
 
