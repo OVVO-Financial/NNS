@@ -1,0 +1,58 @@
+{
+  "images/ch3_cdf_lpm0.png": {
+    "sha256": "6e72fa638b31fe37f3081f2da13e4cfb2569c7d9b374cc057404f3193586cf74",
+    "description": "In `ecdf(x)`, the horizontal axis is `x` and the vertical axis is `Fn(x)`. The red `LPM.CDF` points coincide with the black `ecdf` steps from the first observation through the last. Dashed guides mark 0 and 1."
+  },
+  "nns-book_files/figure-html/clpm-mean-slope-figure-1.png": {
+    "sha256": "6966d30b0969d26dbf836dc7f6514884930d368a90dc7422ef3bc7ea0e7bfc5c",
+    "description": "The dashed lines at the global means of `X` and `Y` bound the lower-left quadrant. The green “CLPM mean slope” joins the global mean to the quadrant mean near \\((-0.8,-0.8)\\). Through that same quadrant mean, the gold “CLPM regression” is nearly horizontal and the blue “CLPM PC1” slopes downward."
+  },
+  "images/ch12_raw_copula.png": {
+    "sha256": "4b1c0fcb541b59fd94094237b2ce831364a38b3d0b8c780c5ecfcd984f6986fc",
+    "description": "The red points give height \\(F(x,y)\\) from 0 to 1 above the \\(x,y\\) grid, with ticks from \\(-2\\) to \\(2\\) on each horizontal axis. The height increases toward the corner where both thresholds are high."
+  },
+  "images/ch12_transformed_copula.png": {
+    "sha256": "bf2b22e4584f7b92569621e9805d4a9f39bc84d71c2105b689815d04869c54d4",
+    "description": "Blue points give height \\(C(u,v)\\) above the unit square with axes \\(u\\) and \\(v\\). The height is zero along the lower edges and reaches 1 at \\((1,1)\\). Along the upper edges, \\(C(u,1)=u\\) and \\(C(1,v)=v\\)."
+  },
+  "images/ch15_lpm0_lpm1_diff.png": {
+    "sha256": "7c4231062fedd579401de7d45761f71965f9b98299cb6254682865514ed9854b",
+    "description": "The horizontal axis is `n`, through 500. The vertical axis is “ratio at the sample mean,” from 0 to 1. After the first observation, the blue “LPM degree 1 (area)” lies on the dashed 0.5 line. The red “LPM degree 0 (discrete)” fluctuates above and below it."
+  },
+  "images/ch17_reg_conf_int.png": {
+    "sha256": "3c6a4c4b403c1f373ddb64411a890208cc8faa8d8f8896887a743343f7620a19",
+    "description": "“NNS Order = 5” plots `y_train` against `x` from −2 to 2. Blue circles trace two cycles. Red squares joined by a dashed line follow peaks near \\(x=-1.5,0.5\\) and troughs near \\(x=-0.5,1.5\\). Pink shading marks the 95% bands. The plot reports \\(R^2=0.9233\\)."
+  },
+  "images/ch18_part_1.png": {
+    "sha256": "1d8d2dc5c0c1fc4085910b76c5cd266c1319a9cb08e6265d06976412fd6f2797",
+    "description": "The four panels plot `y` against `x` for \\(y=x^3\\), with \\(-5\\le x\\le 5\\). At NNS Order 1 the dotted lines meet at the origin. At orders 2, 3 and 4 the horizontal and vertical splits subdivide occupied regions and the red squares mark their means."
+  },
+  "images/ch18_part_2.png": {
+    "sha256": "f9d3f8eabacb6cc1b65384a89172c2cd9748a4ff127fbafec17d94fbf6a77372",
+    "description": "For the same cubic, the `x` and `y` panels show NNS Orders 1 through 4. Vertical dotted lines divide the predictor range into 1, 2, 4 and 8 intervals. Red squares mark the mean \\((x,y)\\) in each interval."
+  },
+  "images/ch20_meboot_orig.png": {
+    "sha256": "cd32930967c40ea755ef68ca99e60649b018d66403c450cb4bafbf5c7bd28f53",
+    "description": "The horizontal axis indexes the 144 months. The vertical axis is `boots[\"replicates\", ]$replicates`. The 100 colored paths, their black ensemble mean and the red AirPassengers series rise together, with the largest seasonal peaks near the end."
+  },
+  "images/ch20_iid_mc_sim.png": {
+    "sha256": "7902db4abc818605249f9415a49e01124f3ac0c7402f312dd67ba51ba68307b7",
+    "description": "“Standard iid Monte Carlo Simulation” plots Frequency against Correlation for 10,000 iterations. The horizontal ticks run from −0.4 to 0.4. The two tallest bars straddle zero, each just below 2,000."
+  },
+  "images/ch20_meboot_mc_sim.png": {
+    "sha256": "4176a4f9be0eb3476c17447bc893d51414f9efc0a354f26244ab217f7851d608",
+    "description": "“NNS.meboot Simulation” plots Frequency against Correlation for 10,000 iterations. Bars extend across the full interval from −1 to 1. The tallest bar is just below 800."
+  },
+  "images/ch21_kmeans_comp.png": {
+    "sha256": "4f4d5f60b06de10b1247064154d63fdafad44ae24e90d9da922c93fead75637d",
+    "description": "The upper panel (`x`, `y`) shows three color groups with square centers. The black group contains points near both \\(y=2\\) and \\(y=10\\). Below, “NNS Order = 3” (`d$x`, `d$y`) shows the same points in blue with dotted partitions and red centers separating those two bands."
+  },
+  "images/ch22_part_reg.png": {
+    "sha256": "61432aee93c37cdf6a2c8a506237f42ba72cb0e60dd3afd934cfbe8bccff1eb4",
+    "description": "Each row plots `y` against `x` for \\(y=x^3\\). For NNS Orders 1, 2 and 3 the left panels show 1, 2 and 4 predictor intervals with red means. The dashed red fits at right follow the cubic more closely, with \\(R^2\\) of 0.84, 0.9515 and 0.978, respectively."
+  },
+  "images/ch25_uni_ts.png": {
+    "sha256": "59361eba5f1fd4a7517e0f0bffe977969cb80146e0e6290ac2ffc82106aaa2da",
+    "description": "“NNS.ARMA Forecast” plots Variable against Index. The blue “Variable” oscillates around zero. Dashed red “Internal Validation” follows two cycles over the 96 held-out observations. Solid red “Forecast” continues for one more 48-step cycle. Blue and pink shading surrounds the respective predictions."
+  }
+}

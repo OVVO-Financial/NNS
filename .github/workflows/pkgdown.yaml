@@ -51,6 +51,12 @@ jobs:
           bookdown::render_book("index.Rmd", output_format = "bookdown::gitbook")
         shell: Rscript {0}
 
+      - name: Build and check the full book text
+        run: |
+          python3 -m venv "$RUNNER_TEMP/book-text"
+          "$RUNNER_TEMP/book-text/bin/python" -m pip install lxml==6.1.1 PyYAML==6.0.3
+          "$RUNNER_TEMP/book-text/bin/python" book/scripts/build_llms.py
+
       - name: Stage book for Pages
         run: |
           mkdir -p docs/book
