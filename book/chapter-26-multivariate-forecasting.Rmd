@@ -15,7 +15,7 @@ The package implementation is `NNS.VAR`, a **nonparametric vector autoregressive
 
 Whenever this chapter appeals to mean-split regression behavior (local refinement with occupancy control), the theoretical reference point is Chapter 18: the consistency conditions for recursive mean-split estimation under shrinking local diameters and growing local sample support. Chapter 22 explains the implemented multivariate regression-point matrix and prediction rule, while Chapter 24 develops the ensemble methods employed here.
 
-A second implementation, `NNS.nowcast`, wraps this framework for mixed-frequency macroeconomic forecasting and nowcasting, using a built-in panel of Federal Reserve style indicators and passing them to `NNS.VAR` with monthly alignment and a 12-lag structure.
+Suppose the quarter is nearly over. We have two months of retail sales, a more recent reading on employment, and another week of unemployment claims. How much has the economy grown this quarter? We will return to this question when we consider **nowcasting**.
 
 The key ideas of the chapter are therefore:
 
@@ -50,22 +50,13 @@ In univariate forecasting, we model a future value as
 X_{t+h} = f(X_t, X_{t-1}, X_{t-2}, \dots) + \varepsilon_{t+h}.
 \]
 
-In the multivariate setting, each component may depend on the lagged history of every variable in the system:
+In the multivariate setting we can use the history of the whole system. For each series \(j=1,\ldots,p\),
 
 \[
-X_{j,t+h}
-=
-f_j\!\bigl(
-X_{1,t}, X_{1,t-1}, \dots,
-X_{2,t}, X_{2,t-1}, \dots,
-X_{p,t}, X_{p,t-1}, \dots
-\bigr)
-+
-\varepsilon_{j,t+h},
-\qquad j=1,\dots,p.
+X_{j,t+h}=f_j(X_t,X_{t-1},X_{t-2},\ldots)+\varepsilon_{j,t+h}.
 \]
 
-So the problem is no longer to forecast a single path in isolation. It is to estimate a **joint dynamic structure** in which variables affect one another through time.
+Each \(X_t\) in the last expression contains all \(p\) observations for that date. A forecast of sales, for example, can draw on earlier orders and inventories as well as earlier sales.
 
 This is the motivation for vector autoregression.
 
@@ -139,7 +130,7 @@ The final forecast is an ensemble of the univariate and multivariate components.
 
 So the “VAR” terminology remains conceptually appropriate, but the mechanism is no longer a linear matrix recursion. It is a **nonlinear regression surface over lagged multivariate data**.
 
-The Python workflow mirrors the five-stage architecture through `nns_var`, which returns the same five-part structure:
+The five principal results are easy to see in Python. The returned object also records the series names and the details of the validation period.
 
 ```python
 import numpy as np
@@ -159,10 +150,8 @@ out["relevant_variables"]              # selected lagged predictors per target
 out["univariate"]                      # standalone NNS.ARMA forecasts
 out["multivariate"]                    # nonlinear multivariate forecasts
 out["ensemble"]                        # combined forecast
-
-# For an already aligned mixed-frequency panel:
-# out = nns_var(econ_variables, h=12, tau=12, nowcast=True)
-# The Python flag is for API compatibility; it does not download the panel.
+out["names"]                           # series names
+out["validation"]                      # how the fit was assessed
 ```
 
 ---
@@ -247,7 +236,7 @@ Conceptually, the procedure is:
 2. complete each series from its own observations: when its latest values are missing, with an `NNS.stack` fit on the index that also carries the series to the end of the panel, and otherwise by linear interpolation,
 3. build the lagged multivariate system on the completed panel.
 
-So mixed-frequency forecasting is handled natively, rather than being outsourced to a separate parametric state-space model.
+There is an important distinction here. We can estimate a value for a month in which no figure was published. That value remains an estimate. We will need to remember which observations were actually available when we evaluate the forecast.
 
 ---
 
@@ -468,103 +457,61 @@ That is exactly what a nonlinear vector autoregression should do.
 
 ---
 
-## Nowcasting with `NNS.VAR`
+## Nowcasting the Current Quarter {#nowcasting-with-nns.var}
 
-Nowcasting deserves special treatment because it is one of the most practical uses of the framework.
+How fast is the economy growing **now**?
 
-`NNS.nowcast` is a wrapper built around `NNS.VAR`. It downloads a base panel of macroeconomic indicators, converts each to monthly frequency, merges them into a common panel, and then calls `NNS.VAR(econ_variables, h = h, tau = 12, nowcast = TRUE, naive.weights = naive.weights)`.
+Consider a business deciding how much inventory to carry into the next quarter. The advance estimate of real gross domestic product (GDP) for the current quarter will arrive after the quarter ends. The orders have to be placed today.
 
-This gives a ready-made mixed-frequency multivariate forecasting system.
+Estimating activity in a period already under way, before the result has been published, is called **nowcasting** [@viole2020].
 
-The built-in variable set includes indicators such as:
+### What do we know today?
 
-- payroll employment,
-- job openings,
-- CPI and core CPI,
-- durable goods orders,
-- retail sales,
-- unemployment,
-- housing starts and permits,
-- industrial production,
-- personal income,
-- exports and imports,
-- construction spending,
-- unit labor cost,
-- real consumption spending,
-- real GDP,
-- weekly unemployment claims,
-- Treasury rates and yield spreads,
-- Federal Reserve balance sheet assets,
-- commodity prices,
-- federal funds,
-- producer prices,
-- labor force participation,
-- money supply,
-- and ADP payrolls.
+Suppose it is March. January and February retail sales are available, industrial production is available through January, and we have weekly reports on unemployment claims. We also have an estimate of real GDP for the preceding quarter.
 
-This is a practically meaningful nowcasting panel. It combines labor, inflation, output, rates, liquidity, spending, trade, and commodity signals in one monthly-aligned system.
+There are two dates attached to each observation. One tells us when the activity took place. The other tells us when we learned about it.
 
-### What the nowcast output means
+That distinction is easily overlooked. A February figure released in March belongs to February in the time series. It could not have influenced a decision made in February.
 
-The output of `NNS.nowcast` is not a single number. It returns the five principal forecast components from `NNS.VAR`, together with validation metadata:
+### What changes with the next release?
 
-- `interpolated_and_extrapolated`: the completed monthly panel after filling mixed-frequency gaps,
-- `relevant_variables`: the selected lagged predictors for each target,
-- `univariate`: the standalone `NNS.ARMA` forecasts,
-- `multivariate`: the nonlinear multivariate forecasts,
-- `ensemble`: the combined forecast.
+Let the quantity of interest be the annualized percentage change in real GDP from the previous quarter, as it will first be reported. We organize the indicators by month and average the weekly claims within each month. Once a quarterly growth rate has been released, we enter it against the last month of that quarter. The other months have no published quarterly growth figure.
 
-So in practice, nowcasting means more than “guess the current GDP number.” It means:
+Using the reports in hand today to fill out a table ending in February, `NNS.VAR` can complete the gaps in the history and project the series one month ahead. The March entry for GDP growth gives us our estimate for the first quarter. We can compare the estimate based on GDP's own history with the estimate that also draws on the other indicators.
 
-1. align all indicators to the current monthly calendar,
-2. fill missing lower-frequency observations,
-3. estimate joint nonlinear lag relations,
-4. produce univariate, multivariate, and ensemble projections,
-5. inspect which variables were actually driving the current nowcast.
+Now suppose February industrial production is released. It is weaker than the earlier estimate. We replace that estimate with the observation and repeat the exercise for the **same quarter**.
 
-This is a much richer object than a single real-time estimate.
+Suppose the nowcast moves from 2.4% to 1.8%. Our estimate of the annualized growth rate has fallen by 0.6 percentage points. Both estimates still imply growth.
+
+Would the business change its order? That depends on how closely its own sales follow the economy and what it costs to carry excess inventory. The value of the new information lies in the decision it can change.
+
+### Which estimate do we evaluate?
+
+Keep both estimates. When the advance figure is published, compare each with that figure. A later revision to GDP answers a different question. Substituting it for the original release can change which nowcast appears to have been more accurate.
+
+Repeat the comparison over successive quarters using the releases available at each decision date. We can then ask a more useful question. Did adding industrial production improve the estimate often enough, and by enough, to matter?
 
 ---
 
 ## Prediction Intervals
 
-As in Chapter 17, point forecasts alone are not enough. Forecast uncertainty must also be quantified.
+Suppose the latest nowcast is 1.8%. How much confidence should we place in that figure?
 
-The examples associated with both `NNS.VAR` and `NNS.nowcast` construct prediction intervals using `NNS.meboot`, `LPM.VaR`, and `UPM.VaR`.
+Return to earlier quarters at the same stage of the release calendar. For each quarter, subtract the nowcast made at that time from the first reported growth rate. A negative error tells us we overestimated growth. A positive error tells us we underestimated it.
 
-Suppose the forecasted path of a target series is
-
-\[
-\hat x_1,\hat x_2,\dots,\hat x_h.
-\]
-
-Bootstrap replicates are generated from the forecast path:
+Call these errors \(e_1,\ldots,e_n\). Following Chapter 17, add their lower and upper degree-zero quantiles to the current estimate. For a band targeting 90% coverage, the endpoints are
 
 \[
-\hat x^{*(1)}, \hat x^{*(2)}, \dots, \hat x^{*(B)}.
+1.8 + \operatorname{LPM.VaR}(0.05,0,e)
+\quad\text{and}\quad
+1.8 + \operatorname{UPM.VaR}(0.05,0,e).
 \]
 
-Lower and upper forecast bounds are then obtained using partial-moment quantile operators:
+If the two error quantiles are \(-1.2\) and \(0.8\) percentage points, the interval runs from 0.6% to 2.6%. It extends farther below our estimate than above it. The asymmetry comes directly from the errors.
 
-\[
-\text{Lower}_{\alpha}
-=
-\operatorname{LPM.VaR}(\alpha/2,\cdot),
-\qquad
-\text{Upper}_{\alpha}
-=
-\operatorname{UPM.VaR}(\alpha/2,\cdot).
-\]
+The 90% is a target. We check how often the interval contains the advance figure in subsequent quarters, keeping those quarters separate from the ones used to construct it.
 
-In the nowcasting examples, this is illustrated directly for GDP. The GDP ensemble path is bootstrapped with `NNS.meboot`, and lower and upper confidence bounds are then computed from `LPM.VaR` and `UPM.VaR`.
-
-Because the replicates are generated from the forecast path, these bounds describe the dispersion of the path rather than the uncertainty of each future outcome: they do not widen with the horizon and are not calibrated to a coverage probability (see Chapter 25).
-
-The conceptual advantage is consistent with the rest of NNS:
-
-- no Gaussian residual assumption is required,
-- asymmetry is naturally allowed,
-- and dependence-preserving synthetic replicates can be generated rather than relying on iid residual resampling.
+Chapter 25 illustrated a related exercise. Applying `NNS.meboot` to a projected path gives alternative paths. Their spread describes variation in those scenarios. To assess how far the next published figure may lie from our estimate, we need the forecast errors.
 
 ---
 
@@ -578,10 +525,10 @@ The difference between classical VAR and `NNS.VAR` can be summarized clearly.
 | Lag structure | Usually common across variables | Scalar, vector, or list-based |
 | Missing mixed-frequency values | Requires extra modeling machinery | Built into interpolation and extrapolation |
 | Variable selection | Often manual or penalized | Built-in relevance screening with thresholding |
-| Multivariate dependence | Linear coefficients | Dependence and causation-aware feature selection |
+| Multivariate dependence | Linear coefficients | Dependence and directional lag screening |
 | Forecast output | One system forecast | Univariate, multivariate, relevant-variable map, and ensemble |
 | Ensemble weighting | Usually absent | Equal or structure-based own-lag versus cross-lag weighting |
-| Prediction intervals | Parametric or residual bootstrap | Partial-moment quantile intervals with `NNS.meboot` |
+| Prediction intervals | Parametric or residual bootstrap | Degree-zero quantiles of past errors at the same horizon |
 
 The NNS version therefore preserves the idea that variables should be modeled jointly, but relaxes the linear and parametric restrictions around that idea.
 
@@ -635,33 +582,19 @@ Demand, inventories, labor, orders, and shipping activity may be observed on dif
 
 Production, inventories, spot prices, futures curves, and macro demand indicators evolve jointly but not linearly.
 
-In all these settings, the problem is not merely to fit a system. It is to discover how a dynamic system actually transmits information through time.
+In each case we can ask whether knowing what happened in one series improves our estimate of another.
 
 ---
 
-## Leakage-Safe Validation in Multivariate and Mixed-Frequency Settings
+## What Was Known at the Time? {#leakage-safe-validation-in-multivariate-and-mixed-frequency-settings}
 
-Before evaluating forecast accuracy, the data pipeline itself must be audited for information timing and release-order integrity.
+Think again of the February observation published in March. A table downloaded today may include that figure, a subsequent revision, and several other releases that arrived even later. Simply cutting the table off at February would let tomorrow's information into yesterday's forecast.
 
-`NNS.VAR(validation = "pipeline")` uses one chronological tuning origin inside the supplied history. It completes each raw prefix independently, forecasts every series across the heldout window, and builds both contemporaneous and lagged heldout features from that extended prefix. Relevance coefficients and candidate grids are fitted on the prefix, and only actually observed heldout targets are scored; imputed target values do not count as validation outcomes. The final selected regression is then refitted on all available observations.
+Keep a copy of the data as they appeared at each forecast date. These copies are called **vintages**. Start each exercise with the appropriate vintage and repeat the whole fit, from completing the series and selecting the lags to combining the forecasts. Compare the result with the release chosen in advance. Only observed outcomes count.
 
-The returned `validation` entry states the origin, horizon and observed target counts. `validation = "observed"` retains the earlier tuning calculation with realized holdout covariates for reproducibility. Its score measures conditional regression performance given those covariates, rather than the deployed two-stage forecast.
+`NNS.VAR(validation = "pipeline")` sets aside a later portion of the supplied history for tuning. It completes the earlier history, forecasts the missing predictors and scores the observed targets. The `validation` entry records the split and the number of observations used. With `validation = "observed"`, the fit instead uses realized values of the other indicators over that period. That answers the question of how well we could have estimated the target **given** those values.
 
-A single internal tuning origin is not an independent performance report. To evaluate accuracy, repeat the complete pipeline at multiple outer rolling origins, including completion, univariate model selection, dimension reduction, tuning and final forecast combination. This also evaluates errors in the first-stage covariates.
-
-In multivariate nowcasting/forecasting, leakage control is more delicate because indicators arrive asynchronously.
-
-Use the following rules:
-
-- **Vintage-consistent features**: at forecast origin `t`, include only indicator values actually released by `t`.
-- **Release-calendar alignment**: construct mixed-frequency regressors using publication timestamps, not finalized revised datasets.
-- **Origin-wise completion and forecasting**: fill gaps from the available prefix and forecast every unknown feature, including later-horizon lags.
-- **Origin-wise dimension reduction**: relevance screening/thresholding must be recomputed within each training window.
-- **Horizon-by-horizon evaluation**: report forecast and interval metrics by target horizon and by target variable.
-- **Stability diagnostics**: track how the `relevant_variables` set changes over origins to distinguish signal from selection noise.
-
-These rules make `NNS.VAR`/`NNS.nowcast` evaluations comparable to production conditions and prevent optimistic bias from look-ahead information.
-
+Neither calculation can reconstruct an earlier vintage from a revised series. Reserve later forecast dates for the final comparison. A one-month forecast and a three-month forecast deserve separate records, as do nowcasts made before and after a major release.
 
 ---
 
@@ -679,15 +612,10 @@ The main results are:
 - Dimension reduction may be based on correlation, nonlinear dependence, directional causation, or their average.
 - Relevance cutoffs are selected by a direct `NNS.reg` validation search; the surviving predictor columns are then passed to `NNS.stack` for multivariate tuning and forecasting.
 - The ensemble forecast is either equally weighted or weighted according to the share of retained predictors that are own-lags versus cross-variable lags.
-- In classification-style forecasting tasks with skewed targets, NNS ensemble workflows can combine minority up-sampling and majority down-sampling across ensemble members to reduce imbalance bias.
-- The output `relevant_variables` provides a structural map of the learned dynamic system.
-- `NNS.nowcast` applies this architecture directly to a practical macroeconomic panel with mixed frequencies and monthly alignment.
+- The output `relevant_variables` identifies the predictors retained for each series.
+- A nowcast estimates a period already under way. Each new release can change our estimate of that same period.
 - `NNS.meboot`, `LPM.VaR` and `UPM.VaR` describe forecast-path scenario bands; outcome prediction intervals additionally require calibration.
 
-Classical vector autoregression taught an important lesson: forecasting improves when variables are modeled jointly. The NNS framework retains that insight but frees it from linearity, common-frequency restrictions, and rigid parametric structure.
-
-The result is a forecasting system for nonlinear, asymmetric, mixed-frequency multivariate data:
-
-**nonparametric vector autoregression as directional multivariate learning through time.**
+Return to the inventory order. We have the estimate we would have made from GDP alone, the estimate using the other indicators, and a record of how both have fared at earlier decision dates. We can now judge what the extra information is worth.
 
 ---

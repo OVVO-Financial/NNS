@@ -28,6 +28,29 @@ These capabilities matter most in real data settings where asymmetry, tail risk,
 
 **Finite-sample relevance under non-normality.** Partial moments make adverse magnitude and asymmetry explicit. Their finite-sample bias, variance and stability depend on the degree, target, estimand and data-generating process; comparisons should specify those choices rather than claim universal improvement.
 
+## Back to the Original Decision
+
+Suppose a fund must meet a payment of 100 dollars at the end of the month. The manager has two choices. Both portfolios have the same expected ending value and the same variance. Which would you prefer?
+
+Let us put the payment at the center of the analysis. Write \(X\) for the amount available when the bill comes due. Suppose the following are the possible outcomes.
+
+| Portfolio | Lower outcome | Probability | Upper outcome | Probability |
+|:--|--:|--:|--:|--:|
+| A | 99 | 90% | 109 | 10% |
+| B | 97 | 50% | 103 | 50% |
+
+Both portfolios average 100 and both have a variance of 9. Let us return to the questions we asked in Chapter 1.
+
+**How often do we fall short?** Portfolio A falls short nine times in ten. Portfolio B falls short half the time.
+
+**How much will we need to borrow, on average, over all months?** The first lower partial moment gives 0.90 for A and 1.50 for B. The months in which we borrow nothing belong in that average.
+
+**What if the larger shortfall is particularly costly?** The second lower partial moment is 0.90 for A and 4.50 for B. The two portfolios have the same variance, yet one has five times the downside variation of the other.
+
+If every trip to the bank carries the same fee, B is preferable. If the only cost is interest proportional to the amount borrowed for a fixed term, A is preferable.
+
+The outcomes have remained the same throughout. All we changed was the question.
+
 ## Further Resources
 
 To continue beyond this book, the **R reference implementation** and its **Python companion** provide complementary resources:

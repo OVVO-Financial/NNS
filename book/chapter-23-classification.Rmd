@@ -6,16 +6,9 @@ This chapter turns to **classification**.
 
 In classification problems, the response is not a number to be predicted directly, but a **category to be assigned**. The task is to determine, from observed predictor variables, which class label is most appropriate for a new observation.
 
-Classical classification methods such as **logistic regression**, **linear discriminant analysis**, **support vector machines**, and **random forests** are widely used and often effective. But they inherit many of the structural limitations discussed throughout this book:
+How would we separate a group of points inside a circle from those outside it? A straight line will leave some points on the wrong side. If we already know the shape, adding squared distances to a logistic regression may solve the problem. A kernel method or a random forest can also learn a curved boundary.
 
-- linearity assumptions,
-- symmetric treatment of deviations,
-- tuning dependence,
-- and difficulty adapting to nonlinear, asymmetric, or benchmark-relative class structure.
-
-The directional framework offers a different perspective.
-
-Rather than beginning with a global separating equation or a fixed geometric margin, NNS classification begins with **recursive benchmark-relative partitioning of the predictor space**. Classification then proceeds by assigning class labels according to the local structure of the resulting partitions.
+What if we have no particular shape in mind? NNS begins by partitioning the predictor space around local benchmarks. Within each region we ask which classes occur, and how often.
 
 The central idea is simple:
 
@@ -75,11 +68,11 @@ So the statistical primitive does not change. Only the form of the response chan
 
 ## Why Classical Classification Methods Can Fail
 
-Classical classification methods often perform well when class boundaries are smooth, approximately linear, and well separated. But many real datasets are not.
+Different classifiers make different choices about how to draw a boundary. The consequences are easiest to see in two dimensions.
 
 ### Linear decision boundaries
 
-Methods such as logistic regression and linear discriminant analysis impose global linear or quadratic boundary structure. When the true class geometry is nonlinear, these boundaries can misclassify substantial regions.
+Logistic regression with only linear predictor terms and ordinary linear discriminant analysis draw straight boundaries. Transforming the predictors changes the shapes available to the classifier. Quadratic discriminant analysis allows curved boundaries directly.
 
 ### Symmetric distance assumptions
 
@@ -431,16 +424,19 @@ X_test = rng.normal(size=(50, 4))
 
 # Boosted classification
 boosted = nns_boost(X_train, y_train, X_test, type="CLASS",
-                    learner_trials=100, status=False)
+                    learner_trials=100, random_seed=123, status=False)
 boosted["results"]             # predicted class labels
 boosted["feature.weights"]     # feature-stability weights
 
 # Stacked classification
-stacked = nns_stack(X_train, y_train, X_test, type="CLASS", status=False)
+stacked = nns_stack(X_train, y_train, X_test, type="CLASS",
+                    random_seed=123, status=False)
 stacked["stack"]               # combined out-of-sample predictions
 ```
 
-The cell frequencies implement the local probability construction. Interpolation, neighbor weighting, class-specific synthetic indices, resampling, and blend selection are additional estimation steps whose predictive performance and calibration must be checked on held-out data.
+Would it matter if we called the classes 0 and 1? Subtract one from each training label and repeat the two fits, keeping the same observations and random seed. Add one back to the predicted labels. For this example both methods recover all 50 of their original predictions. The [companion check](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch23_labels.py) makes the comparison directly.
+
+This checks the meaning of the labels. To find out whether the predictions are accurate, we still need the true classes of new observations.
 
 ---
 

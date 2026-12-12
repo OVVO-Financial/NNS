@@ -178,10 +178,10 @@ for order in (1, 2, 3):
 ```
 
 <center>
-![Figure 22.1. Univariate NNS regression of a noiseless cubic at orders 1-3, paired with the corresponding predictor-only partitions. The fitted line connects ordered regression points rather than fitting a separate polynomial in each region.](images/ch22_part_reg.png)
+![Figure 22.1. Predictor partitions and fitted lines for a cubic at orders 1, 2 and 3.](images/ch22_part_reg.png)
 </center>
 
-*Figure note.* Figure 22.1 is drawn by the R code above. With the mean reducer each regression point is the arithmetic mean of its cell, so interior points need not lie on the cubic. The figure can be regenerated from the repository root with `Rscript book/scripts/ch22_part_reg.R`.
+*Figure note.* The line joins the regression points in order. Each point gives the average of the coordinates in its cell. Even with no noise, those averages can lie off the cubic. The figure can be regenerated from the repository root with `Rscript book/scripts/ch22_part_reg.R`.
 
 ---
 
@@ -267,7 +267,7 @@ then the arithmetic cell average satisfies
 
 Selecting the cell with the responses is permitted because the proof bounds the centered response average simultaneously over every rectangular cell with enough sample points, so a cell chosen after looking at the responses inherits the bound. The same argument covers the interpolation step: a convex interpolation between two bracketing regression points is consistent when both are local, well-occupied arithmetic means (Section \@ref(nns-interpolation-corollary)). The standard endpoint anchors and linear extrapolation outside the training support fall outside that argument.
 
-These are sufficient *pointwise* conditions for a predictor-cell mean, not a universal theorem for `NNS.reg` defaults. Chapter 18 also gives a refinement schedule under which they can hold (Section \@ref(nns-refinement-regime)), but it describes a sequence of tuned models: the default depth stays bounded as the sample grows, and a fixed small stopping occupancy can keep cell counts from diverging. @nobel1996 gives the broader integrated consistency framework for data-dependent regression partitions.
+Chapter 18 gives a specific sequence of arithmetic mean splits for which the two conditions hold at an interior point (Sections \@ref(nns-refinement-regime) and \@ref(nns-interpolation-corollary)). The order in that example grows with the sample. The automatic order stays bounded. When we add predictors, we must also check how many observations fall in the intersections of their intervals. For the broader theory of data-dependent partitions, see @nobel1996.
 
 ---
 

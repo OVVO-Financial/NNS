@@ -35,7 +35,7 @@ Let
 denote a probability space where
 
 - \(\Omega\) is the sample space,  
-- \(\mathcal{F}\) is a σ-algebra of measurable events,  
+- \(\mathcal{F}\) is a \(\sigma\)-algebra of measurable events,
 - \(P\) is a probability measure.
 
 A real-valued random variable is a measurable function
@@ -153,7 +153,7 @@ Directional deviations therefore correspond directly to the **positive and negat
 
 Partial moments are expectations of these nonnegative measurable functions.
 
-For integer \(r \ge 0\),
+For real \(r>0\),
 
 \[
 U_r(t;X) = E[(X-t)_+^r]
@@ -163,7 +163,7 @@ U_r(t;X) = E[(X-t)_+^r]
 L_r(t;X) = E[(t-X)_+^r].
 \]
 
-Assuming \(X \in L^r\) so that these expectations exist, partial moments are simply expectations of nonnegative measurable functions.
+Each integral is finite when its corresponding directional power is integrable. A finite \(r\)th absolute moment suffices for both.
 
 Using the definition of expectation,
 
@@ -196,6 +196,15 @@ L_r(t;X)
 Thus partial moments are **Lebesgue integrals evaluated over measurable directional regions**.
 
 The benchmark \(t\) defines the partition, and the integrand measures deviation magnitude within each region.
+
+Now let the degree decrease toward zero. A positive shortfall raised to a very small power approaches one. A zero shortfall stays zero. Thus, if \(L_s(t;X)<\infty\) for some \(s>0\),
+
+\[
+\lim_{r\downarrow 0} L_r(t;X)=P(X<t),\qquad
+L_0(t;X)=P(X<t)+P(X=t).
+\]
+
+For \(0<r\le s\), the integrand is bounded by \(1+(t-X)_+^s\), so dominated convergence justifies taking the limit inside the expectation. The difference between the two answers is precisely the mass at the benchmark.
 
 ---
 

@@ -156,28 +156,17 @@ In the current numeric-order regression code, `NNS.reg` calls `NNS.part(x, y, ty
 
 The proposition does **not** assert that the hypotheses hold automatically. An asymptotic consistency regime requires a sequence of fitted models with increasing resolution, sufficiently large local sample support, and shrinking cells at the prediction points under study. For instance, a sample-size-dependent sequence of orders can be permitted to grow while the number of occupied groups stays small relative to \(n\); whether a *particular mean- or gravity-split recursion* achieves the required diameter and occupancy bounds depends on the predictor distribution and stopping behavior. An observed finite-sample order, or a maximum-order setting alone, proves neither property.
 
-### A consistency-compatible refinement regime {#nns-refinement-regime}
+### How quickly can we split? {#nns-refinement-regime}
 
-The conditions above are not contradictory. Consider a sequence of one-dimensional, predictor-only partitions in which every split remains sufficiently balanced and each new level contracts the widths of the cells relevant to a query. If the selected depth grows as
+Imagine collecting more observations along a country road. We want to estimate the price of a house at a particular mile marker. If we use the whole road, we average over very different neighborhoods. If we keep dividing until every house stands alone, a single sale determines the answer.
 
-\[
-O_n=\lfloor \alpha\log_2 n\rfloor,
-\qquad 0<\alpha<1,
-\]
+Can we shorten the stretch of road used for our estimate and still have more sales on it each year?
 
-then the *potential* number of level-\(O_n\) intervals is of order \(2^{O_n}\asymp n^\alpha\), while typical occupancies in well-balanced cells are of order \(n^{1-\alpha}\). Under regular predictor distributions and a verified balance-and-contraction property, these two trends can yield both
+For the arithmetic mean split, the answer is yes. Suppose the predictor takes values in \([0,1]\) and its density there is bounded below by \(a>0\) and above by \(b<\infty\). Retain the sampling and bounded-response assumptions above. At each step split at the mean of the predictor values in that interval. Average the responses in the resulting intervals.
 
-\[
-\operatorname{diam}(A_n(x))\to0,
-\qquad
-\frac{N_n(A_n(x))}{\log n}\to\infty.
-\]
+A simple choice is to make \(\lfloor\log_2\log_2 n\rfloor\) splits in depth for \(n\ge 2\). We go one level deeper as the sample grows from 16 to 256, and another as it grows from 256 to 65,536. This deliberately slow schedule makes the point. The intervals shrink, yet even the least populated interval eventually contains many observations with high probability.
 
-For a fixed predictor dimension \(d\), analogous conditions must be checked for the **intersections** of the per-regressor partitions, not merely for each marginal interval. The number of occupied joint cells can be much larger than the number of cells of any one predictor.
-
-This is an **illustration of a suitable asymptotic tuning regime, not a claim about an already available automatic `NNS.reg` option**. In particular, one must prove or verify the behavior of the *actual mean-split recursion*, including its dependence on the predictor distribution and its stopping criteria; knowing that the requested order grows does not alone ensure balanced refinement.
-
-The proposition describes arithmetic response averages. `NNS.reg` uses additional prediction operators: linear interpolation of univariate regression points, and distance-based neighbor combinations of rows of the multivariate regression point matrix (RPM). A direct transfer to these complete predictors additionally requires that the points receiving nonnegligible weight become local to the query and that the weighted response-center errors vanish. Interpolation **between nearby, well-supported centers** is compatible with consistency; its extrapolation at the support boundary and the package's extra singleton response anchors require separate attention. In the multivariate path, a neighbor count of one may be adequate if its RPM row itself averages an increasing number of observations, but not if it is merely a noisy singleton.
+The next question concerns the fitted value **between** two of these averages. We first give the interpolation result and then verify that the arithmetic splits meet its conditions.
 
 ### Corollary: consistency under localized univariate interpolation {#nns-interpolation-corollary}
 
@@ -201,6 +190,25 @@ E\left[(\widehat f^{\mathrm{interp}}_n(x)-f(x))^2\right]\longrightarrow0.
 
 The boundedness qualification matters because the actual package **extrapolates** beyond the extreme centers. Extrapolation can magnify errors through unbounded slope weights; the proposition does not cover unrestricted extrapolation. Inside the predictor support, where interpolation eventually uses two well-supported nearby centers, the corollary explains why interpolation is compatible with the NNS consistency mechanism. It does **not** assert that a particular default choice of `order` produces those centers.
 
+**Why the mean splits work.** Return to the mile marker. What keeps a split from falling too close to one end of the interval? There are houses at the other end pulling the mean back toward the middle.
+
+Here is the calculation. Let \(w\) be the width of an interval and put \(\epsilon_n=\sqrt{\log(n)/n}\). With probability at least \(1-2/n^2\), the empirical CDF is within \(\epsilon_n\) of the population CDF everywhere by the Dvoretzky–Kiefer–Wolfowitz inequality [@massart1990]. On that event the observed fraction in **any** interval differs from its population mass by at most \(2\epsilon_n\). This includes intervals selected from the observations themselves.
+
+Whenever \(w\ge16\epsilon_n/a\), each outer quarter contains at least \(aw/4-2\epsilon_n\ge aw/8\) of the full sample. The whole interval contains at most \(bw+2\epsilon_n\le2bw\). At least \(a/(16b)\) of the observations in the interval therefore lie in each outer quarter. The far quarter alone pulls the mean at least \(3aw/(64b)\) from either end.
+
+Put \(c=a/(32b)\). Each child has width between \(cw\) and \((1-c)w\). At depth \(k\) this gives the following bounds.
+
+\[
+\text{largest width}\le (1-c)^k,\qquad
+\text{smallest count}\ge n(ac^k-2\epsilon_n).
+\]
+
+For the slow schedule above, \(c^{k+1}/\epsilon_n\to\infty\). In fact this also holds for \(k=\lfloor\eta\log_2 n\rfloor\) whenever \(0<\eta<1/(2\log_2(1/c))\). Starting with width one, the lower bound \(c^j\) at depth \(j\) therefore keeps every required split above the width threshold for large \(n\). The largest width tends to zero and the smallest count grows faster than \(\log n\).
+
+At a fixed interior point of continuity of the regression function, the two bracketing centers eventually come from the interval containing the point or its immediate neighbors. All their observations lie within twice the largest width. The extra anchors at the ends of the road are then out of the picture. Clipping the prediction to the known response bounds \([-M,M]\) handles the exceptional samples. The corollary proves mean-square consistency. \(\square\)
+
+For this result, use a single numeric predictor, `type = "REG"`, `noise.reduction = "mean"` and `smooth = FALSE`. Request numeric order \(k+1\) because the regression points come from the preceding level. The predictor-only splits use `obs.req = 0` and the requested order eventually lies below the depth limit. The clipping step is an added precaution. The proof concerns this growing sequence of fits in exact arithmetic. The automatic order, gravity center and multivariate intersections each require separate consideration.
+
 ### Sufficient principle for multivariate RPM prediction
 
 Chapter 22 states and proves the multivariate counterpart for the regression point matrix (Section \@ref(rpm-consistency)): an RPM prediction that convexly combines arithmetic group means is mean-square consistent at \(x\) when the groups carrying weight are local to \(x\) and their occupancies grow faster than \(\log n\). Because responses are bounded, it is enough that the groups failing these conditions receive total weight tending to zero in probability. This is a **condition on the actual weighted predictor**, not a claim that any neighbor count, `dist` option, or high-dimensional RPM automatically satisfies it. Exact nearest-distance ties and optional dimension reduction must also preserve the intended predictor locality.
@@ -213,7 +221,7 @@ The original cluster-regression paper stresses that refining the partition gives
 
 The default `order = NULL` uses a response-dependent order heuristic that is **bounded above by 10** for all sample sizes (and is restricted further for samples below 100). It is a finite-sample complexity heuristic, not a sample-size-dependent asymptotic refinement schedule. The default response reducer is also gravity unless `noise.reduction = "mean"` is selected explicitly.
 
-For a numeric univariate order \(O\), `NNS.part` returns at most \(2^{O-1}\) preceding-level regression-point centers, and `NNS.reg` adds at most two predictor-range endpoints. Thus under its default order cap, the univariate `smooth = FALSE` fit has at most **513 linear segments**. A fixed number of segments cannot universally approximate an arbitrary smooth curved regression function with error tending to zero.
+For a numeric univariate order \(O\), `NNS.part` returns at most \(2^{O-1}\) preceding-level regression-point centers, and `NNS.reg` adds at most two predictor-range endpoints. Thus under its default order cap, the univariate `smooth = FALSE` fit has at most **513 linear segments between the smallest and largest observed predictors**. Extending the fitted line beyond the data may add one piece at each end. On the whole of the unit interval we can therefore use 515 as an upper bound. A fixed number of segments cannot universally approximate an arbitrary smooth curved regression function with error tending to zero.
 
 To see this exactly, suppose \(X\sim\mathrm{Uniform}[0,1]\) and \(Y=X^2\), with no observation noise. On any interval of length \(h\), the best integrated squared error of **any affine approximation** to \(x^2\) is \(h^5/180\). Dividing \([0,1]\) into at most \(K\) piecewise-affine segments and applying convexity gives
 
@@ -222,10 +230,10 @@ To see this exactly, suppose \(X\sim\mathrm{Uniform}[0,1]\) and \(Y=X^2\), with 
 \ge \frac{1}{180K^4}.
 \]
 
-Under the stated univariate defaults, \(K\le513\), so the right-hand side is at least
+Under the stated univariate defaults, \(K\le515\), so the right-hand side is at least
 
 \[
-\frac{1}{180\cdot 513^4}>0.
+\frac{1}{180\cdot 515^4}>0.
 \]
 
 This is a tiny but strictly positive bound independent of sample size. It establishes that a **bounded-order, ordinary piecewise-linear `NNS.reg` configuration cannot be universally integrated-mean-square consistent**, even in this noiseless example. This does not preclude consistent estimation for special regression functions, such as affine functions, or for a different refinement regime.
@@ -290,7 +298,7 @@ To claim mean-square consistency for a specified *full* NNS prediction procedure
 
 The first and fifth conditions are structural advantages of the mean-reducer NNS architecture. The middle conditions concern the selected tuning sequence and the exact predictor produced. A particular numerical `order`, `n.best`, or `smooth` choice should not be described as an asymptotic guarantee unless these properties have been established for it.
 
-**Conclusion.** The predictor-only NNS architecture belongs to a consistency-capable class of data-driven partition estimators, including rules that select their order using responses. The distinction is not "NNS is inconsistent" versus "NNS is consistent": mathematical consistency is attainable for the **mean-reducer partition estimator** under an appropriate refinement regime; the complete `NNS.reg` predictor and its default configuration require additional, separately stated conditions. The NNS regression-specific theorem of @nobel1996 is the natural framework in which to make this distinction.
+**Conclusion.** We have seen one sequence of mean splits that satisfies all five requirements for an interior point. A fixed order can leave too much curvature unresolved, while fitting every observation can preserve too much noise. The useful middle ground allows the neighborhood to shrink while the number of observations in it grows. For the more general theory of data-dependent partitions, see @nobel1996.
 
 
 ### Relationship to *Nonparametric Regression Using Clusters*

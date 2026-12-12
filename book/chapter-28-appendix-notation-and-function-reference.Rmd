@@ -55,10 +55,10 @@ The R name is the canonical reference used throughout the book; the Python name 
 | $x^+$ | $\max(x,0)$ | Positive-part operator | `pmax(x, 0)` |
 | $(X-t)^+$ | $\max(X-t,0)$ | Deviation above benchmark $t$ | internal to `UPM(...)` |
 | $(t-X)^+$ | $\max(t-X,0)$ | Deviation below benchmark $t$ | internal to `LPM(...)` |
-| $L_r(t;X)$ | $E[(t-X)_+^r]$ | Lower partial moment, degree $r$ | `LPM(r, t, X)` |
-| $U_r(t;X)$ | $E[(X-t)_+^r]$ | Upper partial moment, degree $r$ | `UPM(r, t, X)` |
+| $L_r(t;X)$ | $E[(t-X)_+^r]$ | Lower partial moment for $r>0$. At zero use $P(X\le t)$. | `LPM(r, t, X)` |
+| $U_r(t;X)$ | $E[(X-t)_+^r]$ | Upper partial moment for $r>0$. At zero use $P(X>t)$. | `UPM(r, t, X)` |
 | $L_r/(L_r+U_r)$ | Degree-$r$ lower ratio | Frequency at or below $t$ at degree zero. Lower severity share otherwise. | `LPM.ratio(r, t, X)` |
-| $U_r/(L_r+U_r)$ | Degree-$r$ upper ratio | Frequency above $t$ at degree zero; upper severity share otherwise | `UPM.ratio(r, t, X)` |
+| $U_r/(L_r+U_r)$ | Degree-$r$ upper ratio | Frequency above $t$ at degree zero. Upper severity share otherwise. | `UPM.ratio(r, t, X)` |
 
 ```{=latex}
 \vskip 0pt plus 10\baselineskip \penalty-250 \vskip 0pt plus -10\baselineskip
@@ -66,12 +66,14 @@ The R name is the canonical reference used throughout the book; the Python name 
 
 ### Key identities and where they are proved {#key-identities}
 
+The claim numbers link to the corresponding formal proofs. For sample calculations, give each observation equal weight.
+
 | Identity | Proved in | In R |
 |:------------------|:----------|:----------------------|
-| $F_X(t) = L_0(t;X)$ | Theorem 3.1 | `LPM(0, t, x)` matches `ecdf(x)(t)` |
-| $E[(X-t)^r] = U_r(t;X) + (-1)^r L_r(t;X)$, integer $r \ge 1$ | Section \@ref(moments-decomposition) | `UPM(r, t, x) + (-1)^r * LPM(r, t, x)` matches `mean((x - t)^r)` |
-| $E[X] = U_1(0;X) - L_1(0;X)$ | Section \@ref(moments-mean) | `UPM(1, 0, x) - LPM(1, 0, x)` matches `mean(x)` |
-| $Var(X) = U_2(\mu;X) + L_2(\mu;X)$ | Section \@ref(moments-variance) | `UPM(2, mean(x), x) + LPM(2, mean(x), x)` is the population variance; Chapter 2 gives the factor for `var(x)` |
+| $F_X(t) = L_0(t;X)$ | Theorem 3.1 · [C033](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L126) | `LPM(0, t, x)` matches `ecdf(x)(t)` |
+| $E[(X-t)^r] = U_r(t;X) + (-1)^r L_r(t;X)$, integer $r \ge 1$ | Section \@ref(moments-decomposition) · [C021](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L97) | `UPM(r, t, x) + (-1)^r * LPM(r, t, x)` matches `mean((x - t)^r)` |
+| $E[X] = U_1(0;X) - L_1(0;X)$ | Section \@ref(moments-mean) · [C022](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L102) | `UPM(1, 0, x) - LPM(1, 0, x)` matches `mean(x)` |
+| $Var(X) = U_2(\mu;X) + L_2(\mu;X)$ | Section \@ref(moments-variance) · [C023](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L105) | `UPM(2, mean(x), x) + LPM(2, mean(x), x)` is the population variance; Chapter 2 gives the factor for `var(x)` |
 
 ## Co-partial moments, dependence, and causation
 
@@ -132,27 +134,15 @@ To maintain continuity with Chapter 23's directional decision-region framing, th
 | Symbol | Definition / role | R function | Reference chapter |
 |---|---|---|---|
 | $\hat m_{NNS}(x)$ | NNS fitted location; the mean reducer targets conditional means under the stated conditions | `NNS.reg(x, y)` | Chapter 22 |
-| Global residual distribution | Pooled in-sample residuals, not a local conditional error law | via `NNS.reg(...)$Fitted.xy$residuals` outputs | Chapter 22 |
-| Residual band at $x_0$ | Fitted location plus global residual-quantile offsets | `NNS.reg(..., point.est = x0, confidence.interval = ...)` | Chapter 17 |
+| Global residual distribution | Pooled in-sample residuals, not a local conditional error law | `residuals` in the `Fitted.xy` table | Chapter 22 |
+| Residual band at $x_0$ | Fitted location plus global residual-quantile offsets | `NNS.reg` with `point.est` and `confidence.interval` | Chapter 17 |
 | Regime-specific directional dependence | Time-local / state-local dependence | `NNS.dep(...)` on rolling/segmented windows | Chapter 10 |
 
 ## Technical Note: Adaptive Order and Consistency Conditions
 
-Chapter 18 gives a conditional consistency argument for cell means under an
-appropriate sampling and partition design. Its assumptions include shrinking
-cell diameters, diverging local occupancy, control of conditional variation,
-and appropriate locality of any subsequent interpolation or averaging.
-Response-adaptive partition selection requires its own conditions; a proof for
-predictor-only partitions cannot simply be reused after selection on outcomes.
+Can we use a smaller neighborhood and still have more observations in it? Sections \@ref(nns-refinement-regime) and \@ref(nns-interpolation-corollary) show how to do so with one predictor. The observations are independent draws from the same distribution, the response is bounded and the predictor has a density bounded above and away from zero on its support \([0,1]\). With the stated increase in order, arithmetic means and clipped linear interpolation give mean-square consistency at interior points where the conditional mean is continuous.
 
-The current default order heuristic is bounded. A fixed minimum cell size does
-not establish diverging occupancy, and a bound on depth does not establish
-shrinking diameter as the sample grows. The default implementation therefore
-does not inherit a universal consistency theorem or an oracle convergence rate
-from the abstract construction. Such claims require a specified sequence of
-depths/neighbour counts and a proof that the actual estimator satisfies the
-conditions. Other location reducers, including gravity, need analysis for their
-own targets rather than an automatic conditional-mean claim.
+The automatic order has a ceiling. A minimum count in a cell also says little about how that count grows as we collect more data. When the responses help select the order, we still have to check how close the contributing observations are and how many there are. Changing the center from the mean to gravity raises a further question. Which feature of the conditional distribution are we estimating?
 
 ## Validation and compatibility choices
 

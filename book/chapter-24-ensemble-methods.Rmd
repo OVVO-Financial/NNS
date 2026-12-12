@@ -429,6 +429,10 @@ The package notes make clear that missing data should be handled before fitting.
 
 The user is not restricted to squared error. Any objective expressed in terms of `predicted` and `actual` can be supplied. This allows the ensemble — including the $k$ selection step — to be tuned to the application's actual loss function rather than to a generic default.
 
+**How well does the selected ensemble travel?** Suppose we try ten combinations of predictors and keep the one with the lowest validation error. That same error helped us choose the winner. Set aside a fresh sample before making any of these choices, and use it once to judge the selected ensemble.
+
+For classification, ask a second question. Among new cases assigned a probability near 0.8, how often did the event occur? We would like the answer to be close to eight times in ten. Repeat the comparison across the probability range, keeping the original class proportions in the test sample. A correct class label alone tells us very little about the accuracy of the probability attached to it.
+
 ---
 
 ## Interpretation of Ensemble Output

@@ -9,15 +9,9 @@ One further classical object lies downstream of covariance: its **eigenvalue dec
 Principal component analysis, factor models, covariance ellipses, and multivariate risk diagnostics all begin from the eigensystem of the covariance matrix.
 Since covariance itself is recovered from directional co-partial moment matrices, the eigensystem is also recoverable from those directional components.
 
-This chapter establishes that result and draws out its consequence:
+**PCA tells us where the variance lies. Which observations put it there?**
 
-\[
-\text{PCA diagonalizes covariance.
-Directional decomposition explains where that covariance came from.}
-\]
-
-The eigensystem is not replaced.
-It is attributed.
+We can answer that question by returning to the four regions of Chapter 10.
 
 ---
 
@@ -189,7 +183,9 @@ and the centered quadrant mean displacement
 u_q = m_q - \mu.
 \]
 
-Because the quadrant means partition the distribution,
+Only occupied quadrants have a conditional mean. We sum over those quadrants throughout, using a zero column for an empty quadrant whenever four columns are displayed.
+
+Taking the weighted average of the quadrant means,
 
 \[
 \mu = \sum_q p_q m_q,
@@ -271,7 +267,7 @@ These need not coincide.
 
 ## Rank-One Spectral Primitives
 
-Each quadrant contributes a rank-one matrix to the between-quadrant covariance:
+Consider the contribution of a single quadrant to the between-quadrant covariance.
 
 \[
 B_q
@@ -279,7 +275,7 @@ B_q
 p_q u_q u_q^\top.
 \]
 
-When \(u_q \neq 0\),
+If its center coincides with the overall mean, the contribution is zero. Otherwise it has rank one, and
 
 \[
 B_q u_q
@@ -289,7 +285,7 @@ p_q u_q u_q^\top u_q
 p_q \|u_q\|^2 u_q.
 \]
 
-The vector \(u_q\) is the nonzero eigenvector of \(B_q\), with eigenvalue
+The vector \(u_q\) is an eigenvector of \(B_q\), with eigenvalue
 
 \[
 \lambda_q = p_q \|u_q\|^2.
@@ -330,7 +326,7 @@ The eigenvectors of \(\Sigma_Q\) are the left singular vectors of \(C\), built e
 
 \[
 \boxed{
-\text{Centered NNS quadrant means are rank-one spectral primitives.}
+\text{Each nonzero displacement gives one rank-one contribution.}
 }
 \]
 
@@ -423,7 +419,7 @@ a_D = m_{\operatorname{DLPM}} - m_{\operatorname{DUPM}}.
 
 The first contrast joins the two concordant conditional means.
 The second contrast joins the two divergent conditional means.
-After normalization,
+When both contrasts exist and are nonzero, normalize them to obtain
 
 \[
 \tilde v_C = \frac{a_C}{\|a_C\|},
@@ -431,29 +427,41 @@ After normalization,
 \tilde v_D = \frac{a_D}{\|a_D\|}.
 \]
 
-When the concordant and divergent centroid pairs lie on orthogonal local axes, these contrast directions are the eigenvectors of \(\Sigma_Q\):
+Suppose we draw the two lines joining opposite quadrant means. If both pass through the overall mean and meet at right angles, we have found the principal axes of \(\Sigma_Q\). Each displacement lies along one of the two axes.
+
+Is a right angle alone enough? Consider four equally likely observations,
 
 \[
-v_{Q,1} = \tilde v_C,
-\qquad
-v_{Q,2} = \tilde v_D,
+(3,2),\quad (-1,-2),\quad (1,-2),\quad (-3,2).
 \]
 
-up to signs and ordering.
-This alignment condition is common in symmetric or nearly elliptical dependence structures, but it is not required for recovery.
-Without this special alignment, the eigenvectors of \(\Sigma_Q\) are the orthogonal principal axes obtained by diagonalizing \(CC^\top\); they remain weighted linear combinations of the same quadrant conditional mean displacements.
+The two contrasts are \((4,4)\) and \((4,-4)\). They are perpendicular, but the lines meet at \((0,-1)\). The mean is \((0,0)\). Direct calculation gives
+
+\[
+\Sigma_Q=\begin{pmatrix}5&0\\0&4\end{pmatrix}.
+\]
+
+The principal axes are horizontal and vertical. The two lines we drew are diagonal.
+
+For two perpendicular contrasts the exact test is particularly simple. Express the covariance in those directions. They give principal axes precisely when the cross term vanishes,
+
+\[
+\tilde v_C^\top \Sigma_Q \tilde v_D=0.
+\]
+
+In every case, diagonalizing \(CC^\top\) gives the principal directions of the between-quadrant covariance.
 
 The distinction is important:
 
 \[
 \boxed{
-\text{Individual }u_q\text{ are eigenvectors of their own }B_q=p_qu_qu_q^\top.
+\text{Nonzero }u_q\text{ are eigenvectors of their own }B_q=p_qu_qu_q^\top.
 }
 \]
 
 \[
 \boxed{
-\text{The full between-quadrant eigenvectors are recovered by summing those }B_q\text{ through }\Sigma_Q=CC^\top.
+\text{For the joint axes, diagonalize }\Sigma_Q=\sum_q B_q=CC^\top.
 }
 \]
 
@@ -586,6 +594,8 @@ If \(\Sigma_W\) dominates, the principal axis reflects residual within-region sc
 PCA reports the axis.
 Directional decomposition reports the sources of that axis.
 
+What if two eigenvalues are equal? We can rotate the axes within their common plane without changing the covariance. The amount assigned to either axis may change. The amount assigned to the plane stays the same. If \(P\) projects onto that eigenspace, the between-quadrant contribution from region \(q\) is \(p_q\|Pu_q\|^2\), the sum over any orthonormal set of axes spanning it.
+
 ---
 
 ## Two-Dimensional Explicit Recovery
@@ -615,13 +625,13 @@ The eigenvalues are
 }.
 \]
 
-The principal-axis angle \(\theta\) satisfies
+To locate the leading axis we need the correct quadrant as well as the slope. Measure the angle from the horizontal using
 
 \[
-\tan(2\theta)
-=
-\frac{2b}{a-d}.
+\theta=\tfrac12\operatorname{atan2}(2b,a-d).
 \]
+
+When \(a=d\) and \(b=0\), every direction is principal. We may then take \(\theta=0\).
 
 The eigenvectors are
 
@@ -641,7 +651,7 @@ v_2
 \end{pmatrix}.
 \]
 
-Because the directional pieces reconstruct \(a\), \(b\), and \(d\) exactly, they also reconstruct \(\lambda_{1,2}\) and \(v_{1,2}\) exactly.
+The directional pieces therefore recover both eigenvalues and a corresponding pair of principal axes.
 The recovery is complete.
 
 ---
@@ -661,9 +671,9 @@ For any partition \(\mathcal{P}_O\) with cells \(r\), probabilities \(p_r\), con
 \sum_r p_r \operatorname{Cov}(Z \mid r).
 \]
 
-Each cell contributes a rank-one between-cell primitive \(B_r = p_r u_r u_r^\top\).
+Each cell contributes a matrix of rank at most one, \(B_r = p_r u_r u_r^\top\).
 
-As the partition refines, within-cell covariance decreases.
+Write \(B_O\) for the first sum and \(W_O\) for the second. Each refinement can only reduce the pooled within-cell covariance, in the sense that the variance left in any fixed direction cannot increase.
 At the limit where each terminal cell contains one observation,
 
 \[
@@ -683,7 +693,18 @@ Since \(\Sigma - B_O = W_O\),
 |\lambda_i(\Sigma) - \lambda_i(B_O)| \leq \|W_O\|_2.
 \]
 
-When the eigenvalue gap is large, fewer partition steps are needed to recover the dominant principal direction.
+How close is the leading direction? Let \(v\) and \(u\) be leading unit eigenvectors of \(\Sigma\) and \(B_O\), respectively, and let \(\delta=\lambda_1(\Sigma)-\lambda_2(\Sigma)>0\). Then
+
+\[
+\delta\sin^2\angle(u,v)
+\le v^\top\Sigma v-u^\top\Sigma u
+\le v^\top W_Ov
+\le \|W_O\|_2.
+\]
+
+To see the first inequality, resolve \(u\) along \(v\) and perpendicular to it. The perpendicular part can earn at most the second eigenvalue per unit of squared length. For the second inequality, \(u\) already maximizes the variance explained by \(B_O\), and the remaining variance along \(u\) is nonnegative.
+
+A larger gap allows more unexplained variance for the same angular accuracy. The number of splits still depends on how quickly that variance falls. For a more general treatment of changes in principal directions, see @yu2015.
 
 Recursive NNS partitioning therefore provides a **multiscale positive semidefinite decomposition of conditional mean covariance**: each split explains part of the residual total covariance through the between-child displacement, and these contributions accumulate monotonically as cells are refined.
 
@@ -706,7 +727,7 @@ For any partition with cells \(r\), the decomposition
 
 holds in \(\mathbb{R}^{d \times d}\).
 
-Each cell contributes a rank-one positive semidefinite matrix \(B_r = p_r u_r u_r^\top\).
+Each cell contributes a positive semidefinite matrix of rank at most one, \(B_r = p_r u_r u_r^\top\).
 The between-cell covariance has rank at most \(\min(d, K-1)\), where \(K\) is the number of occupied cells.
 The \(K-1\) bound appears because the constraint \(\sum_r p_r u_r = 0\) removes one degree of freedom.
 
@@ -714,7 +735,7 @@ The multivariate statement therefore matches the bivariate one:
 
 \[
 \boxed{
-\text{NNS partitions generate locatable rank-one spectral primitives in any dimension.}
+\text{Each nonzero displacement contributes one direction.}
 }
 \]
 
@@ -765,49 +786,11 @@ Symmetric aggregates do not generally determine directional components.
 
 ## Correct Claims and Caveats
 
-Several precise statements follow from the results above.
+Three different directions have appeared in this chapter. A line from the overall mean to a quadrant mean describes that quadrant's contribution. The axes of \(\Sigma_Q\) summarize all the quadrant means together. The axes of \(\Sigma\) also include the scatter within the quadrants.
 
-Correct:
+It is tempting to take the largest variance from each source and add them. But the two maxima may occur in different directions. We must measure both contributions along the **same axis**.
 
-\[
-\text{NNS directional co-partial moment matrices recover covariance and therefore recover the classical eigensystem.}
-\]
-
-Correct:
-
-\[
-\text{Each centered quadrant mean }u_q\text{ is the eigenvector of }B_q = p_q u_q u_q^\top.
-\]
-
-Correct:
-
-\[
-\text{Classical eigenvalues admit exact directional attribution: }
-\lambda_i = \lambda_{i,Q} + \lambda_{i,W}.
-\]
-
-Correct:
-
-\[
-\text{The full eigenvectors of }\Sigma_Q\text{ are obtained after summing the }B_q\text{ matrices, not before.}
-\]
-
-Not generally correct:
-
-\[
-\text{Every line connecting opposite quadrant centroids is an eigenvector of }\Sigma_Q.
-\]
-
-That holds only when concordant and divergent quadrant means lie on orthogonal axes, a special alignment condition that may hold approximately for nearly elliptical positive dependence but is not guaranteed in general.
-
-Not generally correct:
-
-\[
-\lambda_1(\Sigma_Q + \Sigma_W) = \lambda_1(\Sigma_Q) + \lambda_1(\Sigma_W).
-\]
-
-Eigenvalues are not additive across summands.
-The exact attribution uses the Rayleigh quotient along the same eigenvector:
+For principal direction \(v_i\), this gives
 
 \[
 \lambda_i
@@ -817,8 +800,7 @@ v_i^\top \Sigma_Q v_i
 v_i^\top \Sigma_W v_i.
 \]
 
-These caveats strengthen rather than weaken the results.
-They identify precisely what is claimed: locatable spectral attribution, not a replacement for linear algebra.
+We can now see how much of the variance along that direction comes from differences between regions and how much remains within them.
 
 ---
 
@@ -917,7 +899,7 @@ D$details
 ```
 
 The quadrant summary shows the four conditional mean displacements \(u_q\) and their rank-one eigenvalues \(p_q \|u_q\|^2\).
-For positively dependent data the concordant quadrants (CUPM, CLPM) carry large displacements in opposite directions along the main axis, while the divergent quadrants (DLPM, DUPM) show much smaller displacements orthogonal to it.
+In this example the concordant quadrants (CUPM, CLPM) carry large displacements in opposite directions along the main axis, while the divergent quadrants (DLPM, DUPM) show smaller displacements roughly perpendicular to it.
 
 ---
 
@@ -1347,7 +1329,7 @@ Key results:
 \sum_q p_q \operatorname{Cov}(Z \mid Q{=}q).
 \]
 
-3. Each quadrant conditional mean displacement generates a rank-one spectral primitive
+3. Each nonzero quadrant mean displacement generates a rank-one contribution
 
 \[
 B_q = p_q u_q u_q^\top
@@ -1370,11 +1352,6 @@ The directional components recover PCA and explain which quadrant regions genera
 
 6. The converse fails: the eigensystem does not recover the directional components.
 
-The central message is:
-
-\[
-\text{PCA diagonalizes covariance.
-Directional decomposition explains the sources of that covariance.}
-\]
+**We can follow the variance along each principal direction back to the regions that contributed it.**
 
 The next chapter connects the directional partial moment framework to **copula interpretation**, linking co-partial moments with rank-based dependence structures used in multivariate statistics.

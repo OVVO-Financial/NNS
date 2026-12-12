@@ -182,7 +182,7 @@ P(X\le g)\le \left(\frac{\theta(t,\alpha)}{t-g}\right)^\alpha.
 So the directional hierarchy of probability control is
 
 \[
-\text{symmetric variance bound} \to \text{semivariance bound} \to \text{general lower-partial-moment bound}.
+\text{variance}\ \to\ \text{semivariance}\ \to\ \text{lower partial moment}.
 \]
 
 Each step aligns the bound more closely with the side of the distribution that matters for the decision.
@@ -227,15 +227,20 @@ This is particularly important under skewness, heavy tails, and asymmetric adver
 
 ## Estimation Error and Sample-Size Sensitivity
 
-A directional statistic is only operationally useful if it stabilizes as sample size grows.
+If we doubled the number of observations, how much more precise would our estimate be?
 
-Estimation error is therefore not a peripheral concern. It is central to any threshold-based or benchmark-driven decision process. If a statistic is unstable, then even a mathematically correct threshold rule can become unreliable in practice.
+Fix the benchmark \(t\) before drawing the sample. For degree \(r>0\), the estimated lower partial moment is the average of \(n\) shortfalls raised to the power \(r\), including a zero whenever the observation is above the benchmark. With independent, identically distributed observations and finite \(L_{2r}(t;X)\), its sampling variance is
 
-The key empirical question is whether partial moments behave at least as well as classical mean-variance quantities under regular conditions and whether they improve upon them when the data are asymmetric or heavy-tailed. @nawrocki2024 examine the estimation error of partial moments directly.
+\[
+\operatorname{Var}(\widehat L_r(t;X))
+=\frac{L_{2r}(t;X)-L_r(t;X)^2}{n}.
+\]
 
-This matters well beyond portfolio optimization. Any benchmark-driven procedure depends on stable estimation of lower-tail structure. If lower partial moments and semideviation remain well behaved under skewness and heavy tails, then they are not only conceptually aligned with directional asymmetry. They are also strong candidates for practical nonparametric measurement when classical symmetric summaries are fragile.
+The reason is particularly simple. Squaring a shortfall of degree \(r\) gives the shortfall of degree \(2r\). We then apply the ordinary variance formula for an average.
 
-In particular, the stability of degree-0 partial moments reinforces the result that the cdf itself is a partial moment. The cdf is not merely a theoretical building block; it is also a stable empirical object within the directional system.
+At degree zero we are counting observations. The corresponding variance is \(p(1-p)/n\), where \(p=F_X(t)\). At degree one we need the second lower partial moment to measure precision. At degree two we need the fourth.
+
+Doubling the sample halves these variances. Increasing the degree asks more of the tail. This is why a stable estimate of the frequency of a loss can coexist with an uncertain estimate of its severity. @nawrocki2024 examine estimation error across partial moments. When the benchmark itself is estimated, repeat that step in each resample as well.
 
 ---
 

@@ -233,6 +233,8 @@ Consider two distributions:
 | A | 9 | 1 | 10 |
 | B | 5 | 5 | 10 |
 
+These are the two portfolios from Chapter 1 in different units. Subtract 100 from each outcome and multiply by \(\sqrt{10}/3\). A now takes the values \(-\sqrt{10}/3\) and \(3\sqrt{10}\) with probabilities 0.9 and 0.1. B takes the values \(-\sqrt{10}\) and \(\sqrt{10}\) with equal probability. Both means are zero.
+
 Both produce
 
 \[

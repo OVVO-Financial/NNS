@@ -1,5 +1,21 @@
-# NNS.seas reports the fundamental period (#129): a multiple of the true period
-# scores as well in expectation, and the lowest score often fell on a multiple.
+# A multiple may score similarly to the fundamental period (#129).
+test_that("relative scores can differ in expectation across period multiples", {
+  # For k draws from {1, 3}, j large observations yield this relative score.
+  # The other phase consists of the same draws scaled by two.
+  check <- function(k) {
+    scores <- vapply(0:k, function(j) {
+      phase <- rep(c(1, 3), c(k - j, j))
+      x <- as.vector(rbind(phase, 2 * phase))
+      tbl <- NNS.seas(x, detrend = FALSE, plot = FALSE)$all.periods
+      tbl$Coefficient.of.Variation[match(2L, tbl$Period)]
+    }, numeric(1))
+    j <- 0:k
+    expect_equal(scores, 4 * j * (k - j) / ((k - 1) * (k + 2 * j)))
+    sum(scores * dbinom(j, k, 0.5))
+  }
+  expect_equal(check(10L), 2355205 / 4612608)
+  expect_equal(check(5L), 1550 / 3003)
+})
 
 test_that("delete-one scores match a direct recomputation", {
   set.seed(5)
