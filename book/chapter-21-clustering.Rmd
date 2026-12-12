@@ -338,10 +338,10 @@ plot_nns_part(part)
 ```
 
 <center>
-![Figure 21.1. k-means (top) with analyst-specified $K=3$ versus NNS.part (bottom) with data-determined clusters. The lower panel uses the default gravity splits. Set `noise.reduction = "mean"` in the R call to use the arithmetic means derived above.](images/ch21_kmeans_comp.png)
+![Figure 21.1. Clustering the same observations using k-means with $K=3$ (top) and `NNS.part` with gravity splits (bottom).](images/ch21_kmeans_comp.png)
 </center>
 
-The figure can be regenerated from the repository root with `Rscript book/scripts/ch21_kmeans_comp.R`.
+Notice that we supplied the number of clusters for the first plot. In the [second plot](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch21_kmeans_comp.R) we supplied the order of the partition.
 
 ---
 

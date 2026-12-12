@@ -130,7 +130,7 @@ The final forecast is an ensemble of the univariate and multivariate components.
 
 So the “VAR” terminology remains conceptually appropriate, but the mechanism is no longer a linear matrix recursion. It is a **nonlinear regression surface over lagged multivariate data**.
 
-The five principal results are easy to see in Python. The returned object also records the series names and the details of the validation period.
+Let us construct two series. We will use the value of the first series three periods ago to generate the second. We can then examine which lags enter the forecast of each series.
 
 ```python
 import numpy as np
@@ -475,11 +475,17 @@ That distinction is easily overlooked. A February figure released in March belon
 
 ### What changes with the next release?
 
-Let the quantity of interest be the annualized percentage change in real GDP from the previous quarter, as it will first be reported. We organize the indicators by month and average the weekly claims within each month. Once a quarterly growth rate has been released, we enter it against the last month of that quarter. The other months have no published quarterly growth figure.
+We want to estimate the percentage change in real GDP from the preceding quarter, expressed at an annual rate.
 
-Using the reports in hand today to fill out a table ending in February, `NNS.VAR` can complete the gaps in the history and project the series one month ahead. The March entry for GDP growth gives us our estimate for the first quarter. We can compare the estimate based on GDP's own history with the estimate that also draws on the other indicators.
+Retail sales are reported monthly. Unemployment claims are reported weekly. GDP is reported quarterly. How do we get all three on the same time scale?
 
-Now suppose February industrial production is released. It is weaker than the earlier estimate. We replace that estimate with the observation and repeat the exercise for the **same quarter**.
+One way is to use a monthly series for each variable. Average the weekly claims within each month and place each reported GDP growth rate in the last month of its quarter. This leaves two months out of every three without a GDP observation.
+
+We have just constructed the mixed-frequency problem discussed earlier in the chapter.
+
+Using the reports available today, we arrange the observations by month through February. `NNS.VAR` can now estimate the missing values and project the series one month ahead. The March entry for GDP growth gives us our first-quarter nowcast.
+
+A few days later, February industrial production is released. The figure is lower than we had estimated. We replace our estimate with the published figure and repeat the exercise for the **same quarter**.
 
 Suppose the nowcast moves from 2.4% to 1.8%. Our estimate of the annualized growth rate has fallen by 0.6 percentage points. Both estimates still imply growth.
 
@@ -499,17 +505,15 @@ Suppose the latest nowcast is 1.8%. How much confidence should we place in that 
 
 Return to earlier quarters at the same stage of the release calendar. For each quarter, subtract the nowcast made at that time from the first reported growth rate. A negative error tells us we overestimated growth. A positive error tells us we underestimated it.
 
-Call these errors \(e_1,\ldots,e_n\). Following Chapter 17, add their lower and upper degree-zero quantiles to the current estimate. For a band targeting 90% coverage, the endpoints are
+Suppose the 5th and 95th percentiles of these errors are \(-1.2\) and \(0.8\) percentage points. Using the degree-zero partial moments from Chapter 17, we obtain
 
 \[
-1.8 + \operatorname{LPM.VaR}(0.05,0,e)
-\quad\text{and}\quad
-1.8 + \operatorname{UPM.VaR}(0.05,0,e).
+[1.8-1.2,\;1.8+0.8]=[0.6,\;2.6].
 \]
 
-If the two error quantiles are \(-1.2\) and \(0.8\) percentage points, the interval runs from 0.6% to 2.6%. It extends farther below our estimate than above it. The asymmetry comes directly from the errors.
+The interval extends farther below our estimate than above it. The asymmetry comes directly from the errors.
 
-The 90% is a target. We check how often the interval contains the advance figure in subsequent quarters, keeping those quarters separate from the ones used to construct it.
+We have constructed an interval intended to contain 90% of the advance estimates. How often does it actually contain them? We answer that question as the figures for subsequent quarters are released.
 
 Chapter 25 illustrated a related exercise. Applying `NNS.meboot` to a projected path gives alternative paths. Their spread describes variation in those scenarios. To assess how far the next published figure may lie from our estimate, we need the forecast errors.
 
@@ -592,9 +596,11 @@ Think again of the February observation published in March. A table downloaded t
 
 Keep a copy of the data as they appeared at each forecast date. These copies are called **vintages**. Start each exercise with the appropriate vintage and repeat the whole fit, from completing the series and selecting the lags to combining the forecasts. Compare the result with the release chosen in advance. Only observed outcomes count.
 
-`NNS.VAR(validation = "pipeline")` sets aside a later portion of the supplied history for tuning. It completes the earlier history, forecasts the missing predictors and scores the observed targets. The `validation` entry records the split and the number of observations used. With `validation = "observed"`, the fit instead uses realized values of the other indicators over that period. That answers the question of how well we could have estimated the target **given** those values.
+There is a difference between asking how well we could have estimated GDP **given** February industrial production and asking how well we could have estimated it **before** that figure was released.
 
-Neither calculation can reconstruct an earlier vintage from a revised series. Reserve later forecast dates for the final comparison. A one-month forecast and a three-month forecast deserve separate records, as do nowcasts made before and after a major release.
+In the first case we know industrial production. In the second we must estimate it as well.
+
+When we compare nowcasts over successive quarters, we should make the comparison at the same point in the release calendar.
 
 ---
 

@@ -158,15 +158,25 @@ The proposition does **not** assert that the hypotheses hold automatically. An a
 
 ### How quickly can we split? {#nns-refinement-regime}
 
-Imagine collecting more observations along a country road. We want to estimate the price of a house at a particular mile marker. If we use the whole road, we average over very different neighborhoods. If we keep dividing until every house stands alone, a single sale determines the answer.
+Each time we split an interval we reduce its width. We also reduce the number of observations available to estimate the local mean.
 
-Can we shorten the stretch of road used for our estimate and still have more sales on it each year?
+Can we have smaller intervals and more observations per interval at the same time?
 
-For the arithmetic mean split, the answer is yes. Suppose the predictor takes values in \([0,1]\) and its density there is bounded below by \(a>0\) and above by \(b<\infty\). Retain the sampling and bounded-response assumptions above. At each step split at the mean of the predictor values in that interval. Average the responses in the resulting intervals.
+Yes. We can increase the order gradually as the sample size increases.
 
-A simple choice is to make \(\lfloor\log_2\log_2 n\rfloor\) splits in depth for \(n\ge 2\). We go one level deeper as the sample grows from 16 to 256, and another as it grows from 256 to 65,536. This deliberately slow schedule makes the point. The intervals shrink, yet even the least populated interval eventually contains many observations with high probability.
+Consider one predictor on \([0,1]\) with density bounded above and bounded away from zero. Retain the sampling and boundedness assumptions of the preceding proposition. Split each interval at the arithmetic mean of its observations and use the arithmetic mean of the responses within each resulting interval.
 
-The next question concerns the fitted value **between** two of these averages. We first give the interpolation result and then verify that the arithmetic splits meet its conditions.
+For example, let the depth of the partition be
+
+\[
+k=\lfloor\log_2\log_2 n\rfloor,\qquad n\ge 2.
+\]
+
+With 16 observations we split twice. With 256 observations we split three times. With 65,536 observations we split four times.
+
+The order increases very slowly. As the sample grows, the widest interval shrinks to zero and the number of observations in even the smallest group tends to infinity, both in probability.
+
+What happens to an estimate that falls **between** two regression points?
 
 ### Corollary: consistency under localized univariate interpolation {#nns-interpolation-corollary}
 
@@ -190,24 +200,9 @@ E\left[(\widehat f^{\mathrm{interp}}_n(x)-f(x))^2\right]\longrightarrow0.
 
 The boundedness qualification matters because the actual package **extrapolates** beyond the extreme centers. Extrapolation can magnify errors through unbounded slope weights; the proposition does not cover unrestricted extrapolation. Inside the predictor support, where interpolation eventually uses two well-supported nearby centers, the corollary explains why interpolation is compatible with the NNS consistency mechanism. It does **not** assert that a particular default choice of `order` produces those centers.
 
-**Why the mean splits work.** Return to the mile marker. What keeps a split from falling too close to one end of the interval? There are houses at the other end pulling the mean back toward the middle.
+**Why does the mean split work?** Consider either end of an interval. The observations at the other end draw the mean toward the interior. Under the density assumptions above there are enough observations at both ends to keep either of the resulting intervals from becoming arbitrarily small relative to its parent.
 
-Here is the calculation. Let \(w\) be the width of an interval and put \(\epsilon_n=\sqrt{\log(n)/n}\). With probability at least \(1-2/n^2\), the empirical CDF is within \(\epsilon_n\) of the population CDF everywhere by the Dvoretzky–Kiefer–Wolfowitz inequality [@massart1990]. On that event the observed fraction in **any** interval differs from its population mass by at most \(2\epsilon_n\). This includes intervals selected from the observations themselves.
-
-Whenever \(w\ge16\epsilon_n/a\), each outer quarter contains at least \(aw/4-2\epsilon_n\ge aw/8\) of the full sample. The whole interval contains at most \(bw+2\epsilon_n\le2bw\). At least \(a/(16b)\) of the observations in the interval therefore lie in each outer quarter. The far quarter alone pulls the mean at least \(3aw/(64b)\) from either end.
-
-Put \(c=a/(32b)\). Each child has width between \(cw\) and \((1-c)w\). At depth \(k\) this gives the following bounds.
-
-\[
-\text{largest width}\le (1-c)^k,\qquad
-\text{smallest count}\ge n(ac^k-2\epsilon_n).
-\]
-
-For the slow schedule above, \(c^{k+1}/\epsilon_n\to\infty\). In fact this also holds for \(k=\lfloor\eta\log_2 n\rfloor\) whenever \(0<\eta<1/(2\log_2(1/c))\). Starting with width one, the lower bound \(c^j\) at depth \(j\) therefore keeps every required split above the width threshold for large \(n\). The largest width tends to zero and the smallest count grows faster than \(\log n\).
-
-At a fixed interior point of continuity of the regression function, the two bracketing centers eventually come from the interval containing the point or its immediate neighbors. All their observations lie within twice the largest width. The extra anchors at the ends of the road are then out of the picture. Clipping the prediction to the known response bounds \([-M,M]\) handles the exceptional samples. The corollary proves mean-square consistency. \(\square\)
-
-For this result, use a single numeric predictor, `type = "REG"`, `noise.reduction = "mean"` and `smooth = FALSE`. Request numeric order \(k+1\) because the regression points come from the preceding level. The predictor-only splits use `obs.req = 0` and the requested order eventually lies below the depth limit. The clipping step is an added precaution. The proof concerns this growing sequence of fits in exact arithmetic. The automatic order, gravity center and multivariate intersections each require separate consideration.
+As a result, the two regression points on either side of an interior value move closer to it, even as each represents more observations. Where the conditional mean is continuous, linear interpolation between these points gives a mean-square consistent estimate, with the prediction bounded by the response limits. Section \@ref(mean-split-calculation) gives the calculation.
 
 ### Sufficient principle for multivariate RPM prediction
 
@@ -221,7 +216,7 @@ The original cluster-regression paper stresses that refining the partition gives
 
 The default `order = NULL` uses a response-dependent order heuristic that is **bounded above by 10** for all sample sizes (and is restricted further for samples below 100). It is a finite-sample complexity heuristic, not a sample-size-dependent asymptotic refinement schedule. The default response reducer is also gravity unless `noise.reduction = "mean"` is selected explicitly.
 
-For a numeric univariate order \(O\), `NNS.part` returns at most \(2^{O-1}\) preceding-level regression-point centers, and `NNS.reg` adds at most two predictor-range endpoints. Thus under its default order cap, the univariate `smooth = FALSE` fit has at most **513 linear segments between the smallest and largest observed predictors**. Extending the fitted line beyond the data may add one piece at each end. On the whole of the unit interval we can therefore use 515 as an upper bound. A fixed number of segments cannot universally approximate an arbitrary smooth curved regression function with error tending to zero.
+How many straight lines do we have to work with? An order of \(O\) gives us at most \(2^{O-1}\) regression points from the preceding level. Adding the two endpoints of the observed range gives at most 513 line segments when the order is limited to 10 and smoothing is off. Allowing one additional segment at either end for extrapolation brings the upper bound to 515 over \([0,1]\).
 
 To see this exactly, suppose \(X\sim\mathrm{Uniform}[0,1]\) and \(Y=X^2\), with no observation noise. On any interval of length \(h\), the best integrated squared error of **any affine approximation** to \(x^2\) is \(h^5/180\). Dividing \([0,1]\) into at most \(K\) piecewise-affine segments and applying convexity gives
 
@@ -515,7 +510,7 @@ for i in range(1, 5):
 ![Figure 18.2. `NNS.part(..., type = "XONLY")` predictor-only mean partitioning across recursive splits.](images/ch18_part_2.png)
 </center>
 
-The figures can be regenerated from the repository root with `Rscript book/scripts/render_foundation_figures.R`.
+The [R illustration](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/render_foundation_figures.R) shows both partitions.
 
 ---
 

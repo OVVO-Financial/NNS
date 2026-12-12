@@ -181,7 +181,7 @@ for order in (1, 2, 3):
 ![Figure 22.1. Predictor partitions and fitted lines for a cubic at orders 1, 2 and 3.](images/ch22_part_reg.png)
 </center>
 
-*Figure note.* The line joins the regression points in order. Each point gives the average of the coordinates in its cell. Even with no noise, those averages can lie off the cubic. The figure can be regenerated from the repository root with `Rscript book/scripts/ch22_part_reg.R`.
+Why do some of the [regression points](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch22_part_reg.R) fall off the curve? We averaged the coordinates within each interval. Even without any noise, the average of the cubes need not equal the cube of the average.
 
 ---
 
@@ -267,7 +267,7 @@ then the arithmetic cell average satisfies
 
 Selecting the cell with the responses is permitted because the proof bounds the centered response average simultaneously over every rectangular cell with enough sample points, so a cell chosen after looking at the responses inherits the bound. The same argument covers the interpolation step: a convex interpolation between two bracketing regression points is consistent when both are local, well-occupied arithmetic means (Section \@ref(nns-interpolation-corollary)). The standard endpoint anchors and linear extrapolation outside the training support fall outside that argument.
 
-Chapter 18 gives a specific sequence of arithmetic mean splits for which the two conditions hold at an interior point (Sections \@ref(nns-refinement-regime) and \@ref(nns-interpolation-corollary)). The order in that example grows with the sample. The automatic order stays bounded. When we add predictors, we must also check how many observations fall in the intersections of their intervals. For the broader theory of data-dependent partitions, see @nobel1996.
+The mean splits in Section \@ref(nns-refinement-regime) illustrate how both requirements can be met by increasing the order as the sample grows. With two predictors, however, we need to count the observations in each rectangle. Knowing how many fall in each of the two intervals separately will no longer suffice [@nobel1996].
 
 ---
 

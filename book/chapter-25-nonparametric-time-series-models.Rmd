@@ -236,7 +236,7 @@ By contrast, consider lag \(m=3\). The three component series are
 
 These exhibit much larger within-component variation, so their component coefficients of variation are not uniformly smaller than the full-series value. Here lag \(2\) gives tighter groups than lag \(3\).
 
-This simple example shows exactly how the test works in practice. One computes the overall coefficient of variation, computes the component-series coefficients of variation for each candidate lag, and prefers those lags for which the component series become materially tighter than the original sequence.
+The example illustrates the principle. Group the observations by their position in the cycle and measure the dispersion within the groups.
 
 Mathematically, the logic is straightforward: if
 
@@ -267,17 +267,25 @@ where \(w_j\) may be proportional to component length or to some predictive-stre
 
 An even stricter rule requires most, or all, component CVs to lie below the full-series CV. The exact rule is a modeling choice, but the guiding principle is unchanged: a good seasonal lag is one that produces tighter conditional distributions than the unpartitioned series.
 
-Component length also matters. The sample standard deviation of \(k\) observations is biased low, by a factor that depends on the distribution (\(c_4(2) \approx 0.80\) for normal data, less for skewed or heavy-tailed data), so at very long lags, where each component has only two or three points, every component looks tight even when the series is pure noise. `NNS.seas` therefore measures dispersion with the Gini mean difference, the degree-one lower plus upper partial moment about each observation in turn,
+There is one difficulty with the sample standard deviation. It tends to underestimate dispersion in small samples. The longer the lag, the fewer observations we have in each group.
+
+Recall the Gini mean difference. For \(k\) observations we have
 
 \[
-G(X) = \frac{1}{k(k-1)} \sum_{i \ne j} |X_i - X_j|,
+G(X) = \frac{1}{k(k-1)} \sum_{i \ne j} |X_i - X_j|.
 \]
 
-which is unbiased for the population mean pairwise absolute difference under iid sampling with a finite first moment. Serial dependence changes that expectation, so this is not an unconditional unbiasedness claim for every time series. The default scan retains only lags with at least five observations in every component (\(m \le n/5\) by default, or fewer through `max.period`). The eight-point series above is a worked illustration below that size; `NNS.seas` needs at least ten observations to test lag 2.
+Take each observation in turn as the benchmark. Compute the first lower and upper partial moments of the remaining observations about that benchmark. Add them together and average over all the benchmarks.
 
-A trend can inflate component dispersion and hide a period, so `NNS.seas` removes the linear trend first while keeping the mean level. Noise can still make components appear more concentrated by chance. Detected periods are therefore candidates for forecasting validation. With `p.value = TRUE`, each ratio is compared with the best ratio over all lags in shuffled copies. This accounts for the scan under an exchangeable residual null; it is not a generally calibrated no-seasonality test for arbitrary serial dependence. For dependent nonseasonal data, calibrate an appropriate null separately and assess forecast performance at new chronological origins.
+For independent observations drawn from the same distribution with a finite first absolute moment, the expected Gini mean difference is the same whether we have five observations or fifty. Dependence between successive observations can change that result.
 
-A technical caveat is also important. The coefficient of variation needs a ratio scale: if the series crosses zero, \(\mu_X\) can be near zero and \(CV(X)\) unstable, and the number of lags that pass would depend on the level of the series rather than on its structure. `NNS.seas` therefore uses the coefficient of variation only when the series stays on one side of zero, and compares the component dispersions directly otherwise. The predictive logic is the same either way. For an interval-scale series, where adding a constant is only a change of units or origin, use `dispersion = "absolute"`. It centers the series before the same Gini-dispersion scan and makes the score invariant to additive offsets. The default `dispersion = "auto"` retains the original ratio-scale rule.
+`NNS.seas` uses this measure of dispersion. By default it removes the linear trend while preserving the mean, and requires at least five observations in each component. To try a lag of two we would therefore need two more observations in our eight-point illustration.
+
+What if the series fluctuates about zero?
+
+Dividing by a mean close to zero can give us an enormous coefficient of variation. When the series crosses zero we compare the dispersions directly. We can also use `dispersion = "absolute"` when a change in the origin of the scale should have no effect on the choice of period.
+
+How much concentration might we find by chance? With `p.value = TRUE`, `NNS.seas` shuffles the observations after removing the trend and repeats the search for the best lag. This comparison assumes that the observations are interchangeable under the null hypothesis. Shuffling also breaks serial dependence, which can be present even in the absence of seasonality.
 
 ---
 
@@ -316,7 +324,7 @@ A lag of 12 gives us the ten previous Januaries. A lag of 24 gives us every othe
 
 Why, then, would we use only five of the ten observations?
 
-If sales follow a two-year cycle, we have a good reason to do so. A product introduced every other January might sell considerably better in the year of its introduction. In that case we would like to distinguish between the two Januaries.
+Suppose a new model is introduced every other January. Sales may be considerably higher in the month of its introduction. In that case we would like to distinguish between the two Januaries.
 
 If the pattern repeats each year, however, one group of five may simply happen to be less dispersed. Even the expected relative dispersion can change when we divide by the average sales of a smaller group.
 
@@ -715,7 +723,7 @@ The multivariate extension is natural in principle, but not automatic in impleme
 
 ## How Would We Have Forecast the Series? {#leakage-safe-backtesting-protocol}
 
-Cover the last 96 observations in Figure 25.1. What would we have forecast at observation 384?
+Cover the last 96 observations in Figure 25.1. Having seen observation 384, what would we have forecast for observation 385?
 
 The answer depends on more than the observations we put into the regression. If we used all 480 observations to find the period, we have already taken a look under the cover. The same is true of the mean and standard deviation we used to scale the series.
 

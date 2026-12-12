@@ -325,10 +325,10 @@ C^{++}(t_X,t_Y) = E[(X-t_X)_+(Y-t_Y)_+],
 
 \[
 D^{+-}(t_X,t_Y) = E[(X-t_X)_+(t_Y-Y)_+], \quad
-D^{-+}(t_X,t_Y) = E[(t_X-X)_+(Y-t_Y)_+],
+D^{-+}(t_X,t_Y) = E[(t_X-X)_+(Y-t_Y)_+].
 \]
 
-and total magnitude \(S = C^{--} + C^{++} + D^{+-} + D^{-+}\), the normalized weights
+Write their sum as \(S = C^{--} + C^{++} + D^{+-} + D^{-+}\). The four shares
 
 \[
 w^{--} = \frac{C^{--}}{S}, \quad w^{++} = \frac{C^{++}}{S}, \quad w^{+-} = \frac{D^{+-}}{S}, \quad w^{-+} = \frac{D^{-+}}{S}
