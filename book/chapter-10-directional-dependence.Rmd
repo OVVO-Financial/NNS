@@ -156,17 +156,18 @@ DLPM_{1,1} = 0
 DUPM_{1,1} = 0
 \]
 
-The interpretation is immediate.
+The two joint upward movements contribute 4.6, compared with 1.4 from the two joint downward movements. These are the average products of deviations, measured in the units of \(X\) times the units of \(Y\).
 
-- Downside dependence exists but is modest.
-- Upside deviations occur together strongly.
-- Divergent movements do not occur.
+What happened to the fifth observation?
 
-In this dataset, whenever \(X\) is above its benchmark, \(Y\) is also above its benchmark, and whenever \(X\) is below its benchmark, \(Y\) is also below its benchmark. Consequently observations never fall into divergent regions.
+The point \((0,1)\) lies **on** the \(X\) benchmark and above the \(Y\) benchmark. By our convention it belongs to the divergent upper region. Its \(X\) deviation is zero, so its product is zero.
 
-Boundary observations contribute zero to these positive-degree co-partial moments; degree-zero moments instead use the event conventions from Chapter 3. For example, the point \((0,1)\) lies exactly on the \(X\) benchmark, so both \((X-t_X)_+\) and \((t_X-X)_+\) equal zero.
+| Degree | CoLPM | CoUPM | DLPM | DUPM |
+|:--|--:|--:|--:|--:|
+| \((0,0)\) | 0.4 | 0.4 | 0 | 0.2 |
+| \((1,1)\) | 1.4 | 4.6 | 0 | 0 |
 
-Real datasets rarely exhibit such perfect alignment, and in practice the divergent moments capture regions where one variable rises while the other falls.
+One observation in five falls in that region. It contributes no area. The distinction between frequency and magnitude is the same one we encountered with a single variable.
 
 ---
 
@@ -198,7 +199,7 @@ Cov(X,Y)
 Corr(X,Y)
 \]
 
-Directional statistics therefore preserves structural information lost through aggregation.
+Directional statistics therefore preserve structural information lost through aggregation.
 
 ---
 

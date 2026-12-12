@@ -18,7 +18,9 @@ Identifying the direction and strength of causal influence requires more than a 
 
 Classical approaches to this problem rely on **Granger causality** [@granger1969], which uses parametric time-series regressions to test whether lagged values of one variable improve linear predictions of another. The directional framework offers a different approach: **nonlinear lagged relationships are compared in both directions** without specifying a parametric regression model. Interpreting that association as a structural causal arrow requires additional identification assumptions.
 
-This chapter develops the **directional causation framework** in three stages: forming explicitly lagged pairs and placing them on the copula scale, measuring how strongly the lagged cause constrains the effect through partial-moment conditional probability and asymmetric directional dependence, and comparing the two directions in a single normalized index.
+Suppose yesterday's value of \(X\) tells us something about today's value of \(Y\). How much does yesterday's value of \(Y\) tell us about today's value of \(X\)?
+
+We will measure both relationships on the copula scale and compare them.
 
 ---
 
@@ -65,7 +67,7 @@ Three design goals motivate the directional index. They specify the intended com
 
 **Goal 3 — Directional comparison.** The index should summarize the degree of functional asymmetry between the two variables. When \(X\) strongly determines \(Y\) but \(Y\) only weakly constrains \(X\), the statistic should reflect this imbalance clearly and in a stable, interpretable way.
 
-These goals motivate a measure built from two components: a **conditional probability** that captures how strongly the position of one variable constrains the distribution of the other, and an **asymmetric dependence** measure that captures whether that constraint is stronger in one direction than the other. Their combination measures resolved directional asymmetry; it does not establish causal identifiability or universal detection.
+We will ask how much of the variation in one variable is resolved by grouping observations of the other. We will then compare the strength of the dependence in the two directions.
 
 For an invertible \(f\), \(X=f^{-1}(Y)\) is also a function of \(Y\), so contemporaneous functional determination alone does not identify a causal direction. Finite partitions can resolve the two directions differently. Time ordering through \(\tau>0\) supplies additional information, but it is not by itself a guarantee of causal identification. A non-invertible \(f\), such as \(Y = X^2\), produces an asymmetric association even without a lag, but that asymmetry belongs to the joint distribution, not to the causal arrow: \(X \sim N(0,1)\) with \(Y = X^2\), and \(Y \sim \chi^2_1\) with \(X = S\sqrt{Y}\) for an independent random sign \(S\), have the same joint law, so no statistic of \((X, Y)\) can tell them apart, and `NNS.caus(x, y, tau = 0)` reads \(X \to Y\) for both. Without a lag the index measures directional association.
 
@@ -136,9 +138,9 @@ Two features make the comparison directional without removing internal dynamics.
 
 ---
 
-## Conditional Probability via Partial Moments
+## How Much Variation Is Resolved? {#conditional-probability-via-partial-moments}
 
-With each direction's pairs on the copula scale, the conditional probability that the position of the cause constrains the distribution of the effect can be measured directly with partial moments.
+Suppose we know where yesterday's observation of \(X\) falls in its distribution. How much less spread do we find in today's values of \(Y\)?
 
 For the \(X \to Y\) pairs, write \(U_X\) for the copula-scale values of \(X_{t-\tau}\) and \(U_Y\) for those of \(Y_t\). The unconditional deviation of the effect about its mean \(\mu_Y\), over its \(m = n - \tau\) values, is
 
@@ -154,27 +156,37 @@ D_c(U_Y) = D(U_Y \mid c).
 
 The deviation is measured quadratically about the cell mean. A split between separated response values therefore retains within-cell variation, as expected when the cause does not resolve the sign. Other dispersion measures, such as the mean absolute pairwise difference, also detect spread but use a different loss geometry.
 
-The quantity called **partial-moment conditional probability** here is a normalized share of the effect's deviation resolved by its candidate cause's cells:
+The **resolved variance score** compares the remaining variation with the variation we started with.
 
 \[
-P(X \to Y)
+R(X \to Y)
 =
 \min\!\left(1,\max\!\left(0,1-
 \frac{\sum_{c\in E} n_c\,D_c(U_Y)}{D(U_Y)\sum_{c\in E} n_c}\right)\right),
 \qquad E=\{c:n_c\ge 2\},
 \]
 
-where only cells with at least two observations enter the average. The score is zero if there are fewer than three pairs, no eligible cells, or no variation in the effect. This is a resolved-deviation score, not an event probability or a calibrated probability of causation. Under independent random grouping, a nonsingleton cell's sample variance is unbiased for the global sample variance. Clipping, finite cells, and subsequent score selection still affect the sampling distribution, so the final score need not have exactly zero expectation under independence.
+Only cells with at least two observations enter the average. If there are fewer than three pairs, no such cells, or no variation in the response, the score is set to zero.
 
-The measure is zero when the effect is spread as widely inside each cell of the cause as it is overall, and it approaches one when the cause's position pins the effect down. It is not symmetric: \(P(X \to Y) \ne P(Y \to X)\) in general. For a symmetric nondegenerate driver with \(Y=X^2\), knowing \(X\) fixes \(Y\), while knowing \(Y\) leaves the sign of \(X\) unresolved. Sufficiently fine cells can reveal this asymmetry; the finite score depends on the sample and resolution. It uses no kernel bandwidth or parametric response model, but its cell resolution and inferential assumptions still matter.
+What does a score of 0.60 mean?
 
-The rank transformation puts both variables on a common coordinate scale. Direction is then assessed through resolved within-cell variation, not by comparing their numerical ranges. Empirical ranks with ties need not fill the unit interval, and range overlap alone does not identify directional influence.
+Suppose the variance of \(Y\) on the copula scale was 0.05. After grouping the observations according to \(X\), the average variance remaining within the groups is 0.02. We have resolved
+
+\[
+1-\frac{0.02}{0.05}=0.60
+\]
+
+of the original variation. This tells us how much variation the grouping accounts for. It does not give the probability that \(X\) causes \(Y\).
+
+Why should the answer depend on the direction? Consider \(Y=X^2\) with \(X\) equally likely to be positive or negative at any given nonzero magnitude. Knowing \(X\) tells us \(Y\) exactly. Knowing \(Y\) still leaves us to determine the sign of \(X\).
+
+The size of the groups matters. Even a random grouping can reduce the observed variance by chance. Since we set negative scores to zero, the positive values need not average out under independence.
 
 ---
 
 ## Asymmetric Directional Dependence
 
-Conditional probability measures how strongly the cause constrains the effect, but not whether that constraint is stronger in one direction than the other once the dependence structure is taken into account. Two variables may each constrain the other, or one may respond to the other only in extreme regions.
+We can now see how much variation is resolved in each direction. What if each variable tells us something about the other? The second part of the comparison measures the difference in dependence.
 
 To capture directional alignment, the framework uses the asymmetric dependence measure from Chapter 10 on each direction's lagged copula pairs: \(\rho_{X \to Y}\) is the dependence of \(U_{Y_t}\) on \(U_{X_{t-\tau}}\) and \(\rho_{Y \to X}\) the dependence of \(U_{X_t}\) on \(U_{Y_{t-\tau}}\). Each is built from the degree-zero and degree-one co-partial moments of its pair within the recursive partition of the candidate cause (split at gravity, Chapter 10), each cell measured against its own permutation null, so it is the lagged co-partial moment structure of this chapter measured as a dependence.
 
@@ -188,7 +200,7 @@ Define the **excess directional dependence** of \(Y\) on \(X\) as
 \Delta\rho = \rho_{X \to Y} - \rho_{Y \to X}.
 \]
 
-When \(\Delta\rho > 0\), the lagged movements of \(X\) are more closely tracked by \(Y\) than the reverse — an additional summary of directional lagged association from \(X\) to \(Y\) beyond what the conditional probability alone captures. When \(\Delta\rho \le 0\), this component contributes nothing to the \(X \to Y\) direction.
+When \(\Delta\rho>0\), \(Y\) follows the earlier movements of \(X\) more closely than \(X\) follows those of \(Y\). We add this excess to the \(X\to Y\) side of the comparison. When the difference is negative, its magnitude goes to the other side.
 
 The use of asymmetric directional dependence here — rather than Pearson correlation — is a direct consequence of Chapter 10. Copula-space variables still exhibit asymmetric tail co-movements that the Chapter 10 framework is designed to detect. Classical symmetric correlation would average away exactly the directional asymmetry that makes the causation statistic informative.
 
@@ -196,7 +208,7 @@ The use of asymmetric directional dependence here — rather than Pearson correl
 
 ## The Raw Directional Causation Statistic
 
-The two components — conditional probability and asymmetric directional dependence — are combined into a single statistic.
+We now combine the resolved variance score with the excess directional dependence.
 
 The **raw directional causation value** from \(X\) to \(Y\) is
 
@@ -205,7 +217,7 @@ The **raw directional causation value** from \(X\) to \(Y\) is
 =
 \frac{1}{2}
 \Bigl[
-P(X \to Y)
+R(X \to Y)
 +
 \max\!\bigl(\Delta\rho, 0\bigr)
 \Bigr].
@@ -262,28 +274,12 @@ Structural interpretation requires a stated design or assumptions addressing own
 
 ## Summary
 
-This chapter formalized directional causation as a three-stage construction: explicitly lagged pairs on the copula scale, partial-moment conditional probability and asymmetric directional dependence for each direction, and a bidirectional index of resolved lagged asymmetry.
+We began with two sets of pairs. In one, \(X\) leads \(Y\). In the other, \(Y\) leads \(X\).
+
+For each set of pairs we measured how much variance was resolved and how strongly the variables depended on one another. The directional causation index combines these two comparisons.
 
 The resulting statistic is nonparametric and invariant to increasing transformations of either variable, while avoiding the linear-model restrictions of classical Granger-style tests. It measures directional lagged association without conditioning on own history or third variables. Its regularization and shift null do not supply those missing conditions, and causal interpretation requires additional assumptions.
 
-For an applied macroeconomic example using `NNS.nowcast`, `NNS.caus`, noise benchmarks, and strength-of-inference summaries, see [Causal Inference Amongst Macroeconomic Variables Using NNS](https://htmlpreview.github.io/?https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.html).
+Chapter 26 returns to this distinction. An early report on industrial production may help us estimate GDP before its release. Whether an intervention that changes production would have the same effect on GDP is a separate question.
 
 The next chapter develops distribution comparison methods, providing nonparametric tools for directly comparing distributions without parametric assumptions.
-
-
-```{r invisible_marker_ch14, echo=FALSE, results='asis'}
-name <- "OVVO Labs Registrant"
-date <- Sys.Date()
-
-cat(sprintf(
-"\\begingroup
-\\color{white}
-\\centering
-\\vspace*{0.45\\textheight}
-{\\tiny Generated for: %s \\quad Date: %s}
-\\par
-\\endgroup
-",
-name, date
-))
-```

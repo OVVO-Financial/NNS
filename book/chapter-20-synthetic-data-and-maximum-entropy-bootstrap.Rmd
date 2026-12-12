@@ -262,15 +262,18 @@ lines(boots["ensemble", ]$ensemble, lwd = 3)
 lines(1:length(AirPassengers), AirPassengers, lwd = 3, col = "red")
 ```
 
-In Python, `nns_meboot` returns a dictionary with the same named elements (`replicates`, `ensemble`, ...). The `AirPassengers` series can be loaded through `statsmodels`:
+In Python, `nns_meboot` returns a dictionary with the same named elements (`replicates`, `ensemble`, ...). We use the same 144 monthly passenger counts as in R. A [copy of the series](https://github.com/OVVO-Financial/NNS-python/blob/main/examples/data/AirPassengers.csv) accompanies the Python examples.
 
 ```python
 import numpy as np
 from scipy.stats import spearmanr
-from statsmodels.datasets import get_rdataset
+import pandas as pd
 from nns import nns_meboot
 
-air = get_rdataset("AirPassengers").data["value"].to_numpy()
+url = ("https://raw.githubusercontent.com/OVVO-Financial/"
+       "NNS-python/7cc124f28fa9f0d020697c8375c51d9035b7a74f/"
+       "examples/data/AirPassengers.csv")
+air = pd.read_csv(url)["value"].to_numpy()
 
 # Generate 100 bootstrap replicates of AirPassengers
 boots = nns_meboot(air, reps=100, rho=1, xmin=0)
@@ -554,7 +557,7 @@ This chapter introduced synthetic data generation through the maximum entropy bo
 
 Key points include:
 
-- Classical bootstrap methods assume independence and may destroy temporal structure.
+- Resampling observations independently breaks their time ordering. Resampling blocks keeps the ordering within each block.
 - IID resampling reproduces observed marginal tails but concentrates path correlations near zero; dependence-targeted scenarios deliberately explore other orderings.
 - NNS draws on maximum-entropy-bootstrap ideas, with empirical-quantile interior draws, adjusted tails and explicit residual mixing; marginal preservation is not automatic.
 - Full rank alignment preserves the original residual ordering; it does not preserve every temporal dependence feature.

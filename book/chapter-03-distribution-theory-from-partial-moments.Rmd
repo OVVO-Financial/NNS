@@ -15,7 +15,7 @@ Once this relationship is recognized, several foundational objects of probabilit
 
 Recall the definitions of the lower and upper partial moments.
 
-For integer \( r \ge 0 \),
+For any positive real \(r\) with finite directional moments,
 
 \[
 L_r(t;X) = E[(t-X)_+^r]
@@ -49,7 +49,7 @@ Thus the degree-zero lower partial moment becomes
 L_0(t;X) = E[(t-X)_+^0].
 \]
 
-Observe that the expression \((t-X)_+^0\) behaves exactly like an indicator function, which is the intended degree-zero convention used throughout this chapter.
+Why specify the value at the benchmark? A shortfall of zero contributes nothing at every positive degree. But an observation exactly at \(t\) counts when we ask how often \(X\) was **at or below** \(t\).
 
 Thus
 
@@ -215,9 +215,9 @@ This interpretation is particularly useful in reliability analysis, survival ana
 
 ## Hazard Rates
 
-In survival analysis the **hazard rate** describes the instantaneous probability of failure conditional on survival.
+Suppose a machine is still running at time \(t\). At what rate are machines like it failing? The **hazard rate** measures that conditional rate per unit of time.
 
-For continuous distributions the hazard rate is defined as
+For an absolutely continuous lifetime with \(S_X(t)>0\), the hazard rate is
 
 \[
 h(t) = \frac{f(t)}{S_X(t)}
@@ -225,7 +225,7 @@ h(t) = \frac{f(t)}{S_X(t)}
 
 where \(f(t)\) is the probability density function.
 
-The density function is the derivative of the cumulative distribution function, so by Theorem 3.1
+At almost every \(t\), Theorem 3.1 gives
 
 \[
 f(t) = \frac{d}{dt}F_X(t) = \frac{d}{dt}L_0(t;X).

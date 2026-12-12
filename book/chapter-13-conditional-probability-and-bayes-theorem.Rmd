@@ -121,37 +121,45 @@ All eight conditional probabilities arising from the four-quadrant partition can
 ### Concordant lower-tail conditioning
 
 \[
+\begin{aligned}
 P(Y \le t_Y \mid X \le t_X)
-= \frac{\mathrm{CoLPM}_{0,0}(t_X,t_Y)}{L_0(t_X;\,X)}, \qquad
+&= \frac{\mathrm{CoLPM}_{0,0}(t_X,t_Y)}{L_0(t_X;\,X)}, \\
 P(X \le t_X \mid Y \le t_Y)
-= \frac{\mathrm{CoLPM}_{0,0}(t_X,t_Y)}{L_0(t_Y;\,Y)}.
+&= \frac{\mathrm{CoLPM}_{0,0}(t_X,t_Y)}{L_0(t_Y;\,Y)}.
+\end{aligned}
 \]
 
 ### Concordant upper-tail conditioning
 
 \[
+\begin{aligned}
 P(Y > t_Y \mid X > t_X)
-= \frac{\mathrm{CoUPM}_{0,0}(t_X,t_Y)}{U_0(t_X;\,X)}, \qquad
+&= \frac{\mathrm{CoUPM}_{0,0}(t_X,t_Y)}{U_0(t_X;\,X)}, \\
 P(X > t_X \mid Y > t_Y)
-= \frac{\mathrm{CoUPM}_{0,0}(t_X,t_Y)}{U_0(t_Y;\,Y)}.
+&= \frac{\mathrm{CoUPM}_{0,0}(t_X,t_Y)}{U_0(t_Y;\,Y)}.
+\end{aligned}
 \]
 
 ### Discordant conditioning
 
 \[
+\begin{aligned}
 P(Y > t_Y \mid X \le t_X)
-= \frac{\mathrm{DUPM}_{0,0}(t_X,t_Y)}{L_0(t_X;\,X)}, \qquad
+&= \frac{\mathrm{DUPM}_{0,0}(t_X,t_Y)}{L_0(t_X;\,X)}, \\
 P(Y \le t_Y \mid X > t_X)
-= \frac{\mathrm{DLPM}_{0,0}(t_X,t_Y)}{U_0(t_X;\,X)}.
+&= \frac{\mathrm{DLPM}_{0,0}(t_X,t_Y)}{U_0(t_X;\,X)}.
+\end{aligned}
 \]
 
 The reverse conditional probabilities use the same quadrant numerators:
 
 \[
+\begin{aligned}
 P(X \le t_X \mid Y > t_Y)
-= \frac{\mathrm{DUPM}_{0,0}(t_X,t_Y)}{U_0(t_Y;\,Y)}, \qquad
+&= \frac{\mathrm{DUPM}_{0,0}(t_X,t_Y)}{U_0(t_Y;\,Y)}, \\
 P(X > t_X \mid Y \le t_Y)
-= \frac{\mathrm{DLPM}_{0,0}(t_X,t_Y)}{L_0(t_Y;\,Y)}.
+&= \frac{\mathrm{DLPM}_{0,0}(t_X,t_Y)}{L_0(t_Y;\,Y)}.
+\end{aligned}
 \]
 
 Every conditional ratio requires a positive denominator.
@@ -308,7 +316,7 @@ This replaces indicator contributions with **hinge magnitudes** — continuous f
 
 ### Continuous partition of unity
 
-Degree-one co-partial moments form a continuous partition of unity over the same four-quadrant geometry as degree zero. Defining concordant and divergent degree-one quantities
+The four degree-one co-partial moments become shares when we divide each by their total. Start with the four areas
 
 \[
 C^{--}(t_X,t_Y) = E[(t_X-X)_+(t_Y-Y)_+], \quad
@@ -317,10 +325,10 @@ C^{++}(t_X,t_Y) = E[(X-t_X)_+(Y-t_Y)_+],
 
 \[
 D^{+-}(t_X,t_Y) = E[(X-t_X)_+(t_Y-Y)_+], \quad
-D^{-+}(t_X,t_Y) = E[(t_X-X)_+(Y-t_Y)_+],
+D^{-+}(t_X,t_Y) = E[(t_X-X)_+(Y-t_Y)_+].
 \]
 
-and total magnitude \(S = C^{--} + C^{++} + D^{+-} + D^{-+}\), the normalized weights
+Write their sum as \(S = C^{--} + C^{++} + D^{+-} + D^{-+}\). The four shares
 
 \[
 w^{--} = \frac{C^{--}}{S}, \quad w^{++} = \frac{C^{++}}{S}, \quad w^{+-} = \frac{D^{+-}}{S}, \quad w^{-+} = \frac{D^{-+}}{S}
@@ -331,6 +339,8 @@ satisfy \(w^{--} + w^{++} + w^{+-} + w^{-+} = 1\) with all weights non-negative 
 ### Distributional recovery
 
 The degree-zero co-lower partial moment is already complete: \(CoLPM_{0,0}(a,b) = P(X\le a, Y\le b)\) is the joint CDF, which determines the joint law (rectangle probabilities follow from its four corner values). The hinge surface is a second complete representation, and the following result shows how it recovers the joint CDF.
+
+What happens if we differentiate the lower share \(C^{--}/S\)? As we move either benchmark, the denominator changes as well. To recover the joint distribution, we return to the area itself, \(H=C^{--}\).
 
 **Theorem** (Distributional Recovery). Assume the hinge surface is finite at every finite benchmark pair; a sufficient condition is \(E[(1+|X|)(1+|Y|)]<\infty\). Let \(D^+\) denote a right derivative in the indicated benchmark. Then
 
@@ -364,7 +374,7 @@ E[\mathbf{1}\{X\le t_X\}\mathbf{1}\{Y\le t_Y\}]
 =F_{X,Y}(t_X,t_Y).
 \]
 
-The density statement follows by differentiating the CDF under the stated smoothness conditions. ∎
+The density statement follows by differentiating the CDF under the stated smoothness conditions. \(\square\)
 
 In one dimension the same argument gives \(D^+_t L_1(t;X)=F_X(t)\), and a second derivative gives the density where it exists. Because \(L_1(t;X)\) and \(U_1(t;X)\) are the expected payoffs of a put and a call struck at \(t\), this is the identity @breeden1978 used to recover state-price densities from option prices; the theorem extends it to the bivariate hinge surface.
 
@@ -379,8 +389,8 @@ See [Discrete and Continuous Bayes](https://github.com/OVVO-Financial/NNS/blob/N
 This result establishes a natural hierarchy:
 
 - **Degree 0**: Indicator-level probability partition — the four-quadrant decomposition of Sections 13.3–13.6.
-- **Degree 1**: Continuous hinge partition of unity, from which the joint CDF is recovered by differentiation: a continuous complete representation alongside the degree-zero joint CDF itself.
-- **Higher degrees**: Tail-emphasized continuous partitions that place increasing weight on extreme deviations from the benchmark. These are valuable for risk analysis in benchmark-relative tail analysis, but do not increase representational completeness beyond what degrees zero and one already provide. Once the full joint law is recovered, higher degrees refine which parts of the distribution are emphasized, not what is represented.
+- **Degree 1** gives four continuous areas. Their shares sum to one whenever the total is positive. The unscaled lower area, viewed over all benchmark pairs, recovers the joint CDF by right differentiation.
+- **Higher degrees** give greater weight to large deviations from the benchmarks, a feature we will use in studying tail risk.
 
 Thus degree zero already captures the full joint law, and degree one captures it again through a continuous hinge surface, with derivative recovery where the stated regularity conditions hold.
 

@@ -53,3 +53,10 @@ test_that("joint moments reject factor thresholds before coercion", {
   expect_equal(DPM_nD(corners, c(0, 0), 1, FALSE), .5)
   expect_equal(Co.LPM_nD(corners, corners[4, , drop = FALSE], 1, FALSE), 1)
 })
+
+test_that("a benchmark tie can contribute frequency but no area (Chapter 10)", {
+  x <- c(-3, -1, 0, 2, 3)
+  y <- c(-2, -1, 1, 4, 5)
+  expect_equal(D.UPM(0, 0, x, y, 0, 0), 1 / 5)
+  expect_equal(D.UPM(1, 1, x, y, 0, 0), 0)
+})

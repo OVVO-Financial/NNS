@@ -24,3 +24,17 @@ test_that("multi-group medians evaluate at the pooled median", {
   expect_equal(NNS.ANOVA(list(x, y), medians = TRUE, means.only = TRUE, plot = FALSE),
                c(Certainty = expected))
 })
+
+test_that("five expectiles can agree on disjoint samples (Chapter 15)", {
+  a <- c(-16, -14, -1, 1, 14, 16)
+  b <- c(-15, -15, -5, 5, 15, 15)
+  levels <- c(0.125, 0.25, 0.5, 0.75, 0.875)
+  for (sample in list(a, b)) {
+    targets <- vapply(levels, function(p) LPM.VaR(p, 1, sample), numeric(1))
+    expect_equal(targets, c(-10, -6, 0, 6, 10), tolerance = 1e-6)
+  }
+  score <- NNS.ANOVA(a, b, confidence.interval = NULL, plot = FALSE)$Certainty
+  expect_equal(score, 25 / 36, tolerance = 1e-6)
+  expect_equal(LPM(0, 3, a), 4 / 6)
+  expect_equal(LPM(0, 3, b), 3 / 6)
+})

@@ -24,7 +24,7 @@ Consider the most familiar measure of variability:
 Var(X) = E[(X-\mu)^2]
 \]
 
-The formula squares deviations from the mean and averages them. Positive and negative deviations contribute equally.
+The formula squares deviations from the mean and averages them. A positive and a negative deviation of equal magnitude contribute equally. The distribution itself can be highly asymmetric.
 
 But real systems often care deeply about **which direction a deviation occurs**.
 
@@ -32,7 +32,7 @@ A negative financial return is not equivalent to a positive return of the same m
 A forecast that underestimates demand may be far more costly than one that overestimates it.  
 A loss relative to a benchmark is not psychologically equivalent to a gain.
 
-Yet classical statistics treats these deviations identically.
+Yet variance treats deviations of equal magnitude identically.
 
 The symmetry is not inherent to the data.  
 It is imposed by the mathematical formulation.

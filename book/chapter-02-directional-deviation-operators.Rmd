@@ -123,7 +123,7 @@ Directional deviation operators formalize this benchmark-relative measurement.
 
 Once directional deviations are defined, their magnitudes can be summarized through expectations.
 
-For integer \(r \ge 0\), define the **lower partial moment**
+For any real degree \(r>0\), define the **lower partial moment**
 
 \[
 L_r(t;X) = E[(t-X)_+^r]
@@ -137,7 +137,7 @@ U_r(t;X) = E[(X-t)_+^r].
 
 These quantities measure directional deviation magnitudes relative to the benchmark. Lower partial moments were developed as measures of downside risk by @bawa1975 and @fishburn1977, generalizing the semivariance of @markowitz1959.
 
-For these expectations to be finite, it is sufficient that the corresponding directional powers are integrable (for example, \(E[|X|^r]<\infty\) for fixed \(r\)).
+A half power is just as meaningful here as a square. The deviations on each side are nonnegative. For a fixed benchmark, \(E[|X|^r]<\infty\) ensures that both averages are finite. We will use integer degrees when we put the two sides back together to recover ordinary signed moments.
 
 At \(r = 0\) the powers are read as indicators, \((t-X)_+^0 = \mathbf{1}\{X \le t\}\) and \((X-t)_+^0 = \mathbf{1}\{X > t\}\) (Chapter 3), so that \(L_0(t;X) + U_0(t;X) = 1\); read literally with \(0^0 = 1\), both would equal 1.
 

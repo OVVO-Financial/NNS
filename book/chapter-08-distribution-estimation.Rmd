@@ -125,7 +125,7 @@ Thus the empirical distribution provides a reliable estimator of the entire prob
 
 While the empirical distribution function estimates the cumulative distribution, analysts often wish to estimate the **probability density function**.
 
-For continuous distributions,
+If the distribution is absolutely continuous, then at almost every \(t\),
 
 \[
 f(t) = \frac{d}{dt}F_X(t) = \frac{d}{dt}L_0(t;X).

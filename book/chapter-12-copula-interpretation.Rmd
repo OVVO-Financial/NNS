@@ -36,7 +36,7 @@ The joint distribution of \((U,V)\) is called the **copula** of \((X,Y)\):
 C(u,v) = P(U \le u, V \le v).
 \]
 
-Sklar’s theorem states that any joint distribution can be written
+Sklar’s theorem [@sklar1959] states that any joint distribution can be written
 
 \[
 F_{X,Y}(x,y)
@@ -184,7 +184,7 @@ Substituting into the definition of the co-lower partial moment gives
 E[(t_X-Q_X(U))_+^r (t_Y-Q_Y(V))_+^s].
 \]
 
-Expressing the expectation with respect to the copula distribution yields the result. ∎
+Expressing the expectation with respect to the copula distribution yields the result. \(\square\)
 
 This representation shows that copulas describe **probability mass over directional regions**, while co-partial moments additionally weight observations by their **deviation magnitudes**.
 
@@ -197,6 +197,7 @@ The following illustration uses functions from the **NNS R package** introduced 
 Generate correlated Gaussian observations:
 
 ```r
+library(NNS)
 library(MASS)
 
 set.seed(123)
@@ -216,8 +217,9 @@ Plot the **Co-Lower Partial Moment surface** over the grid of benchmark pairs \(
 rgl::plot3d(
   z[,1],
   z[,2],
-  Co.LPM(0,x,y,z[,1],z[,2]),
-  col="red"
+  Co.LPM(degree_lpm = 0, x = x, y = y,
+         target_x = z[,1], target_y = z[,2]),
+  xlab = "x", ylab = "y", zlab = "F(x,y)", col = "red"
 )
 ```
 
@@ -225,9 +227,9 @@ rgl::plot3d(
 ![Figure 12.1. Co-LPM surface in original \((x,y)\) space (red), visualizing joint downside structure before copula transformation.](images/ch12_raw_copula.png)
 </center>
 
-In the call `Co.LPM(0, x, y, z[,1], z[,2])`, the argument order is `(degree, x, y, target.x, target.y)`. Setting `degree = 0` produces the probability-level co-lower partial moment. The paired observations supply the data and the grid `z` supplies only the benchmark pairs, so the surface is the empirical joint CDF of \((X, Y)\). Passing the grid as the data would pair every \(x\) with every \(y\) and plot the independence surface \(F_X F_Y\) whatever the dependence: at the medians it gives 0.25, against 0.36 for these data. The visualization uses `rgl::plot3d`, which produces an interactive three-dimensional plot.
+Which pairs do we count? The 100 observations in `x` and `y` stay together. The grid `z` simply tells us where to ask the question. At the two medians, 36 of the 100 observations fall below both benchmarks. If we paired every \(x\) with every \(y\), we would get \(0.50\times0.50=0.25\) regardless of how the original observations moved together.
 
-At degree 0 this surface is a probability: the share of observations jointly at or below each benchmark pair, in the original variable space.
+At degree zero we are simply counting pairs. The height of the red surface at each pair of benchmarks is the empirical joint CDF.
 
 Next transform the variables into probability space:
 
@@ -245,7 +247,7 @@ rgl::plot3d(
   z[,1],
   z[,2],
   Co.LPM(0,u_x,u_y,z[,1],z[,2]),
-  col="blue"
+  xlab = "u", ylab = "v", zlab = "C(u,v)", col = "blue"
 )
 ```
 
@@ -254,7 +256,7 @@ rgl::plot3d(
 
 </center>
 
-The resulting surface lies within the unit square \([0,1]^2\), which represents the **copula domain**.
+The two horizontal coordinates of the blue surface lie in the unit square \([0,1]^2\), which represents the **copula domain**.
 
 The transformation
 

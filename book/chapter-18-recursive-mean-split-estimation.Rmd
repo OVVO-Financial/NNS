@@ -14,15 +14,13 @@ Classical regression models estimate this relationship by specifying a functiona
 Nonparametric methods instead estimate \(f(x)\) directly from observations.
 Partition-based estimators are among the most intuitive approaches: the predictor space is divided into regions, and the conditional mean is estimated locally within each region.
 
-This chapter introduces the **recursive mean-split estimator**, the partition-based nonparametric method at the core of the NNS framework. Recursive splitting builds local regression points from the observed data. The arithmetic-mean option (`noise.reduction = "mean"`) targets the conditional mean; the package default (`noise.reduction = "off"`) uses `NNS.gravity`, a different central-tendency functional. A proof about cell means need not be a proof about gravity, medians, modes, or the complete fitted curve.
+This chapter introduces the **recursive mean-split estimator**, the partition-based nonparametric method at the core of NNS. The idea is to replace groups of observations with locally representative regression points. In the arithmetic-mean form, the response coordinate of each point estimates a conditional mean.
 
-`NNS.part` offers both **joint partitioning** and **predictor-only partitioning**. Joint splitting uses local centers of both \(X\) and \(Y\) to describe co-partial-moment quadrants; a new predictor does not reveal which response-defined quadrant it belongs to. Predictor-only splitting uses a local center of \(X\), yielding cells in predictor space. Crucially, the numeric-order regression paths in `NNS.reg` construct `NNS.part(..., type = "XONLY")` boundaries per predictor, although `order = NULL` uses response-dependent directional dependence to choose the depth. Thus data-adaptive *selection of a predictor-space partition* must be distinguished from partitioning a new observation in unobserved response space.
+There are two ways to form the groups. Joint partitioning describes the observed relationship between \(X\) and \(Y\); predictor-only partitioning creates regions to which we can assign a new observation without knowing its response. The latter supplies the regression points for numeric-order NNS regression, although the responses can help select the order.
 
-The mathematical question of consistency has two levels. First, does the NNS predictor-space partition architecture support consistent local estimation when refined appropriately? Second, do particular settings of `NNS.reg` (reducer, order, stopping behavior, interpolation, neighbor weights, and dimension reduction) realize those sufficient conditions? The answer to the first can be affirmative without an unconditional affirmative answer to the second. In particular, **`noise.reduction = "mean"` identifies the appropriate local estimator of the conditional mean; consistency also depends on the refinement sequence and the final prediction rule**.
+The earlier NNS studies [@vinod2018clusters; @viole2021] show how increasingly fine partitions can represent nonlinear functions. Under what conditions do the local estimates recover the conditional mean, rather than just reproduce the observed responses?
 
-The earlier NNS studies by @vinod2018clusters and @viole2021 emphasize three strengths of this construction: the adaptive geometry of its partial-moment partitions, the ability of sufficiently fine partitions to interpolate observed functions, and competitive finite-sample performance. Their arguments motivate the asymptotic questions developed here. Importantly, **exact interpolation of noiseless observations, statistical consistency under noisy observations, and consistency of an implemented default** are three different statements. They should not be conflated.
-
-Classical work on data-dependent partitions, especially @nobel1996, shows that using responses to select partitions does not itself prevent consistent nonparametric regression. This chapter develops a direct consistency argument for NNS-type predictor cells, connects it to the full regression-point interpolation rule, and distinguishes that *consistency-capable architecture* from particular finite-sample choices. The distinctive NNS contribution remains benchmark-relative splitting, partial-moment geometry, locally representative regression points, and their use in prediction.
+Classical work on data-dependent partitions [@nobel1996] gives us a starting point. We will establish a consistency result for the arithmetic means of predictor cells and then examine what happens when the regression points are connected.
 
 ---
 
@@ -156,28 +154,27 @@ In the current numeric-order regression code, `NNS.reg` calls `NNS.part(x, y, ty
 
 The proposition does **not** assert that the hypotheses hold automatically. An asymptotic consistency regime requires a sequence of fitted models with increasing resolution, sufficiently large local sample support, and shrinking cells at the prediction points under study. For instance, a sample-size-dependent sequence of orders can be permitted to grow while the number of occupied groups stays small relative to \(n\); whether a *particular mean- or gravity-split recursion* achieves the required diameter and occupancy bounds depends on the predictor distribution and stopping behavior. An observed finite-sample order, or a maximum-order setting alone, proves neither property.
 
-### A consistency-compatible refinement regime {#nns-refinement-regime}
+### How quickly can we split? {#nns-refinement-regime}
 
-The conditions above are not contradictory. Consider a sequence of one-dimensional, predictor-only partitions in which every split remains sufficiently balanced and each new level contracts the widths of the cells relevant to a query. If the selected depth grows as
+Each time we split an interval we reduce its width. We also reduce the number of observations available to estimate the local mean.
+
+Can we have smaller intervals and more observations per interval at the same time?
+
+Yes. We can increase the order gradually as the sample size increases.
+
+Consider one predictor on \([0,1]\) with density bounded above and bounded away from zero. Retain the sampling and boundedness assumptions of the preceding proposition. Split each interval at the arithmetic mean of its observations and use the arithmetic mean of the responses within each resulting interval.
+
+For example, let the depth of the partition be
 
 \[
-O_n=\lfloor \alpha\log_2 n\rfloor,
-\qquad 0<\alpha<1,
+k=\lfloor\log_2\log_2 n\rfloor,\qquad n\ge 2.
 \]
 
-then the *potential* number of level-\(O_n\) intervals is of order \(2^{O_n}\asymp n^\alpha\), while typical occupancies in well-balanced cells are of order \(n^{1-\alpha}\). Under regular predictor distributions and a verified balance-and-contraction property, these two trends can yield both
+With 16 observations we split twice. With 256 observations we split three times. With 65,536 observations we split four times.
 
-\[
-\operatorname{diam}(A_n(x))\to0,
-\qquad
-\frac{N_n(A_n(x))}{\log n}\to\infty.
-\]
+The order increases very slowly. As the sample grows, the widest interval shrinks to zero and the number of observations in even the smallest group tends to infinity, both in probability.
 
-For a fixed predictor dimension \(d\), analogous conditions must be checked for the **intersections** of the per-regressor partitions, not merely for each marginal interval. The number of occupied joint cells can be much larger than the number of cells of any one predictor.
-
-This is an **illustration of a suitable asymptotic tuning regime, not a claim about an already available automatic `NNS.reg` option**. In particular, one must prove or verify the behavior of the *actual mean-split recursion*, including its dependence on the predictor distribution and its stopping criteria; knowing that the requested order grows does not alone ensure balanced refinement.
-
-The proposition describes arithmetic response averages. `NNS.reg` uses additional prediction operators: linear interpolation of univariate regression points, and distance-based neighbor combinations of rows of the multivariate regression point matrix (RPM). A direct transfer to these complete predictors additionally requires that the points receiving nonnegligible weight become local to the query and that the weighted response-center errors vanish. Interpolation **between nearby, well-supported centers** is compatible with consistency; its extrapolation at the support boundary and the package's extra singleton response anchors require separate attention. In the multivariate path, a neighbor count of one may be adequate if its RPM row itself averages an increasing number of observations, but not if it is merely a noisy singleton.
+What happens to an estimate that falls **between** two regression points?
 
 ### Corollary: consistency under localized univariate interpolation {#nns-interpolation-corollary}
 
@@ -201,9 +198,13 @@ E\left[(\widehat f^{\mathrm{interp}}_n(x)-f(x))^2\right]\longrightarrow0.
 
 The boundedness qualification matters because the actual package **extrapolates** beyond the extreme centers. Extrapolation can magnify errors through unbounded slope weights; the proposition does not cover unrestricted extrapolation. Inside the predictor support, where interpolation eventually uses two well-supported nearby centers, the corollary explains why interpolation is compatible with the NNS consistency mechanism. It does **not** assert that a particular default choice of `order` produces those centers.
 
+**Why does the mean split work?** Consider either end of an interval. The observations at the other end draw the mean toward the interior. Under the density assumptions above there are enough observations at both ends to keep either of the resulting intervals from becoming arbitrarily small relative to its parent.
+
+As a result, the two regression points on either side of an interior value move closer to it, even as each represents more observations. Where the conditional mean is continuous, linear interpolation between these points gives a mean-square consistent estimate, with the prediction bounded by the response limits. Section \@ref(mean-split-calculation) gives the calculation.
+
 ### Sufficient principle for multivariate RPM prediction
 
-Chapter 22 states and proves the multivariate counterpart for the regression point matrix (Section \@ref(rpm-consistency)): an RPM prediction that convexly combines arithmetic group means is mean-square consistent at \(x\) when the groups carrying weight are local to \(x\) and their occupancies grow faster than \(\log n\). Because responses are bounded, it is enough that the groups failing these conditions receive total weight tending to zero in probability. This is a **condition on the actual weighted predictor**, not a claim that any neighbor count, `dist` option, or high-dimensional RPM automatically satisfies it. Exact nearest-distance ties and optional dimension reduction must also preserve the intended predictor locality.
+The same argument extends to weighted averages of local arithmetic means from joint predictor cells. Chapter 22 develops this extension for the regression point matrix (Section \@ref(rpm-consistency)).
 
 ### Three different limits: a complete interpretation {#nns-three-limits}
 
@@ -213,7 +214,7 @@ The original cluster-regression paper stresses that refining the partition gives
 
 The default `order = NULL` uses a response-dependent order heuristic that is **bounded above by 10** for all sample sizes (and is restricted further for samples below 100). It is a finite-sample complexity heuristic, not a sample-size-dependent asymptotic refinement schedule. The default response reducer is also gravity unless `noise.reduction = "mean"` is selected explicitly.
 
-For a numeric univariate order \(O\), `NNS.part` returns at most \(2^{O-1}\) preceding-level regression-point centers, and `NNS.reg` adds at most two predictor-range endpoints. Thus under its default order cap, the univariate `smooth = FALSE` fit has at most **513 linear segments**. A fixed number of segments cannot universally approximate an arbitrary smooth curved regression function with error tending to zero.
+How many straight lines do we have to work with? An order of \(O\) gives us at most \(2^{O-1}\) regression points from the preceding level. Adding the two endpoints of the observed range gives at most 513 line segments when the order is limited to 10 and smoothing is off. Allowing one additional segment at either end for extrapolation brings the upper bound to 515 over \([0,1]\).
 
 To see this exactly, suppose \(X\sim\mathrm{Uniform}[0,1]\) and \(Y=X^2\), with no observation noise. On any interval of length \(h\), the best integrated squared error of **any affine approximation** to \(x^2\) is \(h^5/180\). Dividing \([0,1]\) into at most \(K\) piecewise-affine segments and applying convexity gives
 
@@ -222,10 +223,10 @@ To see this exactly, suppose \(X\sim\mathrm{Uniform}[0,1]\) and \(Y=X^2\), with 
 \ge \frac{1}{180K^4}.
 \]
 
-Under the stated univariate defaults, \(K\le513\), so the right-hand side is at least
+Under the stated univariate defaults, \(K\le515\), so the right-hand side is at least
 
 \[
-\frac{1}{180\cdot 513^4}>0.
+\frac{1}{180\cdot 515^4}>0.
 \]
 
 This is a tiny but strictly positive bound independent of sample size. It establishes that a **bounded-order, ordinary piecewise-linear `NNS.reg` configuration cannot be universally integrated-mean-square consistent**, even in this noiseless example. This does not preclude consistent estimation for special regression functions, such as affine functions, or for a different refinement regime.
@@ -290,30 +291,22 @@ To claim mean-square consistency for a specified *full* NNS prediction procedure
 
 The first and fifth conditions are structural advantages of the mean-reducer NNS architecture. The middle conditions concern the selected tuning sequence and the exact predictor produced. A particular numerical `order`, `n.best`, or `smooth` choice should not be described as an asymptotic guarantee unless these properties have been established for it.
 
-**Conclusion.** The predictor-only NNS architecture belongs to a consistency-capable class of data-driven partition estimators, including rules that select their order using responses. The distinction is not "NNS is inconsistent" versus "NNS is consistent": mathematical consistency is attainable for the **mean-reducer partition estimator** under an appropriate refinement regime; the complete `NNS.reg` predictor and its default configuration require additional, separately stated conditions. The NNS regression-specific theorem of @nobel1996 is the natural framework in which to make this distinction.
+**Conclusion.** We have seen one sequence of mean splits that satisfies all five requirements for an interior point. A fixed order can leave too much curvature unresolved, while fitting every observation can preserve too much noise. The useful middle ground allows the neighborhood to shrink while the number of observations in it grows. For the more general theory of data-dependent partitions, see @nobel1996.
 
 
 ### Relationship to *Nonparametric Regression Using Clusters*
 
-The 2018 *Computational Economics* article by @vinod2018clusters, published online in June 2017, gives the historical construction of NNS regression using hierarchical partial-moment quadrants and regression points linked by straight segments. In the paper's Figures 1 and 2, progressively larger orders represent a sine curve increasingly finely; the paper also highlights the estimator's accessible segment slopes and its contrasting joint \((X,Y)\) and predictor-only partitioning modes. These constructions remain central to the NNS approach.
+The original cluster-regression study [@vinod2018clusters] represents a sine curve by connecting local regression points at successive orders. The increasing resolution makes it possible to recover finer features of the curve, while lower orders allow observations within a group to offset one another's noise. The segment slopes also provide a direct estimate of the rate of change of the fitted function.
 
-Its **Remark 1** describes the perfect limiting fit: as the order grows, observations can become their own regression points and the resulting line segments pass through the observed data. The noiseless interpolation theorem in the preceding subsection makes that idea precise for a continuous function sampled increasingly densely. With noise, interpolation of \((X_i,Y_i)\) is still a valid *in-sample interpolation property*, but is not automatically approximation of the latent conditional mean \(E[Y\mid X=x]\). The paper itself cautions against excessive order in noisy regressions and describes dependence-driven order reduction as a practical response to that problem.
-
-The article also emphasizes that combining partition-specific means and variances preserves the corresponding global moments when aggregated with their appropriate weights. This is an exact moment-decomposition feature, linked to partial moments, and one of NNS's motivations. It is distinct from *statistical sufficiency* in the likelihood-based sense and does not replace the bias-and-variance conditions required for a nonparametric consistency proof. Likewise, near-perfect slope estimates in the paper's finite-sample experiments are valuable empirical evidence; a theorem asserting consistency of estimated **derivatives** would additionally require differentiability, suitable segment-width control, and tighter suppression of response noise than is needed for estimating the regression function itself.
-
-The paper compares historical NNS and `np` implementations across experiments with \(n=30,50,100,200,300\), and supplies finite-sample accuracy and computational comparisons. These findings support the proposed mechanism and performance within the tested designs, but finitely many sample sizes do not prove an \(n\to\infty\) assertion. The present chapter does not revise or negate those experiments. Instead, it separates **the observed approximation and forecasting behavior** from the mathematical assumptions that guarantee asymptotic recovery of a conditional mean.
-
-The source also describes a historical joint-quadrant default. The **current** numeric regression implementation builds univariate predictor-only regression-point partitions; standalone `NNS.part` still exposes joint and `XONLY` modes. The two software contexts should not be treated as the same code path merely because both use the phrase "NNS partitioning".
+The study illustrates another useful feature of the construction: appropriately weighted group summaries recover global means and variances. The same partial-moment decomposition that describes a distribution therefore supplies the local representatives used in estimation.
 
 ### Relationship to the earlier partitional-estimation study
 
-@viole2021, *Partitional Estimation Using Partial Moments*, identifies iterative NNS means as a data-driven partitioning device, interprets the partition scale as an adaptive bandwidth, and evaluates the resulting method against several nonparametric competitors. These connections motivate the present chapter: the partition geometry is not externally fixed, and progressive subdivision offers local representatives without prespecifying a functional form. The earlier article also states that NNS local linear segments produce a consistent estimator of the regression function under bounded, symmetric, finite-support conditions. That claim is most accurately interpreted as a **conditional asymptotic possibility**, not as a consequence of those distributional descriptors alone. Shrinking predictor neighborhoods, sufficient effective observations, appropriate partition complexity, and locality of the final interpolation are substantive requirements. Symmetry is neither necessary for the mean-reducer theorem above nor a substitute for refinement and occupancy.
+The partitional-estimation study [@viole2021] interprets recursive local means as an adaptive bandwidth mechanism and demonstrates the approach through finite-sample comparisons. Its geometric insight motivates Chapter 19. For the conditional-mean theory here, the important addition is a refinement regime in which local means become more reliable as their regions become smaller.
 
-The works cited in the earlier paper address related but distinguishable estimator classes. @cattaneo2020 develop bias, integrated mean-squared-error, and inference theory for partitioning-based least-squares **series estimators**, including splines, wavelets, and piecewise polynomials. Their principal formulation focuses on nonrandom partitions with quasi-uniformity and local-basis assumptions; their discussion notes that data-dependent partitioning can be addressed through sample splitting, while a general response-adaptive analysis was deferred. Their results therefore supply a conceptual and methodological connection, **not a direct proof** for the response-selected mean-split/linear-interpolation implementation of `NNS.reg`. @nobel1996 directly treats regression histograms with training-response-dependent partitions; the elementary rectangular-cell proposition and interpolation corollary above then make the NNS-specific transition explicit.
+Related work on partitioning-based series estimators [@cattaneo2020] develops bias, mean-squared-error and inference theory for local bases. Nobel's theory [@nobel1996] directly addresses regression histograms whose partitions are selected from the training sample, including its responses. The propositions above connect this latter theory to the NNS mean-split construction and its interpolation step.
 
-The numerical comparisons in @viole2021 also have a different evidentiary role. They report **finite-sample MSE for the historical `NNS.stack` workflow** (NNS v0.5.1) on simulated training predictor locations, not a sample-size limit for the present `NNS.reg(..., noise.reduction = "mean")` configuration. The simulation code specifies a structural signal `g(x)` plus `rnorm(n) + runif(n)`, whereas the reported MSE is computed against `g(x)`. Because `runif(n)` has expectation 0.5, the true conditional mean for that design is `g(x) + 0.5`, not `g(x)`; thus its reported metric measures recovery of the unshifted structural component, not conditional-mean risk. Re-centering the uniform term or using `g(x) + 0.5` as the benchmark would align that simulation with the conditional-mean estimand of this chapter. The paper's prose also describes 100 simulation iterations while its appendix uses 300; a reported Model 2 p-value of 0.0033 should be reconciled with a statement of no statistically significant difference. These are interpretation and reporting distinctions, not counterexamples to the observed finite-sample comparisons.
-
-Finally, the earlier paper describes a historical rule stopping subdivision when a subset becomes small; the current implementation has distinct `NNS.part` and `NNS.reg` controls, including a bounded dependence-selected default order and the predictor-only regression-point construction. Neither an historical fixed stopping threshold nor the current default order is by itself a diverging-support, shrinking-diameter asymptotic sequence. The consistency theorem in this chapter specifies what must hold for **the natural mean-reducer architecture**, without retroactively attributing a proved universal asymptotic guarantee to any software version.
+In interpreting simulated comparisons, the target matters: when a signal \(g(x)\) is perturbed by independent noise with a nonzero mean, the conditional mean is the signal plus that mean. Recovery of the unshifted signal and estimation of the conditional mean are then different objectives.
 
 ---
 
@@ -507,7 +500,7 @@ for i in range(1, 5):
 ![Figure 18.2. `NNS.part(..., type = "XONLY")` predictor-only mean partitioning across recursive splits.](images/ch18_part_2.png)
 </center>
 
-The figures can be regenerated from the repository root with `Rscript book/scripts/render_foundation_figures.R`.
+The [R illustration](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/render_foundation_figures.R) shows both partitions.
 
 ---
 
@@ -578,27 +571,7 @@ The resulting partition is data-dependent rather than an externally imposed grid
 
 ## Multivariate Predictors
 
-For \(X_i\in\mathbb R^d\), the implementation first constructs a partition for each regressor and then combines their memberships. Chapter 22 describes the full prediction procedure.
-
-### Per-regressor boundaries and joint memberships
-
-For each predictor \(j\), its partition against the response produces \(K_j\) cell labels. These boundaries are constructed one regressor at a time, which simplifies partition construction and permits different orders by regressor. Each observation then receives a **joint identifier** formed from all its per-regressor labels.
-
-The resulting groups are occupied intersections of these partitions. Their count \(K\) satisfies
-
-\[
-K\le\min\left(n,\prod_{j=1}^{d}K_j\right),
-\]
-
-not \(\sum_jK_j\). Factorwise construction does not prevent many intersections from containing only one observation.
-
-### Regression point matrix
-
-Each occupied joint group contributes one row to the **regression point matrix (RPM)**. Its columns contain the selected center of each predictor and of the response; arithmetic means are obtained with the mean reducer. Prediction selects nearby rows across the predictor columns and combines their response centers using the configured distance and neighbor rules.
-
-When many observations share each group, the RPM compresses the sample and local averaging can reduce response noise. When the groups are singletons, the RPM can have \(n\) rows and provide no averaging-based denoising. The number and occupancy of the joint groups therefore matter alongside the per-regressor orders.
-
-The architecture offers a useful way to construct local representatives and tune resolution. For fixed predictor dimension, the occupied intersections remain within a family of axis-aligned rectangles, permitting the response-adaptive cell-mean theorem above. That does not by itself guarantee that every selected joint group has increasing occupancy, that the RPM neighbor rule remains local, removal of the curse of dimensionality, or universal superiority over raw-observation nearest neighbors. Performance beyond the consistency conditions is an empirical question for a stated data-generating setting and comparison protocol.
+With several predictors, we can construct the partitions one coordinate at a time. Combining the resulting group identifiers gives the occupied intersections of those partitions. Each intersection supplies one row of a **regression point matrix (RPM)** containing local predictor and response centers. Chapter 22 develops the construction and the prediction rule for this matrix.
 
 ---
 
@@ -652,9 +625,7 @@ The regression points can be connected by **linear segments** to produce a conti
 
 ## Refinement and Interpolation
 
-The theory above does not prescribe one universal numeric `order`. It specifies an **asymptotic design objective**: as the sample grows, resolution must increase in a way that shrinks the prediction neighborhoods while preserving enough observations for local averaging. An increase in order is not sufficient if it creates noisy singleton centers. Conversely, a fixed order is not sufficient if its intervals retain nonvanishing width.
-
-For research and reproducible empirical comparisons, it is useful to hold the reducer fixed while deliberately comparing several orders:
+We can see how refinement changes the representation of a cubic by keeping the reducer fixed and varying the order:
 
 ```r
 x <- seq(-5, 5, 0.05)
@@ -668,7 +639,7 @@ fits <- lapply(2:5, function(k) {
 })
 ```
 
-This code illustrates **finite-sample refinement**, not an empirical proof of asymptotic consistency. For stochastic observations, model comparison should examine held-out prediction error and the occupancies and widths of the underlying regression-point cells. The `NNS.reg` interface does not expose the `obs.req` control used internally in its ordinary univariate regression-point builder, so a theoretical minimum-occupancy sequence should not be described as an already implemented default option.
+The increasing orders allow us to trace more of the curvature. With noisy data, the same exercise can be evaluated at held-out predictor values.
 
 In an ideal predictor-only mean-split recursion with finitely many distinct predictor values, continued nontrivial splitting can eventually isolate each distinct value. With an interpolating prediction rule and no conflicting responses at tied predictors, this permits
 
@@ -680,35 +651,13 @@ It is a conditional interpolation property, not a guarantee for every numeric or
 
 Joint partitioning may separate tied predictors by their responses, but converting those points into a function still requires resolving the duplicated predictors. An in-sample \(R^2\) of 1 also requires nonzero response variation for that statistic to be defined.
 
-Exact interpolation is shared with several other methods, including suitable kernels and polynomial interpolation. It says nothing by itself about predictive accuracy for new observations. In particular, isolating every distinct noisy observation can preserve positive prediction variance even as the sample size increases; the consistency section supplies an explicit example. Order, occupancy, reducer, and prediction rules should be evaluated together, preferably with validation appropriate to the sampling design.
+As the earlier examples show (Section \@ref(nns-three-limits)), the useful degree of refinement depends on whether the objective is to reconstruct observed points or estimate the relationship beneath their noise.
 
 ---
 
 ## Properties of the Recursive Mean-Split Estimator
 
-### A connection to partition-estimation theory
-
-The data-adaptive cell-mean proposition above demonstrates that shrinking predictor-space rectangles, sufficiently growing local counts, and bounded responses yield pointwise mean-square consistency even when the **selected order depends on the responses**. @nobel1996 establishes a more general integrated consistency theorem for data-dependent histogram regression. These are properties of properly refined mean-reducer partitions, not automatic properties of a fixed default order or the complete interpolation and RPM prediction rules.
-
-### Nonparametric flexibility
-
-The method imposes no fixed parametric form on the relationship between \(X\) and \(Y\). Local representatives can describe nonlinear features of the observed sample.
-
-### Grounding in partial moments
-
-With arithmetic means, the split benchmarks balance first-order upper and lower partial moments within each region. Alternative reducers change both the represented center and potentially the statistical estimand: gravity, median, and mode should not be labeled universally consistent for the **conditional mean** without additional distributional conditions.
-
-### Data-dependent geometry
-
-Predictor-only boundaries depend on the predictor distribution. Joint boundaries also depend on responses, and dependence-selected orders can vary across regressors. Neither mechanism is a local curvature-optimization rule.
-
-### Implicit smoothing
-
-The order and occupancy controls determine how finely the data are represented. Chapter 19 interprets predictor-cell diameter as a **dynamic bandwidth**, while distinguishing it from the additional smoothing induced by interpolation and neighbor combinations.
-
-### Interpolation when supported by the data and settings
-
-Distinct predictor centers can be joined by line segments. Fine partitions may allow interpolation of the sample, but tied predictors with different responses, stopping controls, and smoothing options limit that property. Coarse-to-fine refinement provides a useful family of fits without a universal finite-order perfect-fit assertion.
+The local benchmarks balance first-order partial moments when arithmetic means are used. As the benchmarks are recalculated within each group, the regions adapt to the data. Their changing widths supply a local smoothing scale, which we explore in the next chapter.
 
 ---
 
@@ -743,16 +692,8 @@ Mean-split partitions depend on sample geometry; predictor-only boundaries adapt
 
 ## Summary
 
-Recursive mean-split estimation connects directional benchmarks to local data representation.
+Recursive mean-split estimation turns directional benchmarks into local representatives of the data. Joint partitions describe the observed relationship; predictor-only partitions provide the basis for predicting a response.
 
-- With the mean reducer, split centers balance first-order partial moments within each region. The default gravity reducer represents a different central-tendency functional and is not, for arbitrary conditional response laws, a mean estimator.
-- Joint \((X,Y)\) partitioning describes directional joint geometry; predictor-only partitioning defines neighborhoods usable without a new response.
-- Data-dependent NNS predictor-space cell means admit a consistency result **even when response values select the order**: fixed-dimensional rectangular cells, shrinking local diameters, and occupancy growing faster than \(\log n\) suffice under bounded responses and pointwise continuity. @nobel1996 supplies a more general strong integrated \(L^2\) result. Fixed occupancy controls and bounded default orders do not establish these asymptotic conditions.
-- Numeric order controls refinement but does not guarantee interpolation. Tied predictors with conflicting responses cannot all be fitted by a single-valued function.
-- Multivariate prediction combines per-regressor memberships into occupied joint groups. The RPM can compress and average the sample, but its row count can reach \(n\).
-- Local linear interpolation of two well-supported, shrinking NNS regression-point neighborhoods preserves conditional-mean consistency; similarly, properly localized, nonnegative RPM weighting can preserve it in fixed dimension. These are **additional sufficient conditions** on the complete prediction step, not unconditional statements about every `NNS.reg` fit.
-- Noiseless maximum-order interpolation has a rigorous uniform-approximation limit when the design mesh vanishes and the target function is continuous; with nonzero observation noise, exact interpolation can retain nonvanishing risk.
-- A bounded default order yields an upper bound on the number of linear segments, and therefore cannot be universally consistent for curved regression functions under `smooth = FALSE`; even `noise.reduction = "mean"` does not remove this resolution limit or repair excessive refinement.
-- The 2018 cluster-regression and 2021 partitional-estimation papers supply the construction, motivation, and finite-sample evidence. They should be read together with the explicit data-dependent consistency requirements rather than as substitute proofs of them.
+The consistency result explains why a growing sample allows progressively finer representation without sacrificing the reliability of the local arithmetic means. The regression points then make those means available for interpolation and multivariate prediction.
 
 Chapter 19 develops the dynamic-bandwidth interpretation. Chapter 22 describes multivariate prediction and the practical consequences of joint-group occupancy.

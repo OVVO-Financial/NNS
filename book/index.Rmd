@@ -12,6 +12,22 @@ nocite: |
   @fan1996, @gyorfi2002, @rockafellar2000, @stone1961, @vinod2013, @vinod2018segments, @viole2012correlation, @viole2016, @viole2025
 header-includes:
   - \usepackage{xcolor}
+  - |
+    % The captions already carry their figure numbers in the web and print text.
+    \usepackage{caption}
+    \captionsetup[figure]{labelformat=empty}
+    % Keep running titles clear of the page number on the print edition.
+    \newlength{\nnsheadwidth}
+    \newcommand{\nnshead}[3]{%
+      \settowidth{\nnsheadwidth}{\small\slshape #2\enspace #3}%
+      \ifdim\nnsheadwidth>.91\textwidth
+        #1{\small #2}%
+      \else
+        #1{\small #2\enspace #3}%
+      \fi}
+    \newcommand{\nnsleft}[1]{\markboth{#1}{}}
+    \renewcommand{\chaptermark}[1]{\nnshead{\nnsleft}{\chaptername~\thechapter}{#1}}
+    \renewcommand{\sectionmark}[1]{\nnshead{\markright}{\thesection}{#1}}
 ---
 
 # Preface {-}
@@ -65,11 +81,11 @@ The examples repository is intended for hands-on implementation, not as a substi
 
 ## About the Formal Proofs {-}
 
-Mathematical claims from this book and from the package help pages are formalized in Lean 4. See [`lean/README.md`](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md) in the package repository. Its claim index lists each formalized claim with the Lean theorem that proves it, the proof status, and a link to the passage it formalizes.
+Many of the identities developed in this book have also been proved formally in Lean 4. Section \@ref(key-identities) links several familiar results to their proofs. The [complete index](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md#claim-index) includes results from the book and the NNS package help pages, together with the conditions under which each holds.
 
 ## About the Python Code {-}
 
-The NNS framework is also available as a Python package. Throughout the book, each R example is complemented by an equivalent Python workflow so that readers can follow the material in either language. The Python blocks show the functional calls only; outputs and figures are shown once through the R examples and are not reprinted.
+Readers who prefer Python can follow the examples alongside the R illustrations. We show the figures and numerical results once, with the R examples.
 
 The distribution package is **`ovvo-nns`** and the import package is **`nns`**:
 

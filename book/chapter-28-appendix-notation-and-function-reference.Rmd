@@ -55,10 +55,10 @@ The R name is the canonical reference used throughout the book; the Python name 
 | $x^+$ | $\max(x,0)$ | Positive-part operator | `pmax(x, 0)` |
 | $(X-t)^+$ | $\max(X-t,0)$ | Deviation above benchmark $t$ | internal to `UPM(...)` |
 | $(t-X)^+$ | $\max(t-X,0)$ | Deviation below benchmark $t$ | internal to `LPM(...)` |
-| $L_r(t;X)$ | $E[(t-X)_+^r]$ | Lower partial moment, degree $r$ | `LPM(r, t, X)` |
-| $U_r(t;X)$ | $E[(X-t)_+^r]$ | Upper partial moment, degree $r$ | `UPM(r, t, X)` |
+| $L_r(t;X)$ | $E[(t-X)_+^r]$ | Lower partial moment for $r>0$. At zero use $P(X\le t)$. | `LPM(r, t, X)` |
+| $U_r(t;X)$ | $E[(X-t)_+^r]$ | Upper partial moment for $r>0$. At zero use $P(X>t)$. | `UPM(r, t, X)` |
 | $L_r/(L_r+U_r)$ | Degree-$r$ lower ratio | Frequency at or below $t$ at degree zero. Lower severity share otherwise. | `LPM.ratio(r, t, X)` |
-| $U_r/(L_r+U_r)$ | Degree-$r$ upper ratio | Frequency above $t$ at degree zero; upper severity share otherwise | `UPM.ratio(r, t, X)` |
+| $U_r/(L_r+U_r)$ | Degree-$r$ upper ratio | Frequency above $t$ at degree zero. Upper severity share otherwise. | `UPM.ratio(r, t, X)` |
 
 ```{=latex}
 \vskip 0pt plus 10\baselineskip \penalty-250 \vskip 0pt plus -10\baselineskip
@@ -66,12 +66,16 @@ The R name is the canonical reference used throughout the book; the Python name 
 
 ### Key identities and where they are proved {#key-identities}
 
+The claim numbers link to the corresponding formal proofs. For sample calculations, give each observation equal weight.
+
 | Identity | Proved in | In R |
 |:------------------|:----------|:----------------------|
-| $F_X(t) = L_0(t;X)$ | Theorem 3.1 | `LPM(0, t, x)` matches `ecdf(x)(t)` |
-| $E[(X-t)^r] = U_r(t;X) + (-1)^r L_r(t;X)$, integer $r \ge 1$ | Section \@ref(moments-decomposition) | `UPM(r, t, x) + (-1)^r * LPM(r, t, x)` matches `mean((x - t)^r)` |
-| $E[X] = U_1(0;X) - L_1(0;X)$ | Section \@ref(moments-mean) | `UPM(1, 0, x) - LPM(1, 0, x)` matches `mean(x)` |
-| $Var(X) = U_2(\mu;X) + L_2(\mu;X)$ | Section \@ref(moments-variance) | `UPM(2, mean(x), x) + LPM(2, mean(x), x)` is the population variance; Chapter 2 gives the factor for `var(x)` |
+| $F_X(t) = L_0(t;X)$ | Theorem 3.1 · [C033](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L126) | `LPM(0, t, x)` matches `ecdf(x)(t)` |
+| $E[(X-t)^r] = U_r(t;X) + (-1)^r L_r(t;X)$, integer $r \ge 1$ | Section \@ref(moments-decomposition) · [C021](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L97) | `UPM(r, t, x) + (-1)^r * LPM(r, t, x)` matches `mean((x - t)^r)` |
+| $E[X] = U_1(0;X) - L_1(0;X)$ | Section \@ref(moments-mean) · [C022](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L102) | `UPM(1, 0, x) - LPM(1, 0, x)` matches `mean(x)` |
+| $Var(X) = U_2(\mu;X) + L_2(\mu;X)$ | Section \@ref(moments-variance) · [C023](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/ClaimsA/A2_MeasureI.lean#L105) | `UPM(2, mean(x), x) + LPM(2, mean(x), x)` is the population variance; Chapter 2 gives the factor for `var(x)` |
+
+The [Lean index](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md#claim-index) covers both the book and the package help pages. For the five benchmarks in Chapter 15, the exact calculation uses expectiles. [C303](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/NNSProofs/GapClaimsNew.lean#L160) shows how closely the computed area ratios agree with their intended values, up to the numerical tolerance.
 
 ## Co-partial moments, dependence, and causation
 
@@ -123,7 +127,7 @@ To maintain continuity with Chapter 23's directional decision-region framing, th
 | Upper-tail quantile threshold | Right-tail risk/opportunity cutoff | `UPM.VaR(alpha, degree, x)` *(degree-dependent)* | Chapter 16 | Upper-tail analog to `LPM.VaR` for asymmetric interval construction. |
 | Classical ANOVA (mean-comparison test) | Group-level location comparison | `NNS.ANOVA(...)` *(degree-dependent CDF benchmarking)* | Chapter 15 | Agreement certainty is benchmarked through directional CDF-style deviations. |
 | Linear Granger-style directional inference | Lead-lag direction under linear structure | `NNS.caus(x, y)` | Chapter 14 | Measures directional lagged association; does not by itself identify a structural cause or condition on own-history dynamics. |
-| Copula / Joint Tail Dependency | Joint probability of concurrent outcomes | `Co.LPM(degree_lpm, x, y, target_x, target_y)` / `Co.UPM(degree_upm, x, y, target_x, target_y)` | Chapters 10 and 13 | Degree zero counts joint events; positive degrees measure joint directional magnitudes, with the requisite finite moments. |
+| Copula / Joint Tail Dependency | Joint probability of concurrent outcomes | `Co.LPM(degree_lpm, x, y, target_x, target_y, degree_y = NULL)` / `Co.UPM(degree_upm, x, y, target_x, target_y)` | Chapters 10 and 13 | Degree zero counts joint events; positive degrees measure joint directional magnitudes, with the requisite finite moments. |
 | Mean-variance interval heuristics | Uncertainty bands under Gaussian assumptions | `LPM.VaR(...)` + `UPM.VaR(...)` *(degree-dependent bounds)* | Chapter 17 | Constructs directional thresholds without selecting a normal family; coverage requires a separate sampling and calibration argument. |
 
 
@@ -132,36 +136,41 @@ To maintain continuity with Chapter 23's directional decision-region framing, th
 | Symbol | Definition / role | R function | Reference chapter |
 |---|---|---|---|
 | $\hat m_{NNS}(x)$ | NNS fitted location; the mean reducer targets conditional means under the stated conditions | `NNS.reg(x, y)` | Chapter 22 |
-| Global residual distribution | Pooled in-sample residuals, not a local conditional error law | via `NNS.reg(...)$Fitted.xy$residuals` outputs | Chapter 22 |
-| Residual band at $x_0$ | Fitted location plus global residual-quantile offsets | `NNS.reg(..., point.est = x0, confidence.interval = ...)` | Chapter 17 |
+| Global residual distribution | Residuals pooled across all fitted observations | `residuals` in the `Fitted.xy` table | Chapter 22 |
+| Residual band at $x_0$ | Add the quantiles of the pooled residuals to the fitted value | `NNS.reg` with `point.est` and `confidence.interval` | Chapter 17 |
 | Regime-specific directional dependence | Time-local / state-local dependence | `NNS.dep(...)` on rolling/segmented windows | Chapter 10 |
 
-## Technical Note: Adaptive Order and Consistency Conditions
+## The Mean Split in Chapter 18 {#mean-split-calculation}
 
-Chapter 18 gives a conditional consistency argument for cell means under an
-appropriate sampling and partition design. Its assumptions include shrinking
-cell diameters, diverging local occupancy, control of conditional variation,
-and appropriate locality of any subsequent interpolation or averaging.
-Response-adaptive partition selection requires its own conditions; a proof for
-predictor-only partitions cannot simply be reused after selection on outcomes.
+How close to the end of an interval can the sample mean fall?
 
-The current default order heuristic is bounded. A fixed minimum cell size does
-not establish diverging occupancy, and a bound on depth does not establish
-shrinking diameter as the sample grows. The default implementation therefore
-does not inherit a universal consistency theorem or an oracle convergence rate
-from the abstract construction. Such claims require a specified sequence of
-depths/neighbour counts and a proof that the actual estimator satisfies the
-conditions. Other location reducers, including gravity, need analysis for their
-own targets rather than an automatic conditional-mean claim.
+In the example of Section \@ref(nns-refinement-regime), let \(a>0\) and \(b<\infty\) be lower and upper bounds on the predictor density on \([0,1]\). Observations are independent draws from the same distribution and \(|Y|\le M\). We split at the arithmetic mean of the predictor values and take the arithmetic mean of the responses in each interval.
 
-## Validation and compatibility choices
+Let \(w\) be the width of an interval and put \(\epsilon_n=\sqrt{\log(n)/n}\). With probability at least \(1-2/n^2\), the empirical CDF is within \(\epsilon_n\) of the population CDF everywhere by the Dvoretzky–Kiefer–Wolfowitz inequality [@massart1990]. On that event the observed fraction in **any** interval differs from its population mass by at most \(2\epsilon_n\). This includes intervals selected from the observations themselves.
+
+Whenever \(w\ge16\epsilon_n/a\), each outer quarter contains at least \(aw/4-2\epsilon_n\ge aw/8\) of the full sample. The whole interval contains at most \(bw+2\epsilon_n\le2bw\). At least \(a/(16b)\) of the observations in the interval therefore lie in each outer quarter. The far quarter alone pulls the mean at least \(3aw/(64b)\) from either end.
+
+Put \(c=a/(32b)\). Each child has width between \(cw\) and \((1-c)w\). At depth \(k\) this gives the following bounds.
+
+\[
+\text{largest width}\le (1-c)^k,\qquad
+\text{smallest count}\ge n(ac^k-2\epsilon_n).
+\]
+
+For \(k=\lfloor\log_2\log_2 n\rfloor\), \(c^{k+1}/\epsilon_n\to\infty\). In fact this also holds for \(k=\lfloor\eta\log_2 n\rfloor\) whenever \(0<\eta<1/(2\log_2(1/c))\). Starting with width one, the lower bound \(c^j\) at depth \(j\) therefore keeps every required split above the width threshold for large \(n\). The largest width tends to zero and the smallest count grows faster than \(\log n\).
+
+At a fixed interior point of continuity of the regression function, the two bracketing centers eventually come from the interval containing the point or its immediate neighbors. All their observations lie within twice the largest width. The two endpoints of the sample range then lie beyond the bracketing centers. Clipping the prediction to the known response bounds \([-M,M]\) handles the exceptional samples. Section \@ref(nns-interpolation-corollary) now gives mean-square consistency. \(\square\)
+
+In `NNS.reg` the regression points come from the preceding level, so depth \(k\) corresponds to order \(k+1\). This calculation uses one predictor, arithmetic means, linear interpolation and a final restriction to \([-M,M]\). It applies in exact arithmetic to the increasing orders specified above. The automatic order stays bounded.
+
+## Choices in Estimation and Forecasting {#validation-and-compatibility-choices}
 
 | Function | Current choice | Interpretation |
 |---|---|---|
 | `NNS.reg`, `NNS.stack` | `type = "REG"` | Explicit numeric regression, including two-valued responses; predictions are not restricted to class labels. |
-| `NNS.ARMA.optim` | `bias.correction = "none"` (default) or `"split"` | No shift by default; split estimates the shift earlier and accepts it later within internal validation. Outer evaluation is still needed. |
-| `NNS.VAR` | `validation = "pipeline"` or `"observed"` | Pipeline predicts the held-out feature rows from the earlier origin; observed is the conditional-regression compatibility mode. |
-| `NNS.seas` | `dispersion = "auto"` or `"absolute"` | Auto preserves the historical sign-based CV/Gini choice; absolute supports translation-invariant interval-scale comparisons. |
+| `NNS.ARMA.optim` | `bias.correction = "none"` (default) or `"split"` | Estimate a shift from the first half of the errors and use it only if it helps in the second half. The default leaves the forecast unchanged. |
+| `NNS.VAR` | `validation = "pipeline"` or `"observed"` | Use forecasts of the other variables, or estimate the response given their observed values. |
+| `NNS.seas` | `dispersion = "auto"` or `"absolute"` | Use relative dispersion when the series stays on one side of zero, or compare absolute dispersion throughout. |
 | `NNS.meboot` | `expand.sd` and `expand.residual.sd` | Level and residual expansion are separate; `force.clt` uses an iid mean-scale reference. |
 | `NNS.FSD` | `type = "continuous"` | Numerical area order is retained and returns `OMEGA` result labels. |
 

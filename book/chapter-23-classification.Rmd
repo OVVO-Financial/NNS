@@ -6,16 +6,9 @@ This chapter turns to **classification**.
 
 In classification problems, the response is not a number to be predicted directly, but a **category to be assigned**. The task is to determine, from observed predictor variables, which class label is most appropriate for a new observation.
 
-Classical classification methods such as **logistic regression**, **linear discriminant analysis**, **support vector machines**, and **random forests** are widely used and often effective. But they inherit many of the structural limitations discussed throughout this book:
+How would we separate a group of points inside a circle from those outside it? A straight line will leave some points on the wrong side. If we already know the shape, adding squared distances to a logistic regression may solve the problem. A kernel method or a random forest can also learn a curved boundary.
 
-- linearity assumptions,
-- symmetric treatment of deviations,
-- tuning dependence,
-- and difficulty adapting to nonlinear, asymmetric, or benchmark-relative class structure.
-
-The directional framework offers a different perspective.
-
-Rather than beginning with a global separating equation or a fixed geometric margin, NNS classification begins with **recursive benchmark-relative partitioning of the predictor space**. Classification then proceeds by assigning class labels according to the local structure of the resulting partitions.
+What if we have no particular shape in mind? NNS begins by partitioning the predictor space around local benchmarks. Within each region we ask which classes occur, and how often.
 
 The central idea is simple:
 
@@ -75,11 +68,11 @@ So the statistical primitive does not change. Only the form of the response chan
 
 ## Why Classical Classification Methods Can Fail
 
-Classical classification methods often perform well when class boundaries are smooth, approximately linear, and well separated. But many real datasets are not.
+Different classifiers make different choices about how to draw a boundary. The consequences are easiest to see in two dimensions.
 
 ### Linear decision boundaries
 
-Methods such as logistic regression and linear discriminant analysis impose global linear or quadratic boundary structure. When the true class geometry is nonlinear, these boundaries can misclassify substantial regions.
+Logistic regression with only linear predictor terms and ordinary linear discriminant analysis draw straight boundaries. Transforming the predictors changes the shapes available to the classifier. Quadratic discriminant analysis allows curved boundaries directly.
 
 ### Symmetric distance assumptions
 
@@ -409,14 +402,15 @@ while often improving predictive accuracy.
 
 ### Illustrative Workflow
 
-A practical classification workflow in NNS therefore proceeds in two layers.
+Consider four variables, only two of which determine the class of an observation. Assign the observation to the second class whenever
 
-1. The partition-based learner defines local benchmark-relative class neighborhoods.
-2. A wrapper either screens feature subsets (`NNS.boost`) or tunes and blends the class-probability learners (`NNS.stack`) on held-out predictions.
+\[
+X_1+X_2^2>1.
+\]
 
-Schematically, this is implemented by calling `NNS.boost(..., type = "CLASS")` for boosted classification or `NNS.stack(..., type = "CLASS")` for stacked classification. The first keeps the features whose subsets repeatedly pass a held-out objective and fits one stacked learner on them, replicating each feature by its frequency; it does not vote or average across classifiers. The second tunes the neighbor count and the dimension-reduction count on out-of-fold class probabilities and blends the two components. Both select on the same held-out predictions they report, so their objective values are not performance estimates; an untouched test set is needed for that.
+Otherwise assign it to the first class.
 
-The corresponding Python workflow below uses labels `1/2` as an example. Consult the installed Python wrapper version for its output schema; the R probability fields described above are defined by the implementation in this repository:
+We know which two variables to use. The classifier is given all four. Which variables will it find useful?
 
 ```python
 import numpy as np
@@ -431,16 +425,17 @@ X_test = rng.normal(size=(50, 4))
 
 # Boosted classification
 boosted = nns_boost(X_train, y_train, X_test, type="CLASS",
-                    learner_trials=100, status=False)
+                    learner_trials=100, random_seed=123, status=False)
 boosted["results"]             # predicted class labels
 boosted["feature.weights"]     # feature-stability weights
 
 # Stacked classification
-stacked = nns_stack(X_train, y_train, X_test, type="CLASS", status=False)
+stacked = nns_stack(X_train, y_train, X_test, type="CLASS",
+                    random_seed=123, status=False)
 stacked["stack"]               # combined out-of-sample predictions
 ```
 
-The cell frequencies implement the local probability construction. Interpolation, neighbor weighting, class-specific synthetic indices, resampling, and blend selection are additional estimation steps whose predictive performance and calibration must be checked on held-out data.
+We could just as easily have called the two classes 0 and 1. [Changing the labels](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch23_labels.py) leaves the classification in this example unchanged. The numbers simply identify the two groups.
 
 ---
 

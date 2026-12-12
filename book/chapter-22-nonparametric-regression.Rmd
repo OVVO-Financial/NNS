@@ -1,17 +1,8 @@
 # Nonparametric Regression
 
-Chapters 18 and 19 developed recursive mean-split estimation and its dynamic-bandwidth interpretation. Chapter 21 connected recursive partitions to clustering. This chapter brings those ideas together as a practical method for estimating a regression function, with particular attention to what the current software actually computes.
+Chapters 18 and 19 showed how recursive partitions produce regression points and how connecting those points changes the effective bandwidth. Chapter 21 considered the groups themselves as clusters. We now bring these ideas together to estimate relationships involving one or several predictors.
 
-**Nonlinear Nonparametric Statistics (NNS)** uses benchmark-relative partition geometry and local statistical summaries to represent potentially nonlinear relationships without imposing a global regression equation. The abbreviation *NNS* throughout this chapter refers to that partial-moment-based framework and its R and Python implementations, not to an unrelated nearest-neighbor acronym. The phrase *nearest-neighbor search* below describes one operation performed by the multivariate estimator.
-
-The crucial distinction is between two prediction paths:
-
-- **Univariate regression.** Recursive predictor-space partitions supply regression points. With the ordinary numeric regression options and `smooth = FALSE`, `NNS.reg` joins the points by straight line segments; it is not simply a step-function cell mean.
-- **Multivariate regression.** Per-predictor partitions are combined into occupied joint groups. Their predictor and response summaries form a **regression point matrix (RPM)**, and a distance-based neighbor rule predicts from its rows.
-
-A third path first reduces a multivariate predictor matrix to a single synthetic index, then uses univariate regression on that index. These paths share a partition foundation but have different prediction operators, smoothness properties, and statistical requirements.
-
-The distinction between *estimation architecture* and *software default* matters. Chapters 18 and 19 established a consistency-capable regime for arithmetic cell means, including certain response-selected rectangular partitions. They did not establish that any finite default `order`, `noise.reduction`, neighbor rule, or extrapolation policy automatically yields a universally consistent predictor. The present chapter makes those additional operators explicit.
+With one predictor, regression points have a natural ordering: we can connect them with line segments. With several predictors, we instead arrange the local summaries in a **regression point matrix (RPM)**. Predictions follow from the relationships between the query and the rows of this matrix. A third possibility is to construct a single synthetic predictor from the original coordinates and fit the relationship along that index.
 
 ---
 
@@ -35,8 +26,7 @@ Equivalently, if \(Y=f(X)+\varepsilon\), the regression disturbance satisfies \(
 f\in\arg\min_g E[(Y-g(X))^2].
 \]
 
-This optimality property explains why the choice of *within-cell reducer* matters. Arithmetic averaging estimates a conditional mean. A median estimates a different central feature, and the NNS gravity summary combines several features. All may be useful; they are not interchangeable as estimators of \(E[Y\mid X=x]\). For example, if a numeric two-valued response has \(P(Y=1\mid X=x)=0.2\), its conditional mean is 0.2 but the continuous gravity center can tend to 0.05 (mean 0.2, zero median and mode, and zero quartile midpoint). To study that **numeric regression** case in the package rather than automatic classification of a 0/1 response, use `type = "REG"`.
-
+This explains the use of the arithmetic mean as the response reducer in the conditional-mean examples that follow (Section \@ref(nns-mean-target)).
 
 A classical linear specification restricts the target to a family such as
 
@@ -44,24 +34,13 @@ A classical linear specification restricts the target to a family such as
 f_\beta(x)=\beta_0+\beta^\top x.
 \]
 
-Polynomial and additive models enlarge that family but still impose structural choices. Nonparametric estimation instead lets local information determine the fitted shape. This flexibility does not dispense with assumptions: nonparametric estimation still needs enough observations near each prediction location, and accurate extrapolation beyond the observed support generally cannot be guaranteed.
-
-### What the absence of a parametric formula does and does not imply
-
-A linear least-squares *point estimate* does not require normally distributed errors. Normality, constant variance, and related assumptions enter particular inference results, not the definition of least squares itself. Likewise, NNS does not automatically resolve endogeneity, unobserved confounding, dependence across observations, or uncertainty calibration simply by fitting a flexible function.
-
-The NNS contribution is instead constructive: define informative, data-dependent predictor regions, summarize their observations, and assemble the summaries into a prediction rule.
+Polynomial and additive models enlarge that family. With NNS, the local representatives of the data determine the shape of the fit. This is a distinction in functional form, not in the validity of least-squares point estimation under nonnormal errors or in the identification of causal effects.
 
 ---
 
 ## From Partial-Moment Partitions to Local Regression Points
 
-Chapter 18 distinguished two ways to partition a pair \((X,Y)\):
-
-1. **Joint partitioning** splits local \((X,Y)\) regions relative to centers on both axes. The four subregions express the directional co-partial-moment structure of the observed sample.
-2. **Predictor-only partitioning** splits a local interval in \(X\) relative to a predictor center. The resulting cells can be assigned to a new predictor without observing its unknown response.
-
-These two modes should not be conflated. Joint \((X,Y)\) quadrants are meaningful for representing the sample, but a new \(x\) does not reveal which response-defined quadrant it belongs to. For ordinary numeric-order regression, the current univariate `NNS.reg` route builds its regression points using `NNS.part(..., type = "XONLY", ...)`. The multivariate route likewise obtains predictor-space landmarks one coordinate at a time, although its automatic order may depend on responses.
+We use the predictor-only partitions of Chapter 18 to form regression points. These regions can be identified from the predictors alone, while their response coordinates summarize the corresponding observations.
 
 Let \(A\) be an occupied predictor-space cell, and let
 
@@ -82,17 +61,7 @@ A univariate regression point is the pair
 \bar X_A=\frac1{N_A}\sum_{i\in I_A}X_i.
 \]
 
-For \(d\) predictors, the analogous local predictor center is the vector \(\bar X_A\in\mathbb R^d\). The package default, however, is `noise.reduction = "off"`; that setting uses `NNS.gravity` to generate the chosen centers. Therefore the following mean formulas are exact descriptions of the arithmetic-mean configuration and theoretical building block, **not** a blanket description of the package default.
-
-### A local mean is not yet a complete prediction rule
-
-The simplest partition histogram reports
-
-\[
-\hat f_n^{\mathrm{cell}}(x)=\bar Y_{A_n(x)}.
-\]
-
-The actual `NNS.reg` predictor takes an additional step: it either interpolates ordered regression points or weights neighboring RPM rows. That step changes the observations contributing to a query, its effective bandwidth, and potentially its bias and variance. A theorem for the cell means must therefore be transported through the prediction operator rather than asserted for the entire regression routine without qualification.
+For \(d\) predictors, the local predictor center is a vector \(\bar X_A\in\mathbb R^d\). These formulas use arithmetic means; other reducers supply different local centers.
 
 ---
 
@@ -106,13 +75,9 @@ For one numeric predictor, `NNS.reg` constructs a set of distinct, ordered regre
 
 The current routine also inserts anchors at the smallest and largest observed predictor locations, using the configured reducer for responses found at those boundary locations. Those anchors are worth distinguishing from interior cell means, especially when the boundary locations occur only once and their observed responses contain noise.
 
-### Piecewise-constant cell estimator
-
-A purely local mean estimator assigns \(\bar Y_A\) to every \(x\in A\). Its prediction changes at cell boundaries. This is the most direct histogram-regression object to which partition consistency theory applies.
-
 ### Piecewise-linear regression-point estimator
 
-With `smooth = FALSE`, if \(x\in[c_j,c_{j+1}]\), the NNS regression-point predictor is
+For \(x\in[c_j,c_{j+1}]\), with `smooth = FALSE`, the prediction is the interpolated response
 
 \[
 \boxed{\hat f_n(x)=
@@ -120,7 +85,7 @@ With `smooth = FALSE`, if \(x\in[c_j,c_{j+1}]\), the NNS regression-point predic
 \frac{x-c_j}{c_{j+1}-c_j}\,r_{j+1}.}
 \]
 
-The two coefficients are nonnegative and sum to one **inside** the segment. Thus the prediction is continuous across the distinct regression points and uses a local convex combination of their response coordinates. The resulting function is piecewise linear, not a local least-squares polynomial fitted separately inside each cell.
+These are the interpolation weights developed in Chapter 19. The resulting function is piecewise linear.
 
 For \(x<c_1\) or \(x>c_J\), the current routine continues the fit linearly from the endpoint regression point along a boundary trend,
 
@@ -129,7 +94,7 @@ For \(x<c_1\) or \(x>c_J\), the current routine continues the fit linearly from 
 b_{\mathrm{upper}}=\frac{\sum_{k\in S}(r_{k+1}-r_k)}{\sum_{k\in S}(c_{k+1}-c_k)},
 \]
 
-where \(S\) holds the two segments nearest the upper boundary whose runs are numerically resolvable, and symmetrically below \(c_1\). The ratio of summed rises to summed runs weights each segment's slope by its horizontal span; for two adjacent segments it is the slope of the chord from \((c_{J-2},r_{J-2})\) to \((c_J,r_J)\). A segment whose run is at most \(64\,\epsilon\max(\max_j|c_j|,\,c_J-c_1)\), with \(\epsilon\) the machine epsilon, joins two numerically indistinguishable points, such as a partition centre one rounding error from the training extreme; it is passed over rather than allowed to divide a response difference by a rounding error. One resolvable segment supplies its own slope, and none gives a constant extension. This is *extrapolation*, not interpolation: the coefficients need not stay between zero and one, the anchor and the trend inherit the noise of the outer regression points, and errors grow with the distance from the support. The optional `smooth = TRUE` instead fits a smoothing spline through the regression points; it is a different prediction operator, with its smoothing parameter tied to an internal dependence measure.
+where \(S\) holds the two segments nearest the upper boundary whose predictor locations are numerically distinct, and symmetrically below \(c_1\). The ratio of summed rises to summed runs is the slope of the boundary chord when the segments are adjacent. If only one segment is available it supplies the slope; if none is available the fit continues horizontally. Unlike interpolation, extrapolation extends this trend beyond the observed predictors. The optional `smooth = TRUE` fits a smoothing spline through the regression points instead.
 
 ### A reproducible illustration
 
@@ -178,104 +143,22 @@ for order in (1, 2, 3):
 ```
 
 <center>
-![Figure 22.1. Univariate NNS regression of a noiseless cubic at orders 1-3, paired with the corresponding predictor-only partitions. The fitted line connects ordered regression points rather than fitting a separate polynomial in each region.](images/ch22_part_reg.png)
+![Figure 22.1. Predictor partitions and fitted lines for a cubic at orders 1, 2 and 3.](images/ch22_part_reg.png)
 </center>
 
-*Figure note.* Figure 22.1 is drawn by the R code above. With the mean reducer each regression point is the arithmetic mean of its cell, so interior points need not lie on the cubic. The figure can be regenerated from the repository root with `Rscript book/scripts/ch22_part_reg.R`.
+Why do some of the [regression points](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch22_part_reg.R) fall off the curve? We averaged the coordinates within each interval. Even without any noise, the average of the cubes need not equal the cube of the average.
 
 ---
 
 ## Partition Clusters and the Meaning of the Fit
 
-The clustering perspective of Chapter 21 is more than an analogy. Recursive splitting defines groups of observations according to local benchmark comparisons. Once those groups are formed, their response summaries supply regression representatives.
-
-For the mean reducer, the chain is
-
-\[
-\text{predictor distribution}
-\longrightarrow\text{recursive local cells}
-\longrightarrow(c_A,\bar Y_A)
-\longrightarrow\hat f_n(x).
-\]
-
-The same partition can therefore be viewed as a geometric clustering of the observed sample and as the basis of a regression approximation. The regression function adds a rule for connecting or combining the local representatives.
-
-The interpretability is concrete. A fitted segment has endpoints given by observed local summaries, and its slope is
+The groups developed in Chapter 21 become the local representatives of the regression function. Each segment describes the change between two such representatives, with slope
 
 \[
 \hat\beta_j=\frac{r_{j+1}-r_j}{c_{j+1}-c_j}.
 \]
 
-This is a slope of the fitted regression-point function. It is not necessarily the derivative of the population conditional mean. With a sufficiently refined and stable fit it can approximate that derivative, but derivative estimation is more demanding than consistency of function values: noisy differences are amplified when centers become very close.
-
-### Distinguishing predictor adaptivity from curvature adaptivity
-
-At a **fixed numeric order** with X-only mean splitting, the predictor boundaries are determined by the predictor values. Replacing a nearly flat response by a curved response leaves those boundaries unchanged. The *response coordinates* of the regression points change, and a response-dependent choice of order can change how far the recursion proceeds.
-
-This distinction matters for claims of optimal bandwidth selection. NNS automatically constructs variable predictor-space widths; the current automatic order heuristic responds to empirical dependence, but it is not proved to select the risk-optimal local resolution for every smoothness class.
-
----
-
-## Bias, Variance, and Three Scales of Localization
-
-Chapter 19 showed that a cell's diameter functions as a stochastic bandwidth. In \(d\) dimensions a simple geometric definition is
-
-\[
-h_n^{\mathrm{cell}}(x)=\operatorname{diam}(A_n(x)).
-\]
-
-The smaller the cell, the more local the averaging. The larger its occupancy \(N_n(x)\), the more opportunities for independent observation noise to cancel. The two properties must be balanced, not maximized separately.
-
-Under a locally smooth regression function and a regular predictor distribution, the familiar heuristic is
-
-\[
-\operatorname{MSE}(x)\ \approx\ C_1h(x)^{2\alpha}
-+\frac{C_2}{n\,h(x)^d},
-\]
-
-where \(\alpha\) describes local smoothness. This formula illustrates the bias-variance tension; it is **not** an exact finite-sample risk formula for response-selected NNS cells.
-
-### From cell bandwidth to prediction bandwidth
-
-In univariate linear interpolation, two groups can contribute to one query. Its effective support is the union of the observations represented by the two regression points, rather than just the cell containing \(x\). Multivariate RPM regression adds another layer: the selected neighbor groups can reach farther than the query's immediate coordinatewise cell.
-
-For the multivariate procedure, it is useful to distinguish:
-
-- **Coordinate scale:** widths of the individual predictor intervals used to assign identifiers.
-- **Joint-cell scale:** geometry and occupancy of the occupied intersections summarized by RPM rows.
-- **Prediction reach:** distance from the query to all observations underlying the RPM rows receiving nonzero prediction weight.
-
-These scales need not shrink together. Even when each coordinate interval is narrow, an RPM prediction can draw weight from a distant group if local occupied groups are sparse. A formal consistency claim must control the observations *actually contributing to the final prediction*, not just the widths of some marginal partitions.
-
----
-
-## Conditional-Mean Consistency: What Follows from Data-Adaptive Partitions
-
-Chapter 18 proves when these local averages estimate the conditional mean (Section \@ref(nns-cell-consistency)). Take i.i.d. observations, a fixed predictor dimension \(d\), bounded responses \(|Y_i|\le B<\infty\), and a conditional mean \(f\) continuous at \(x\). If an axis-aligned predictor-space cell \(A_n(x)\) containing \(x\) is selected using the full training sample, including the observed responses, and
-
-\[
-\operatorname{diam}(A_n(x))\xrightarrow{P}0,
-\qquad
-\frac{N_n(x)}{\log(n+1)}\xrightarrow{P}\infty,
-\]
-
-then the arithmetic cell average satisfies
-
-\[
-\boxed{E[(\hat f_n^{\mathrm{cell}}(x)-f(x))^2]\longrightarrow0.}
-\]
-
-Selecting the cell with the responses is permitted because the proof bounds the centered response average simultaneously over every rectangular cell with enough sample points, so a cell chosen after looking at the responses inherits the bound. The same argument covers the interpolation step: a convex interpolation between two bracketing regression points is consistent when both are local, well-occupied arithmetic means (Section \@ref(nns-interpolation-corollary)). The standard endpoint anchors and linear extrapolation outside the training support fall outside that argument.
-
-These are sufficient *pointwise* conditions for a predictor-cell mean, not a universal theorem for `NNS.reg` defaults. Chapter 18 also gives a refinement schedule under which they can hold (Section \@ref(nns-refinement-regime)), but it describes a sequence of tuned models: the default depth stays bounded as the sample grows, and a fixed small stopping occupancy can keep cell counts from diverging. @nobel1996 gives the broader integrated consistency framework for data-dependent regression partitions.
-
----
-
-## Exact Fit, Noiseless Approximation, and Noisy Interpolation
-
-Two limiting results from Vinod and Viole's clustering interpretation are useful, but they must be assigned their correct statistical meaning; Chapter 18 proves both (Section \@ref(nns-three-limits)). With noiseless data, maximum-order interpolation converges uniformly to a continuous \(f\) as the largest gap between sampled predictors shrinks, which makes the limiting-fit claim precise. With noisy data, the same interpolation need not denoise: for pure noise on an evenly spaced design, the prediction midway between two observations averages just their two errors, so its mean squared error stays at \(\sigma^2/2\) however large the sample. The default order has the opposite problem. It is capped at 10, which caps the number of line segments, and a fixed number of segments cannot approximate every curved \(f\) with vanishing integrated squared error.
-
-Both failures teach the same lesson: consistent noisy-data nonparametric estimation generally requires *increasing local resolution while retaining increasing local sample support*.
+The slope tells us how the fitted response changes in that region.
 
 ---
 
@@ -326,11 +209,11 @@ z_M^\top&\nu_M
 \end{bmatrix}.
 \]
 
-In the returned R object, the response-summary column is named `y.hat`. Under the package default `noise.reduction = "off"`, RPM coordinates and responses instead use the selected gravity-based center. An RPM row is always a **group summary**; it is only a *conditional sample mean* when the mean reducer is requested.
+The response-summary column in the returned R matrix is named `y.hat`.
 
 ### Why RPM compression can matter
 
-When \(m_r>1\), replacing those observations by one group center can reduce the number of search candidates and, under appropriate sampling assumptions, reduce response noise through averaging. When \(m_r=1\), the mean RPM row is the original observation; compression and within-cell averaging provide no benefit for that row. This is why RPM occupancy, not only its row count, is a key diagnostic in high-dimensional NNS regression.
+When several observations share a group, we can replace them with one representative. The search then operates over fewer rows, and an arithmetic response mean averages their noise. A group containing one observation simply retains that observation.
 
 ---
 
@@ -369,7 +252,7 @@ Writing the final normalized weights as \(w_r(x)\), the continuous-response pred
 
 This equation is exact for the ordinary multiple-neighbor, numeric-response weighting path. Its values are weighted combinations of RPM response centers, not coefficients of a global multivariate polynomial or a linearly interpolated surface.
 
-**One-neighbor tie exception.** When `n.best = 1`, the current R implementation identifies **all exact nearest-distance ties**. For numeric regression, it applies `gravity()` to their RPM response summaries rather than taking a uniformly weighted arithmetic mean. With a unique nearest row the returned value is simply that row's response summary. Consequently, the boxed weighted-mean equation does *not* describe a nontrivial exact tie under `n.best = 1`, even if the RPM was built using `noise.reduction = "mean"`. This also means a consistency argument for arbitrary multivariate settings must treat that tie branch separately.
+With `n.best = 1`, a unique nearest row supplies its response summary directly. If rows tie at exactly the nearest distance, numeric regression uses gravity to combine their response summaries; the weighted-mean formula above describes the other path.
 
 ### A geometric difference from local linear interpolation
 
@@ -391,9 +274,7 @@ O_j=\max\{1,\lfloor10D_j+0.5\rfloor\},
 
 with an additional halving-and-flooring adjustment when fewer than 100 observations are available. The order is therefore **at most 10** regardless of sample size. The local score used internally is not simply the public `NNS.dep` output, which can have a different multilevel definition. When a numeric order is supplied explicitly, this automatic choice is bypassed.
 
-This is a useful finite-sample complexity heuristic: a relatively weak relationship may receive fewer regression points, while a stronger relationship may receive more. It is not an estimator of the asymptotically optimal local Hölder bandwidth, and the cap means it is not itself a growing-order consistency schedule.
-
-The separate `NNS.part` interface has its own default depth and stopping rules. It should not be used to infer the default depth of `NNS.reg`.
+A stronger dependence can therefore lead to finer partitions for the corresponding predictor. Numeric orders allow us to control the resolution directly.
 
 ### Automatic `n.best` is a separate rule
 
@@ -406,11 +287,11 @@ For a multivariate numeric fit, let \(D_{\mathrm{multi}}\) be the mean of the NN
 \right)\right\}.}
 \]
 
-At fixed depth, the number of RPM rows is bounded. A count proportional to \(\sqrt n\) can therefore include every row and smooth away local differences. Even then, each prediction weights the row centers by their rank and distance from the query.
+The count is based on the number of representatives, not the original sample size. A large sample summarized by a small RPM need not require many neighbors.
 
-A higher dependence score tends to use fewer RPM rows; a lower score tends to aggregate over more rows. However, `order = "max"` and the purely categorical exact-cell route select \(k=1\) by default unless the caller supplies `n.best`. The user may also supply an integer count or `n.best = "all"`.
+A higher dependence score tends to select fewer RPM rows, and a lower score tends to average over more. The `order = "max"` and purely categorical exact-cell routes use one neighbor by default unless `n.best` is supplied. An integer count or `"all"` may also be supplied.
 
-Depth and neighbor count are therefore different controls. Refining the RPM creates more candidate local representatives; increasing \(k\) combines more of those representatives in the final prediction. The resulting effective resolution cannot be characterized by either parameter alone.
+Order determines how many local representatives are available; neighbor count determines how many of them contribute to a prediction.
 
 ### `rhs.partitions` is not a depth report
 
@@ -420,23 +301,17 @@ The returned `rhs.partitions` object contains **partition-point values or bounda
 
 ## A Multivariate Consistency Principle for RPM Mean Prediction {#rpm-consistency}
 
-The cell-mean theorem from Chapter 18 can be carried through the multivariate RPM weights, but only under conditions on the **joint occupied groups actually receiving weight**.
+With several predictors, the requirements in Chapter 18 apply to the **occupied joint groups** underlying the prediction, not to the marginal intervals separately.
 
-**Proposition (sufficient condition for mean-based RPM consistency).** Suppose \((X_i,Y_i)\) are i.i.d., \(X_i\in\mathbb R^d\) for fixed \(d\), \(|Y_i|\le B\), and \(f(x)=E[Y\mid X=x]\) is continuous at an interior query \(x\). Suppose an RPM prediction is a convex combination of arithmetic response means from occupied axis-aligned rectangular groups. The groups and weights may be chosen using the entire training sample. Assume that, with probability tending to one:
-
-1. Every selected group carrying positive weight has observed predictor points within distance \(\rho_n\) of \(x\), where \(\rho_n\xrightarrow{P}0\).
-2. Every selected group carrying positive weight has occupancy at least \(m_n\), where \(m_n/\log(n+1)\to\infty\) for a deterministic sequence \(m_n\).
-3. The weights are nonnegative and sum to one.
-
-Then
+**Proposition (mean-based RPM prediction).** Retain the i.i.d., bounded-response, fixed-dimensional and continuity assumptions of Section \@ref(nns-cell-consistency). Suppose the RPM predictor is a convex combination of arithmetic response means from occupied rectangular groups. With probability tending to one, suppose all groups carrying weight have observations within distance \(\rho_n\xrightarrow{P}0\) of \(x\) and occupancy at least \(m_n\), where \(m_n/\log(n+1)\to\infty\). Then
 
 \[
 E[(\hat f_n^{\mathrm{RPM}}(x)-f(x))^2]\longrightarrow0.
 \]
 
-**Proof.** For every occupied rectangular group \(A_r\), decompose its arithmetic response mean into the mean of \(f(X_i)\) plus the mean of the centered errors \(Y_i-f(X_i)\). On the stated localization event, the first term differs from \(f(x)\) by at most the continuity modulus \(\omega_{f,x}(\rho_n)\). Conditional on predictor locations, the uniform rectangular-subset concentration argument from Chapter 18 bounds all centered error means over all groups containing at least \(m_n\) observations, whether the groups were selected with responses or not. A convex combination of these errors is bounded by their maximum absolute value; the same holds for the localization error. Thus the prediction converges to \(f(x)\) in probability. It is bounded because it is a convex combination of bounded response means, yielding mean-square convergence. \(\square\)
+**Proof.** The uniform rectangular-cell bound in Chapter 18 controls the noise averages of all such groups at once. Continuity at \(x\) bounds their localization error by the modulus of continuity at \(\rho_n\). A convex combination's absolute error cannot exceed the largest absolute error among the contributing means. Bounded responses then give mean-square convergence. The result also holds if groups not satisfying these locality and occupancy conditions carry total weight tending to zero in probability: their combined error is bounded by twice the response bound times that weight. \(\square\)
 
-This is a **sufficient theorem for the specified mean-weighted path**, not a claim that the current `order = NULL` and `n.best = NULL` choices satisfy its conditions. It also does not cover an exact nearest-distance tie that invokes the distinct gravity reducer, non-mean RPM centers, arbitrary feature projection, or unrestricted extrapolation without further analysis.
+This extends the univariate interpolation argument to a neighborhood of RPM rows, rather than just two bracketing regression points.
 
 ### Observation-level weights and effective sample size
 
@@ -457,7 +332,15 @@ for observations in selected groups, and \(a_i(x)=0\) otherwise. The total obser
 =\left(\sum_{r\in\mathcal N_k(x)}\frac{w_r(x)^2}{m_r}\right)^{-1}.}
 \]
 
-Under an X-determined partition with suitable conditionally independent, bounded-variance errors, this quantity gives an ordinary conditional noise-variance bound. When the selected cells or weights depend on the **same observed responses**, the naive conditional-variance calculation is not automatically valid; the response-selection-aware uniform-concentration argument is the rigorous replacement. Nonetheless the effective-size identity gives a useful description of how RPM occupancy and neighbor weights interact.
+The effective sample size has the same interpretation as in Chapter 19: it describes the dispersion of the weights over the original observations. Both the size of each group and the weight placed on its row now matter.
+
+We can also measure the weight assigned to observations more than \(\delta\) away from the query:
+
+\[
+W_n(x,\delta)=\sum_i a_i(x)\mathbf1\{\|X_i-x\|>\delta\}.
+\]
+
+This quantity describes how local the weighted prediction is, even when its neighborhood includes some distant observations. A small value of \(W_n\) means that those observations have little influence.
 
 ---
 
@@ -533,7 +416,7 @@ The `confidence.interval` option constructs intervals from in-sample residual qu
 
 ## Worked Example: Full Multivariate Mean-Reducer Regression
 
-The following example is deliberately designed with **mean-zero noise**. The known signal is then the true conditional mean, so its evaluation does not conflate structural recovery with a nonzero error mean.
+Consider a response with a sinusoidal relationship to one predictor and a quadratic relationship to another. We add mean-zero noise and ask NNS to recover the relationship from the observations, without specifying either functional form.
 
 ```r
 library(NNS)
@@ -560,14 +443,21 @@ fit <- NNS.reg(
   ncores = 1
 )
 
-head(fit$RPM)              # Occupied-group predictor and response centers
-fit$n.best                 # Chosen number of RPM neighbors
-fit$rhs.partitions         # Predictor boundaries, not the depth vector
-head(fit$Point.est)        # Held-out predictions (point.est was supplied)
-mean((fit$Point.est - signal[test])^2)  # Error relative to true E[Y | X]
+head(fit$RPM)
+fit$n.best
+head(data.frame(
+  x1 = X$x1[test],
+  x2 = X$x2[test],
+  actual = y[test],
+  fitted = as.numeric(fit$Point.est),
+  signal = signal[test]
+), 5)
+mean((fit$Point.est - signal[test])^2)
 ```
 
-The analogous Python call uses the public NNS-Python interface, which is intended to parallel the R algorithm:
+Each row of the RPM represents observations grouped by both predictors. The fitted values can now reflect the curvature in the second predictor as well as the varying contribution of the first. We compare the estimates with the underlying signal to see how much of the relationship has been recovered despite the noise.
+
+In Python:
 
 ```python
 import numpy as np
@@ -591,10 +481,11 @@ fit = nns_reg(
 pred = np.asarray(fit["Point.est"], dtype=float)
 print(fit["RPM"])
 print(fit["n.best"])
+print(np.column_stack((X[test], y[test], pred, signal[test]))[:5])
 print(np.mean((pred - signal[test]) ** 2))
 ```
 
-The two snippets implement **analogous experiments, not identical random samples**: R and NumPy use different random-number generators. Numerical equality across languages requires the same inputs and parity testing, rather than matching the seeds alone.
+The columns let us compare the two predictor values, the observed response, the estimate and the underlying signal.
 
 ### A comparison with the synthetic-index path
 
@@ -612,70 +503,28 @@ mean((fit.index$Point.est - signal[test])^2)
 fit.index$equation     # Coefficients and nonzero-coefficient denominator
 ```
 
-This comparison measures the tradeoff between retaining the full predictor geometry and compressing it into one scalar. Neither approach is guaranteed to be better on every data-generating process.
+The full RPM retains both predictor coordinates, whereas the synthetic index orders their combinations along one axis. Opposite signs of the second predictor give the same contribution to the response, a pattern a signed linear index can obscure.
 
 ---
 
-## Relationship to Classical Nonparametric Estimators
+## Relationship to Nearest-Neighbor Regression
 
-### Linear, polynomial, and additive regression
+Ordinary nearest-neighbor regression searches among the original observations. Multivariate NNS searches among the occupied group representatives instead.
 
-Global linear or polynomial models constrain the functional form before observing local structure. Generalized additive models relax the shapes of marginal effects but usually rely on some additive-separability structure. NNS uses its partial-moment partitions to generate locally varying representatives. Whether that flexibility improves risk depends on the data and tuning.
-
-### Regression trees
-
-Both tree estimators and NNS define predictor regions recursively. CART typically chooses candidate splits by an impurity or loss criterion and often prunes the resulting tree. NNS uses local benchmark-relative split centers and separate depth / occupancy controls. Neither method receives a universal consistency guarantee simply from recursive partitioning.
-
-### Kernels and local polynomials
-
-Classical kernel regression uses explicit weights controlled by a bandwidth; more general adaptive-kernel and nearest-neighbor-bandwidth methods already permit location-varying scales. NNS is therefore **not the only adaptive-bandwidth method**. Its distinctive mechanism is the generation of local scales from partial-moment partition geometry, followed by regression-point interpolation or RPM neighborhood aggregation.
-
-### Ordinary k-nearest-neighbor regression
-
-Ordinary kNN searches raw predictor rows and averages their observed responses. Multivariate NNS searches *occupied-group representatives*. This can reduce the candidate count and smooth the response before distance weighting when groups contain multiple observations. With singleton groups, however, its candidate rows may coincide with the raw sample, and its statistical limitations remain similar. In addition, the native NNS distance and weight ensemble differ from ordinary equal-weight kNN.
-
-### Structural comparison with ordinary kNN
-
-| Feature | Conventional raw-data kNN regression | Full multivariate NNS regression |
+| Feature | Ordinary kNN regression | Multivariate NNS |
 |---|---|---|
-| Candidate points | All \(n\) training predictor rows | \(M\) occupied-cell RPM summaries, \(M\le n\) |
-| Stored response | Individual \(Y_i\) | A reducer of responses within each occupied group |
-| Smoothing before search | None for ordinary raw kNN | Within-group averaging only when groups have multiple observations and the mean reducer is selected |
-| Neighbor rule | Usually a chosen \(k\), frequently uniform weights | A configurable \(k\) with a dependence-based default and an ensemble of weights |
-| Predictor metric | User-selected distance | Range-normalized NNS, L1, L2, or encoded-factor distance |
-| High-dimensional limitation | Local neighbors become distant | Occupied intersections can be sparse; \(M\) can equal \(n\) |
+| Search candidates | Original predictor rows | Occupied RPM rows |
+| Response used | Individual responses | Local response summaries |
+| Number of candidates | \(n\) | \(M\le n\) |
+| Neighborhood | Nearest observations | Nearest regression points |
 
-### The curse of dimensionality
-
-The RPM representation does not make sparse joint neighborhoods disappear. In \(d\) dimensions, the number of potential coordinate combinations grows multiplicatively, and the effective predictor distance to a well-supported group can increase quickly with \(d\). The synthetic-index option explicitly trades dimension for a stronger representation assumption. Neither strategy is a general dimension-free estimator.
-
----
-
-
-## Practical Perspective on NNS Regression
-
-NNS regression is best understood as a family of related, transparent estimators rather than one universal smoothing rule.
-
-- **Partial-moment geometry** supplies local benchmark-relative partitions.
-- **Local reducers** determine what each group represents; the arithmetic mean targets conditional expectation.
-- **Univariate interpolation** joins ordered regression points into a piecewise-linear curve, with explicit endpoint extrapolation behavior.
-- **Multivariate RPM prediction** combines occupied joint-group summaries using neighbor distances and weights, subject to an exact-tie gravity exception when one neighbor is requested.
-- **Automatic dependence heuristics** control finite-sample resolution and smoothing but do not alone establish a universal asymptotic guarantee.
-- **Optional synthetic-index reduction** exchanges some multivariate structure for one-dimensional parsimony.
-
-A practical evaluation should report more than the requested `order`: the realized predictor boundaries, occupied RPM count, group occupancies where available, neighbor count, distance setting, reducer, and held-out prediction error all matter to the actual effective bandwidth.
+The advantage of grouping becomes clear when several observations occupy the same region: we can summarize them before searching. As the number of predictors grows, however, their joint intersections may become sparse, reducing the opportunities for such compression. A synthetic index offers a different way to manage the dimension, at the cost of discarding some of the original geometry.
 
 ---
 
 ## Summary
 
-This chapter described nonparametric regression in **Nonlinear Nonparametric Statistics (NNS)** as a two-stage process: construct local predictor-space representatives using recursive partial-moment partitions, and convert those representatives into predictions.
-
-In one dimension, `NNS.reg` sorts regression points and interpolates their response coordinates through connected line segments, with an optional smoothing spline and explicitly linear extrapolation at the extremes. In several dimensions, it constructs an RPM from occupied intersections of coordinatewise partitions and predicts by distance-based aggregation over selected RPM rows. This is a local, response-informed estimator, not a global linear equation; importantly, it is **not identical to a cell histogram mean**.
-
-The arithmetic-mean form supports an explicit consistency theory when joint cells become local, group occupancies grow sufficiently, and the final prediction weights concentrate on appropriate groups. Response-selected partition rules can satisfy that theory because rectangular cell families have controlled statistical complexity. The implementation's bounded automatic order, reducer choice, endpoint anchors, special tie handling, and multivariate neighbor selection nevertheless require separate verification before asserting consistency of a particular configuration.
-
-NNS avoids prescribing a fixed numerical bandwidth and creates location-dependent scales through recursive partition geometry. This is a distinctive contribution relative to conventional *fixed-bandwidth* smoothing, though it does not eliminate bandwidth selection as a statistical problem or establish superiority over all adaptive kernel and neighbor methods.
+In one dimension the regression points trace a relationship through connected line segments. In several dimensions the RPM represents occupied combinations of predictor values, and the prediction is formed from nearby representatives. Both constructions retain the local summaries of the data, so we can examine not only the fitted values but the regions from which they arise.
 
 The next chapter turns from numeric responses to **classification**, where conditional class probabilities and discrete decisions introduce additional prediction and calibration questions.
 

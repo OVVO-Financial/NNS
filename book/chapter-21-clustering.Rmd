@@ -199,6 +199,10 @@ Each nonempty region is then split again using its own local mean.
 
 This process produces a nested partition of the data cloud.
 
+**Does it matter how we draw the axes?** Take the four observations \((2,1),(1,2),(-2,-1),(-1,-2)\). Their mean is the origin. The first split puts the first two together and the last two together.
+
+Now measure the same points along the diagonals, using \((x+y)/\sqrt{2}\) and \((y-x)/\sqrt{2}\). One point falls in each quadrant. None of the distances between observations has changed, yet the first split now gives four groups. The choice of coordinates is part of the analysis.
+
 ### Higher-dimensional case
 
 In $d$ dimensions the same principle applies, though the number of directional subregions per split can grow to $2^d$. In practice one often works with lower-dimensional projections, selected variable subsets, or stopping rules that prevent excessive fragmentation.
@@ -207,7 +211,7 @@ The core idea remains unchanged:
 
 **cluster structure is revealed by repeated directional partitioning around local benchmarks.**
 
-This is unsupervised because no response variable is needed. The geometry of the predictor cloud is itself the object of analysis. And the number of clusters that results is a property of that geometry — not a parameter set in advance.
+This is unsupervised because no response variable is needed. The geometry of the predictor cloud is itself the object of analysis. The number of occupied groups depends on the observations, the axes we choose and how far we split.
 
 ---
 
@@ -334,10 +338,10 @@ plot_nns_part(part)
 ```
 
 <center>
-![Figure 21.1. k-means (top) with analyst-specified $K=3$ versus NNS.part (bottom) with data-determined clusters. The lower panel uses the default gravity splits. Set `noise.reduction = "mean"` in the R call to use the arithmetic means derived above.](images/ch21_kmeans_comp.png)
+![Figure 21.1. Clustering the same observations using k-means with $K=3$ (top) and `NNS.part` with gravity splits (bottom).](images/ch21_kmeans_comp.png)
 </center>
 
-The figure can be regenerated from the repository root with `Rscript book/scripts/ch21_kmeans_comp.R`.
+Notice that we supplied the number of clusters for the first plot. In the [second plot](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch21_kmeans_comp.R) we supplied the order of the partition.
 
 ---
 
