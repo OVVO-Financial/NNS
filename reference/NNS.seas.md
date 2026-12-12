@@ -9,24 +9,27 @@ lag `m` is reported when the length-weighted mean of the component
 coefficients of variation is below the coefficient of variation of the
 variable. Dispersion is the Gini mean difference, the degree-1 lower
 plus upper partial moment about each observation in turn, which is
-unbiased for any distribution at any component length. The coefficient
-of variation is used when the (detrended) variable stays on one side of
-zero; otherwise dispersions are compared directly. Lags are scanned up
-to `max.period`, by default `n / 5`, so every component series has at
-least 5 observations. Periods added through `modulo` are kept up to
-`n / 2`. On a series without seasonality about half of the lags pass by
-chance, so treat the result as candidate periods and validate them, for
-example with
+unbiased for the mean absolute difference of two independent draws under
+independent, identically distributed sampling with a finite first moment
+and at least two observations. The coefficient of variation is used when
+the (detrended) variable stays on one side of zero; otherwise
+dispersions are compared directly. Lags are scanned up to `max.period`,
+by default `n / 5`, so every component series has at least 5
+observations. Periods added through `modulo` are kept up to `n / 2`. On
+a series without seasonality about half of the lags pass by chance, so
+treat the result as candidate periods and validate them, for example
+with
 [NNS.ARMA.optim](https://OVVO-Financial.github.io/NNS/reference/NNS.ARMA.optim.md),
 or set `p.value = TRUE`. A result of 1 signifies no seasonality present.
-A multiple of the true period scores as well in expectation, and its
-shorter components make its score noisier, so the lowest score often
-falls on a multiple. `best.period` is therefore the fundamental period:
-the smallest period that divides the lowest-scoring lag, or nearly
-divides it for a non-integer period, and whose score exceeds the lowest
-by at most two jackknife standard errors of their difference, from
-paired delete-one scores. It is listed first in `all.periods` and
-`periods`, followed by the other periods in order of score.
+A multiple of the period can score similarly. Its shorter components can
+produce a lower score by chance. The expected relative scores may differ
+because the component means are estimated. `best.period` is therefore
+the fundamental period: the smallest period that divides the
+lowest-scoring lag, or nearly divides it for a non-integer period, and
+whose score exceeds the lowest by at most two jackknife standard errors
+of their difference, from paired delete-one scores. It is listed first
+in `all.periods` and `periods`, followed by the other periods in order
+of score.
 
 ## Usage
 
