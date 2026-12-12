@@ -310,23 +310,19 @@ This is a central advantage of the nonparametric formulation: multiple seasonal 
 
 ## Predictive Lag and Fundamental Period
 
-If sales repeat every twelve months, why might the lowest score occur at twenty-four?
+Suppose we have ten years of monthly sales. Which observations would we use to estimate sales for next January?
 
-A twelve-month lag puts all Januaries together. A twenty-four-month lag divides them into two groups, the Januaries of alternating years. Both groups can look remarkably alike. Each also contains fewer observations. With many multiples to choose from, one of the shorter groups of years can look particularly good by chance.
+A lag of 12 gives us the ten previous Januaries. A lag of 24 gives us every other January. Both lags bring us back to the same month.
 
-There is a useful qualification here. If observations within each phase are independent draws from the same distribution with a finite first absolute moment, splitting alternate years leaves the expected **Gini mean difference** unchanged. This argument applies before fitting a trend. Dividing by each group's observed mean changes the calculation.
+Why, then, would we use only five of the ten observations?
 
-For example, suppose we alternate two independent series. The first produces 1 or 3 with equal probability and the second produces 2 or 6 with equal probability. In 20 observations, lag 2 gives groups of ten and lag 4 gives groups of five. With no detrending, the expected relative scores are 0.5106 and 0.5162. They are close, but they differ.
+If sales follow a two-year cycle, we have a good reason to do so. A product introduced every other January might sell considerably better in the year of its introduction. In that case we would like to distinguish between the two Januaries.
 
-`NNS.seas` looks for the **fundamental period**. It favors the smallest divisor of the lowest-scoring lag whose score is within two jackknife standard errors of the minimum, allowing for near multiples when the cycle is not an integer. The comparison is paired because the two scores use the same observations. The selected period appears first in `periods` and `all.periods`. We can still see which lag had the lowest score.
+If the pattern repeats each year, however, one group of five may simply happen to be less dispersed. Even the expected relative dispersion can change when we divide by the average sales of a smaller group.
 
-**Does the distinction matter?** In 40 simulated monthly series with a twelve-month sine wave and normal noise, the lowest score fell on a multiple between 36 and 108 every time. The rule selected 12 in all 40. It also recovered 12 in all 40 runs with Student \(t_3\) noise and 39 of 40 with centered exponential noise. When the underlying period was 24, it selected 24 in all 40 runs with normal noise.
+The shortest interval over which the pattern repeats is the **fundamental period**. When 24 gives the lowest dispersion, `NNS.seas` also considers its divisors. If the scores for 12 and 24 are sufficiently close, we can use the shorter period and retain twice as many observations for each January estimate.
 
-Finding the period is only half the exercise. We next compared forecasts on six observed series and eight simulated ones. At each of six successive dates we selected the lags again using the observations then available and forecast the next six values.
-
-The choices differed in 52 of the 84 comparisons. In those 52, the fundamental period lowered the error 35 times and raised it 17 times. Mean absolute scaled error fell from 0.79 to 0.67, using the average absolute one-step change in each training sample as the scale. Across all 84 comparisons the averages were 0.98 and 0.91. The [companion example](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch25_period_comparison.R) gives the series and seeds. We can follow [each simulated series](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch25_recovery.csv) and compare the errors at [each forecast date](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch25_forecasts.csv).
-
-`NNS.ARMA(seasonal.factor = TRUE)` uses `best.period` without the permutation test, which would add `nperm` scans to every call. For a significance-filtered lag, run the two steps explicitly: `NNS.seas(x, p.value = TRUE)` first, then pass its `best.period` (1 when no period is significant) or `periods` as `seasonal.factor`.
+The question is a familiar one. What do we gain by further partitioning the data?
 
 ---
 
@@ -418,6 +414,16 @@ But it does so without imposing stationarity, without requiring Box–Jenkins id
 
 A brief clarification of the mean-based option is useful. In some component series the fitted regression may be unstable because the component is short, noisy, or nearly flat. In that case a practical alternative is to shrink the regression estimate toward the component mean, or even to use the component mean directly. This sacrifices some responsiveness in exchange for stability. Conceptually, it is a local bias-variance tradeoff: when the estimated slope or nonlinear fit is unreliable, the component average can act as a robust anchor.
 
+Let us take a series for which we know the period in advance. Add a little noise to the function
+
+\[
+X_t = \sin(t/8).
+\]
+
+One complete cycle takes \(16\pi\), or approximately 50 observations. Can we find the period from the observations alone?
+
+We generate 480 observations and use the first 384 to set the scale and look for the period. This leaves 96 observations with which to judge the forecasts before we project the series another 48 steps.
+
 ```r
 # Univariate nonlinear ARMA: a sine of period 2 * pi * 8 (about 50) in noise
 set.seed(123)
@@ -459,22 +465,13 @@ nns_arma_optim(z, h=48, training_set=validation_origin,
 ```
 
 
-The figure below was regenerated with the current seasonality, recursion, and
-validation rules. The complete executable R source is
-`book/scripts/ch25_sine_example.R`. From the repository root, run
-`Rscript book/scripts/ch25_sine_example.R book/images/ch25_uni_ts.png` to
-regenerate the result and figure; omitting the output path prints the result only.
-The script also records `sessionInfo()`. The period scan and all preprocessing
-use the training prefix; a whole-series standardization would use later values.
-For this zero-crossing series, the historical coefficient-of-variation column
-names contain Gini dispersions. Standardizing the prefix's standard deviation
-to one does not make its Gini dispersion one. The optimizer's score is internal
-validation, not an independent final test.
+In the [R example](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/book/scripts/ch25_sine_example.R), the first period returned is 50. Consider what this means for the next observation. At a lag of 50, observations 335, 285, 235 and so on fall at nearly the same point in the cycle as observation 385.
+
+We now have a small regression problem. How do we expect the next value in **this particular component** to behave?
 
 <center>
-![Current sine-series example, with scaling and period selection fitted at the internal validation origin. Dashed predictions cover the internal validation suffix; the solid extension is the 48-step forecast. The shaded residual-quantile bands require a separate future-coverage assessment.](images/ch25_uni_ts.png)
+![Figure 25.1. Forecasting a noisy sine wave. The dashed line shows the forecasts for the 96 observations set aside. The solid line extends the forecast another 48 steps.](images/ch25_uni_ts.png)
 </center>
-
 
 ---
 
@@ -534,11 +531,11 @@ A useful empirical guide is out-of-sample validation. One may reserve a holdout 
 
 ## Bias Correction and Its Validation
 
-`NNS.ARMA.optim` retains the gravity-based residual shift as an option, but does not apply it by default (`bias.correction = "none"`). Accepting a shift because it improves the objective on the window it was estimated from is not evidence that the bias persists, and on rolling-origin forecasts of nine series (six expanding origins, h = 12) the shifted forecasts had the higher mean MASE on eight. `bias.correction = "split"` estimates the shift from the first half of the internal validation forecasts, then accepts it only when the objective improves on the later half; that separation removed the same-window acceptance but did not make the shift carry over to the forecast window on those series. The support rule available at the validation origin is applied before scoring the candidate correction. A later final refit may update that rule from the full history then available; validation must not use later negative observations to relax a nonnegative training support. At least four validation observations are needed; shorter windows leave the shift disabled.
+Suppose our forecasts of monthly sales have been consistently low. Should we increase next month's forecast?
 
-The returned `bias.validation` records the estimation and acceptance rows, candidate and applied shifts, scores and decision. `raw.results` retains the forecast before the shift, and `validation.forecast` identifies the forecast used for the final internal objective. Earlier versions estimated and accepted the shift on the same validation window; that rule nearly always passes its own test and is no longer offered.
+Return to the 96 observations we set aside. We can use the first 48 forecast errors to estimate the amount of the adjustment. We then have 48 more observations with which to answer a different question. Did the adjustment help?
 
-This separation tests whether an estimated bias persists later in time. It does not make the whole fit independently validated: seasonal factors, methods, shrinkage and smoothing still use the internal validation window. Compare raw and corrected complete forecasts at fresh rolling origins, and evaluate coverage separately from the point-forecast objective.
+This is the idea behind `bias.correction = "split"` in `NNS.ARMA.optim`. The adjustment is made only if it improves the forecasts in the second half. By default the forecasts are left unadjusted.
 
 ---
 
@@ -716,23 +713,17 @@ The multivariate extension is natural in principle, but not automatic in impleme
 
 ---
 
-## Leakage-Safe Backtesting Protocol
+## How Would We Have Forecast the Series? {#leakage-safe-backtesting-protocol}
 
-Forecasting performance must be assessed with strict time-order preservation. A leakage-safe protocol is:
+Cover the last 96 observations in Figure 25.1. What would we have forecast at observation 384?
 
-- **Rolling-origin evaluation**: choose an initial training window `[1, T_0]`.
-- **Forecast horizon definition**: for each origin `t`, produce forecasts for `t+h` without using observations after `t`.
-- **Expanding or sliding refit**:
-  - expanding window: train on `[1, t]`, or
-  - sliding window: train on `[t-w+1, t]`.
-- **No future-informed preprocessing**: any scaling, interpolation, imputation, or feature construction must be computed using data available at origin `t` only.
-- **Horizon-specific scoring**: report MAE/RMSE/coverage separately for each horizon `h` rather than pooling all horizons.
-- **Interval calibration check**: compare nominal vs empirical coverage for prediction intervals across horizons.
+The answer depends on more than the observations we put into the regression. If we used all 480 observations to find the period, we have already taken a look under the cover. The same is true of the mean and standard deviation we used to scale the series.
 
-For seasonal component construction, lag selection must also be origin-specific; selecting global lags from the full sample before backtesting constitutes leakage.
+Now uncover one observation and repeat the exercise. Each time we move forward, we can use everything we have learned up to that point. We can also keep separate records of how well we forecast one step ahead, two steps ahead, and so on.
+
+Once we have used these observations to choose a method, we need fresh observations to judge how well that choice works. The same principle applies to the intervals around our forecasts.
 
 ---
-
 
 ## Summary
 
@@ -756,6 +747,4 @@ But the framework developed here remains fundamentally univariate. Once other se
 
 The next chapter therefore generalizes the same ideas to **multivariate forecasting**, where multiple time series interact through directional dependence, lagged cross-variable structure, and mixed-frequency information.
 
-> **Further Reading / Examples**
-
-> For forecasting applications, including the tidal data example, see the [NNS Time-Series Forecasting Examples](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md#time-series-forecasting). This behavior is illustrated in the [historical tidal forecasting example](https://ovvo-financial.github.io/NNS/examples/tides.html). Its archived output has not been regenerated under the current validation protocol; see the [reproducibility notes](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/example-corrections.md) before drawing numerical conclusions.
+For an application to tidal data, see the [time series examples](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/examples/index.md#time-series-forecasting).

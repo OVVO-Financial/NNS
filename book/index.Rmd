@@ -13,6 +13,9 @@ nocite: |
 header-includes:
   - \usepackage{xcolor}
   - |
+    % The captions already carry their figure numbers in the web and print text.
+    \usepackage{caption}
+    \captionsetup[figure]{labelformat=empty}
     % Keep running titles clear of the page number on the print edition.
     \newlength{\nnsheadwidth}
     \newcommand{\nnshead}[3]{%
