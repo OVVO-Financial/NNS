@@ -1,38 +1,16 @@
 # Dynamic Bandwidth Interpretation
 
-Chapter 18 introduced recursive mean-split estimation as a nonparametric method built from local, benchmark-relative partitions. Its main theoretical conclusion was stronger than a claim about partitions chosen independently of the responses: **arithmetic cell means can be consistent even when the observations, including their responses, help select the partition**, provided the selected predictor-space neighborhoods localize, their local sample sizes grow, and the admissible partition class has controlled complexity. Chapter 18 also distinguished that cell-mean result from the additional interpolation and neighbor-weighting operations used by `NNS.reg`.
+A regression point represents a group of observations. How large a region does that group represent, and how many observations contribute to the estimate?
 
-The next question is geometric: what controls the scale over which the estimator averages observations?
+In conventional kernel regression, the answer begins with a bandwidth. In NNS, the scale arises from the recursive partitions introduced in Chapter 18. Each local split changes both the width of a region and the number of observations it contains.
 
-In conventional kernel regression, the answer is a bandwidth. In NNS, the answer begins with the recursively constructed predictor cell. Each split at a local center changes both the region represented by a regression point and the number of observations contributing to its response coordinate. The resulting local scale is **dynamic**: it depends on the realized predictor distribution, the requested partition order, the stopping controls, and, when order is selected from directional dependence, potentially on the responses as well.
-
-This chapter develops two related bandwidth concepts:
-
-1. **Partition bandwidth:** the geometric size of the predictor region represented by a local mean.
-2. **Prediction bandwidth:** the predictor neighborhood that actually contributes to a fitted value after interpolation or regression-point weighting.
-
-The two are identical for a simple cell-mean estimator, but need not coincide for the complete `NNS.reg` predictor. Keeping them separate gives an exact connection to consistency theory, the original NNS motivation, and the finite-sample bias-variance tradeoff.
-
-The central lesson is not that NNS dispenses with smoothing. Rather, **NNS makes smoothing implicit in its data-driven geometry**. Increasing resolution without limit can preserve observation noise; keeping resolution bounded can preserve approximation bias. A consistency-compatible NNS sequence refines the geometry while retaining increasingly reliable local estimates.
+We will distinguish two scales: the **partition bandwidth**, or the size of the region represented by a regression point, and the **prediction bandwidth**, or the reach of the observations that influence a fitted value. Connecting two regression points can make these scales quite different.
 
 ---
 
 ## Bandwidth in Classical Nonparametric Estimation
 
-Suppose independent observations obey
-
-\[
-Y_i=f(X_i)+\varepsilon_i,
-\qquad E[\varepsilon_i\mid X_i]=0,
-\]
-
-where the regression target is
-
-\[
-f(x)=E[Y\mid X=x].
-\]
-
-The Nadaraya-Watson kernel estimator [see @wand1995] is
+For the regression function \(f(x)=E[Y\mid X=x]\), the Nadaraya-Watson kernel estimator [see @wand1995] is
 
 \[
 \hat f_h(x)=
@@ -79,9 +57,7 @@ E_n[(\bar X_R-X)_+\mid R].
 
 Thus a mean split is not an arbitrary geometric cut. It is located at the local point where upper and lower first-order deviations balance. Repeating the split within occupied daughter regions defines a nested, benchmark-relative partition. This is the directional interpretation developed throughout the NNS framework and illustrated in Chapter 18.
 
-In `NNS.part(..., type = "XONLY", noise.reduction = "mean")`, the region is subdivided using the predictor center alone. In joint `NNS.part` mode, both predictor and response centers define four partial-moment quadrants; the resulting joint cells describe observed \((X,Y)\) geometry rather than intervals identifiable from a new \(x\) without its unknown response.
-
-The current univariate numeric-order `NNS.reg` implementation constructs predictor-only regression points. The regression-point response coordinates are still estimated from observed responses, and `order = NULL` chooses a bounded order using dependence information. Consequently, even when the split axis is only \(X\), **selection of the depth can be response-adaptive**. Chapter 18 explains why this is not, by itself, a contradiction of consistency.
+For prediction we use the predictor-only construction described in Chapter 18. The local response mean represents the observations assigned to that interval.
 
 ### The cell-mean building block
 
@@ -106,7 +82,7 @@ w_{ni}^{\mathrm{cell}}(x)
 
 These weights are uniform inside the cell and zero outside. Unlike a symmetric kernel window, the cell need not be centered at \(x\) or have the same width on either side. Its shape is created by the recursive means, and its occupancy reflects the sample's local predictor mass.
 
-This formula describes **the cell-mean estimator**, not every value returned by `NNS.reg`. The package can connect regression-point means by straight segments, smooth them using a spline when requested, and combine multivariate RPM rows through distance-based weighting. We will describe those additional operations separately.
+Connecting the regression points changes these weights, as we will see below.
 
 ---
 
@@ -164,30 +140,9 @@ The bandwidth interpretation should accordingly be read as: the **realized regio
 
 ## Bandwidth, Occupancy, and Conditional-Mean Consistency
 
-Chapter 18's cell-mean proposition (Section \@ref(nns-cell-consistency)) reads directly as a statement about stochastic bandwidth. Under its assumptions (independent identically distributed observations \((X_i,Y_i)\), a fixed predictor dimension \(d\), bounded responses \(|Y_i|\le M\), and a version of \(f(x)=E[Y\mid X=x]\) continuous at the query \(x\)), the arithmetic mean of an axis-aligned rectangular cell is mean-square consistent whenever
+The consistency result in Chapter 18 (Section \@ref(nns-cell-consistency)) has a natural bandwidth interpretation. A shrinking neighborhood improves localization; retaining more observations within it improves the reliability of its response mean.
 
-\[
-\boxed{
- r_n^{\mathrm{cell}}(x)\xrightarrow{P}0,
- \qquad
- \frac{N_n(x)}{\log n}\xrightarrow{P}\infty,
-}
-\]
-
-even when the rule that selects the cell uses the **full sample, including the responses**:
-
-\[
-\boxed{
-E\bigl[(\hat f_n^{\mathrm{cell}}(x)-f(x))^2\bigr]
-\longrightarrow0.
-}
-\]
-
-In bandwidth terms, the shrinking reach controls the localization bias and the growing occupancy controls the noise average. One may replace observed reach by a shrinking support-restricted diameter.
-
-Choosing cells with \(Y\) is permitted because the family of rectangular cells has controlled complexity: Chapter 18 bounds the response-average error simultaneously over every candidate cell, so the selected cell inherits the bound. The split positions need not be preselected, independent of \(Y\), or symmetric about \(x\). The broader integrated theory of @nobel1996 uses partition complexity and shrinking cells without requiring the pointwise \(N_n/\log n\) condition in every selected cell.
-
-The two conditions pull against each other: more cells shrink the reach but thin the occupancy. Chapter 18 gives a refinement regime under which both can hold (Section \@ref(nns-refinement-regime)). Heuristically, if \(K_n\) cells of comparable probability are produced, the requirements are
+Suppose, for intuition, that the partition contains \(K_n\) regions of comparable probability. Their expected occupancies are of order \(n/K_n\). To increase both the resolution and the support of the local means, we can aim for
 
 \[
 K_n\longrightarrow\infty,
@@ -195,7 +150,7 @@ K_n\longrightarrow\infty,
 \frac{K_n\log n}{n}\longrightarrow0.
 \]
 
-Cell count alone is not enough: local geometry and actual occupancy are the quantities used in the theorem.
+Section \@ref(nns-refinement-regime) gives a concrete refinement regime. Mean-split cells need not have comparable probability, so their actual widths and occupancies are more informative than the number of cells alone.
 
 ---
 
@@ -250,9 +205,7 @@ r_n^{\mathrm{pred}}(x)=
 \max_{i:w_{ni}^{\mathrm{lin}}(x)>0}\|X_i-x\|.
 \]
 
-A smaller diameter for one cell need not improve prediction if interpolation gives appreciable weight to a response center whose underlying observations remain far from \(x\). Conversely, if both contributing cells shrink around \(x\), both response means concentrate around \(f(x)\), and convex interpolation preserves that convergence.
-
-Under the assumptions of Chapter 18, the following is sufficient: with probability approaching one, the two bracketing regression points represent intervals whose observed reaches from \(x\) vanish and whose occupancies divided by \(\log n\) diverge. Uniform rectangular concentration makes each response mean consistent; the convex combination is then also consistent. This is the connection between **partition bandwidth** and **prediction bandwidth** needed for the complete univariate mean-reducer predictor.
+A narrow cell does not necessarily give a narrow prediction neighborhood: the second regression point can represent observations farther away. The interpolation result in Chapter 18 (Section \@ref(nns-interpolation-corollary)) is expressed in terms of both contributing groups for precisely this reason.
 
 ### Effective sample size of interpolation
 
@@ -272,120 +225,22 @@ n_{\mathrm{eff}}(x)
 +\frac{\lambda_+^2}{N_+}\right)^{-1}.
 \]
 
-For response-selected cells, the displayed conditional variance calculation must **not** be applied as though the selected groups were independent of their own noise. The weight formula remains an algebraic description, but uniform concentration over the eligible cell family is the rigorous tool (Section \@ref(nns-cell-consistency)). Effective sample size is still informative as a measure of dispersion of prediction weights; it is not a substitute for the selection-aware proof.
+For response-selected cells or weights, the effective size is still a measure of the dispersion of the weights, not automatically a conditional variance formula. The concentration argument in Chapter 18 covers selection of the groups.
 
 ### Endpoints, extrapolation, and alternative smoothing
 
-The current univariate `NNS.reg` code adds regression points at the minimum and maximum observed predictor values. Their response coordinates use the selected reducer on observations sharing the endpoint predictor. For distinct continuous predictors these endpoint groups are usually singletons. They are useful interpolation anchors, but provide no averaging-based noise suppression on their own.
-
-At a fixed interior query, sufficiently local, well-supported bracketing points may eventually make the endpoint anchors irrelevant. At a boundary query, and certainly outside the training predictor range, a theorem about interior convex interpolation does not automatically apply. Beyond the regression points, the implementation extends the fit linearly from the first or last regression point along the rise over the run of the two nearest numerically resolvable segments (Chapter 22); outside the bracketing interval, linear extrapolation coefficients need not be nonnegative and can magnify noise. An optional smoothing spline (`smooth = TRUE`) also has its own weight and regularity properties, and requires separate analysis.
-
-Consequently, the statement "NNS has a dynamic bandwidth" is accurate only after specifying **which stage** of the estimator is meant. The partition creates the local representative scale; the final prediction rule determines the actual influence of those representatives at a query.
-
----
-
-## Why Neither Extreme Guarantees Statistical Consistency
-
-The 2018 Vinod-Viole paper, *Nonparametric Regression Using Clusters* (published online in 2017), stresses a genuine geometric feature: as order increases, NNS can represent increasingly fine structure and, in a sufficiently refined limit, connect all observed points. Its discussion also cautions that excessive order can be undesirable in noisy data. Chapter 18 proves both observations with explicit examples (Section \@ref(nns-three-limits)). In bandwidth terms:
-
-- **Bounded order leaves an approximation floor.** The automatic order is at most 10. Without smoothing this gives us at most 513 straight line segments within the observed range and at most one additional segment at each end. We can move the segments around as we please, but a fixed number of straight lines can only approximate a curve such as \(f(x)=x^2\) so closely.
-- **Maximum order leaves a noise floor.** With every observation its own regression point, pure noise on an evenly spaced design gives mean squared error \(\sigma^2/2\) midway between two observations, for every even \(n\). The prediction neighborhood shrinks, but its effective sample size stays at two.
-- **Noiseless data have a positive limit.** On increasingly dense predictor meshes, the maximum-order interpolant of a continuous \(f\) converges to it uniformly. This recovers the structural intuition of the 2018 paper; it must not be confused with statistical recovery of \(E[Y\mid X=x]\) from noisy observations.
-
-For noisy data, consistency requires a sequence that shrinks neighborhoods **without reducing the effective number of observations to a fixed small value**.
-
----
-
-## Arithmetic Means, Gravity, and the Target of Estimation
-
-The preceding consistency statements concern the conditional arithmetic mean
-
-\[
-f(x)=E[Y\mid X=x].
-\]
-
-Under `noise.reduction = "mean"`, each regression point's response coordinate is an arithmetic average of the observations assigned to its group. This makes the connection to ordinary conditional-mean regression exact at the local-representative level. It is the appropriate setting for the theorems in Chapter 18 and the bandwidth analysis above.
-
-The current package default is different: `noise.reduction = "off"` uses `NNS.gravity`, a blend of mean, median, quartile midpoint and a histogram-based modal component. Gravity can be a valuable alternative central tendency, but generally targets a different functional of a conditional response distribution.
-
-Reducer choice matters independently of bandwidth. For a Bernoulli response with conditional mean 0.2, gravity tends to 0.05 in large local samples while the mean tends to 0.2 (Section \@ref(nns-mean-target)). Even perfect localization and growing occupancy need not make the default gravity response center a consistent estimator of the conditional *arithmetic mean*.
-
-This observation does not make gravity an invalid estimator. It means that any consistency assertion must **name the estimand**. Median, mode, gravity, and arithmetic mean are not interchangeable for asymmetric conditional distributions. Similarly, `type = "CLASS"` is a classification workflow and should not be treated as the arithmetic mean regression path merely because its responses may be coded numerically. When demonstrating numeric regression for a two-valued response, use `type = "REG"` explicitly.
+At the observed extremes, NNS adds endpoint anchors. An anchor may represent just one observation, rather than a whole interval. Outside the observed range the prediction extends a boundary trend instead of interpolating between two centers. The weights in the preceding calculation describe interior interpolation; the optional smoothing spline and the boundary extension use different prediction rules (Chapter 22).
 
 ---
 
 ## Multivariate Dynamic Bandwidth and the RPM
 
-For predictors \(X_i\in\mathbb R^d\), NNS computes per-regressor partition representatives and forms joint group memberships. The multivariate implementation uses the resulting predictor-coordinate representative locations to form interval IDs, then combines the IDs across dimensions. Thus the **actual RPM group cells**, rather than an assumed copy of every standalone `NNS.part` terminal quadrant, are the appropriate cells to analyze when assessing the complete multivariate regression procedure.
+When there is more than one predictor, the local neighborhood is an occupied intersection of coordinatewise intervals. A rectangle can be small in every coordinate yet contain few observations. Moreover, nearby regression point matrix (RPM) rows can contribute to a prediction even when they represent different rectangles.
 
-### Coordinatewise and joint scale
-
-Write \(A_n^{(j)}(x_j)\) for the interval associated with predictor coordinate \(j\) and a given RPM group. The intersected group cell is a rectangle of the form
-
-\[
-A_n^{\mathrm{joint}}(x)
-=\prod_{j=1}^d A_n^{(j)}(x_j),
-\]
-
-with coordinatewise widths \(h_{nj}(x_j)\). When all coordinate widths tend to zero, the Euclidean diameter of this rectangle also tends to zero. But **local joint occupancy is not determined by the marginal widths alone**. Correlated predictors, thin supports and sparse intersections can produce few or no observations in many product cells.
-
-If the per-regressor label counts are \(K_1,\ldots,K_d\), the number of occupied RPM groups satisfies
-
-\[
-K_{\mathrm{RPM}}\le
-\min\left(n,\prod_{j=1}^d K_j\right).
-\]
-
-The product, rather than a sum, matters. Even modest refinement in every coordinate can create many joint groups. The method simplifies the construction of the marginal partitions, but does not remove the need for sufficient observations in the occupied intersections.
-
-### A third scale: neighbor reach
-
-The RPM stores representative predictor coordinates and response centers. Multivariate prediction then selects and weights nearby rows according to the configured distance and `n.best` rules. As a result, a query may receive influence from **multiple group cells**.
-
-For a nonnegative, normalized observation-weight representation \(\hat f_n(x)=\sum_iw_{ni}(x)Y_i\), a useful locality diagnostic is the nonlocal weight
-
-\[
-W_n(x,\delta)=\sum_{i=1}^n
-w_{ni}(x)\mathbf1\{\|X_i-x\|>\delta\}.
-\]
-
-The condition \(W_n(x,\delta)\to0\) for every fixed \(\delta>0\) expresses local concentration of prediction weight. Unlike the largest nonzero-weight distance, it can still vanish when distant observations receive weights tending to zero. Effective sample size can be recorded as
-
-\[
-n_{\mathrm{eff}}(x)=\frac1{\sum_iw_{ni}(x)^2},
-\]
-
-when the observation weights are nonnegative and sum to one. Neither formula by itself handles every implementation detail; for example, the k=1 exact-nearest-distance-tie path uses gravity to combine tied RPM responses, and optional dimension reduction changes the metric space in which locality is measured. Those paths require their own target- and geometry-aware checks.
-
-A sufficient route to multivariate mean consistency is for RPM rows carrying nonnegligible prediction weight to represent uniformly local rectangular groups with sufficiently increasing occupancies, while the final aggregation remains stable. Chapter 18 states this as a conditional sufficient principle. A generic neighbor-count default, fixed dimension by itself, or high training fit does not establish it automatically.
-
-### Dimensionality and rates
-
-In a regular \(d\)-dimensional design, halving the width of every coordinate reduces the volume of a rectangular neighborhood by a factor near \(2^d\). Thus the number of observations available to estimate a local response mean can fall quickly as dimension increases. This is the ordinary dimensionality cost of local estimation. NNS can adapt to occupied geometry, avoid spending representatives on empty intersections, and compress groups when multiple observations share them. These advantages do not prove a dimension-free convergence rate or universal avoidance of the curse of dimensionality.
-
-The practical diagnostics are the per-coordinate widths, actual joint-group counts, occupied RPM rows, and neighbor-weight distribution at the prediction point.
+The resulting joint neighborhood and its observation weights are developed in Chapter 22.
 
 ---
 
-## Comparison with Other Partition and Smoothing Methods
-
-### Kernel regression
-
-A kernel method supplies weights through distances to the query and a selected bandwidth; a cell-mean NNS partition supplies uniform weights over a data-generated cell. Both can be local smoothers, and both can be tuned too coarsely or too finely. Some kernels have compact support; others assign positive weight at every distance. Adaptive bandwidth and cross-validation are available to kernel methods too, so the distinction is **how the neighborhood is constructed**, not that only NNS can adapt.
-
-For `NNS.reg`, interpolation changes the weighting beyond a pure cell indicator. When comparing methods, the meaningful comparison is between the complete prediction weights and their effective local support, not just between a kernel's global bandwidth and the width of one NNS cell.
-
-### Fixed-grid and partitioning-based series estimators
-
-A fixed grid chooses boundaries without looking at the observed predictor distribution. Recursive mean splitting instead places cuts at local centers of occupied regions. Both may use piecewise-constant or piecewise-polynomial approximations, and both require complexity and localization conditions for consistency. Chapter 18 relates NNS cells to the partitioning-based series theory of @cattaneo2020 and to the response-selected histogram regression of @nobel1996.
-
-### CART and regression trees
-
-CART [@breiman1984] typically selects boundaries to improve an impurity or prediction-error criterion. NNS mean splits instead use the local central benchmark, without a greedy search for the split that best reduces squared error. Both produce partitions with locally varying cell sizes, but their adaptivity is driven by different rules. For a fixed predictor sample and fixed order, mean-based X-only splits do not relocate in response to a change in \(Y\), whereas regression-tree splits ordinarily can.
-
-This explains why two methods may both have stochastic bandwidths without making the same predictions or satisfying the same convergence assumptions.
-
----
 
 ## A Simple Illustration of Partition and Prediction Bandwidth
 
@@ -422,7 +277,7 @@ As a piecewise-constant estimator, the left interval gives \(\hat f^{\mathrm{cel
 
 The right-hand group contributes one fifth of that prediction, even though its predictor observations lie to the right of the first partition boundary. This is an explicit example in which the **prediction neighborhood extends beyond the query's own cell**.
 
-The following R code reproduces the X-only partition and asks `NNS.reg` for arithmetic-mean regression estimates at specified points. The explicit `type = "REG"` requests numeric regression, while the two `noise.reduction = "mean"` settings align the examples with the conditional-mean theory.
+We can obtain the regression points and estimates at \(x=3\) and \(x=4.5\) using NNS:
 
 ```r
 library(NNS)
@@ -449,59 +304,22 @@ fit$regression.points
 fit$Point.est
 ```
 
-With the current univariate numeric-order architecture, regression points at the observed predictor endpoints are also included. The code is therefore an illustration of the **actual package prediction path**, not a claim that its result must always equal the two-center illustrative calculation above at every depth or under every stopping rule.
+At \(x=3\), the interpolation weights of the two interior regression points are \(4/5\) and \(1/5\). Each of the three observations in the left group therefore contributes \(4/15\), and each observation in the right group contributes \(1/15\). The effective sample size is
 
-A second exercise is to vary the sample size while recording the realized order, widths and occupancies. This supplies a direct empirical check of whether a chosen tuning schedule achieves the simultaneous refinement and averaging demanded by the theory; a rising number of regression points alone is not conclusive.
+\[
+n_{\mathrm{eff}}(3)=
+\left(\frac{(4/5)^2}{3}+\frac{(1/5)^2}{3}\right)^{-1}
+=\frac{75}{17}\approx4.41.
+\]
 
----
+At \(x=4.5\), the regression points receive equal weight, so each of the six observations contributes \(1/6\). The effective sample size is now 6, and the interpolated response is \(17/3\). Both calculations use the same groups and the same partition widths; the difference is the influence of their observations at the two prediction points.
 
-## A Practical Consistency Diagnostic
-
-For a specified regression configuration, distinguish three quantities:
-
-| Diagnostic | Meaning | Why it matters |
-|---|---|---|
-| Partition radius or diameter | Localization of each underlying predictor cell | Controls approximation bias when \(f\) is continuous |
-| Cell occupancy or effective sample size | Amount of independent response information being averaged | Controls sampling noise, subject to selection-aware analysis |
-| Prediction reach and nonlocal weight | The actual observation influence after interpolation/RPM weighting | Determines whether the complete predictor stays local |
-
-The relevant asymptotic checks are:
-
-1. **Localization:** at an interior query, contributing predictor cells or weighted observation neighborhoods become local.
-2. **Increasing support:** cells carrying substantive weight average enough observations; a local count growing faster than \(\log n\) is one explicit sufficient requirement for response-adaptively selected fixed-dimensional rectangles.
-3. **Controlled selection:** the admissible partition class has the requisite complexity, as axis-aligned rectangles do for fixed dimension.
-4. **Prediction stability:** interpolation weights or neighbor combinations do not continue to give material influence to unstable or distant representatives.
-5. **Target alignment:** arithmetic means estimate conditional means; gravity, median and mode require their own estimands and convergence arguments.
-
-The same diagnostics can guide finite-sample validation, but asymptotic consistency and predictive accuracy at a given sample size remain different questions. Cross-validation may help choose resolution, yet it is not a substitute for a theorem showing that the *chosen tuning sequence* meets those conditions.
-
----
-
-## Structural Interpretation within NNS
-
-The dynamic-bandwidth view connects the probability and estimation parts of the NNS framework without replacing their original motivation.
-
-Earlier chapters defined directional deviations and partial moments relative to benchmarks. Chapter 18 converted local benchmark geometry into recursive partitions and regression points. This chapter shows that the resulting regions are also **local smoothing neighborhoods**, each with its own stochastic size and occupancy. Mean splitting places their boundaries at locally balanced first-order partial moments, and the chosen prediction rule converts the corresponding response centers into a regression function.
-
-This is also the appropriate place to reconcile the historical NNS papers. @vinod2018clusters established the significance of connecting local cluster means by line segments, including the exact limiting interpolation of noiseless observed functions. @viole2021 recognized the iterative partitioning device as an adaptive bandwidth mechanism and linked it to the broader partition-estimation literature. The present chapter supplies the explicit statistical separation that complements those contributions: **increasing approximation resolution is not equivalent to suppressing observation noise**. Both effects must be controlled when the target is a conditional mean.
-
-The contribution remains distinctive: directional-benchmark geometry generates data-adaptive representation scales without requiring the analyst to specify a kernel bandwidth as the primitive tuning parameter. But order, occupancy, choice of center and the ultimate prediction weights still matter. Bandwidth has become **implicit**, not irrelevant.
+NNS also includes the observed endpoints as anchors. The calculations above concern the segment between the two interior regression points.
 
 ---
 
 ## Summary
 
-Recursive mean splitting admits a direct bandwidth interpretation, but the full interpretation has two levels.
+The order of the recursion changes the scale of the local groups, but those groups need not have equal widths or occupancies. Interpolation changes the influence of their observations again, even when the partition itself remains fixed.
 
-- The **partition bandwidth** is the size of the predictor cell represented by an NNS local center. It is stochastic, location-dependent, and controlled by the realized partition geometry.
-- The **prediction bandwidth** is the actual neighborhood contributing to a fitted value after interpolation or multivariate RPM weighting. It can span more than one partition cell.
-- In the arithmetic-mean setting, the cell-mean estimator is a local-constant smoother. Response-adaptive selection does not itself prevent consistency: for fixed-dimensional rectangular cells, shrinking local reach and occupancy growing faster than \(\log n\) suffice under the bounded-response and continuity assumptions of Chapter 18.
-- Consistent interpolation additionally requires that the response centers receiving appreciable weight are local and adequately supported. Endpoints, extrapolation, and optional smoothing must be treated separately.
-- Maximum-order interpolation is an exact *sample-fit* limit, and for noiseless continuous functions on dense meshes it gives uniform approximation. With noisy responses, singleton points can preserve nonvanishing sampling error.
-- Conversely, a bounded maximum order can preserve nonvanishing approximation bias for curved regression functions. The current dependence-selected `NNS.reg` default is bounded, even though the general NNS architecture allows larger numeric orders.
-- The default gravity reducer need not estimate the conditional arithmetic mean. The relevant target must be specified before making a consistency claim.
-- In several dimensions, the sizes of factorwise partitions do not determine occupancy of joint RPM groups. Final neighbor weights create another layer of effective prediction scale.
-
-**The coherent conclusion of Chapters 18 and 19 is that NNS with arithmetic-mean reduction is a consistency-capable data-adaptive partition architecture. Its consistency arises from a sequence that both localizes and continues to average enough observations, not from a perfect fit or a particular bounded default order alone.**
-
-Chapter 21 develops clustering as another consequence of recursive partition geometry, and Chapter 22 uses the regression-point matrix to construct complete multivariate predictors.
+NNS thus makes bandwidth a property of the realized data geometry and of the prediction rule. We can see the effect by following the widths, occupancies and weights of the regression points. Chapter 22 extends this interpretation to several predictors.
