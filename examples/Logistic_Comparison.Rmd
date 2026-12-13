@@ -1,0 +1,271 @@
+---
+title: "NNS classification and logistic regression on a held-out test set"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+fmt_p <- function(p) if (p < 0.001) "p < 0.001" else
+  paste("p =", formatC(p, format = "f", digits = if (p < 0.01) 3 else 2))
+
+blue <- "#257de0"; ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"
+grid_col <- "#e7e7e7"
+```
+
+This page fits `NNS.stack` classifiers, a logistic regression and a
+random forest to one training set and compares their predictions for the
+same held-out patients. It replaces an archived page:
+
+- the archived page used the RetailMart data from John Foreman's book
+  *Data Smart* (Wiley, 2013), which are not in this repository, and
+  showed no code creating its training objects. This page uses the Pima
+  diabetes data in the `MASS` package, which come with a standard
+  training set and test set, so it builds without a download;
+- its test set dropped incomplete predictor rows and incomplete outcomes
+  in separate steps, which keeps them aligned only if the same rows are
+  incomplete in both. Every row here is complete, and predictors and
+  outcomes are taken from the same rows;
+- it rounded the stacked NNS estimates by hand and coded the classes 1
+  and 2 for NNS but 0 and 1 for the other models. `NNS.stack` now
+  returns classes and class probabilities on the response's own codes.
+
+## Data
+
+The data describe women of Pima Indian heritage aged 21 or over, living
+near Phoenix, Arizona, and tested for diabetes by World Health
+Organization criteria (Smith et al. 1988). `MASS` (Venables and Ripley
+2002) splits them as in Ripley (1996): 200 women for training and 332
+for testing, with seven predictors: number of pregnancies, plasma
+glucose concentration, diastolic blood pressure, triceps skin-fold
+thickness, body mass index, diabetes pedigree function and age.
+
+```{r data}
+library(MASS)
+predictors <- c("npreg", "glu", "bp", "skin", "bmi", "ped", "age")
+train <- Pima.tr
+test <- Pima.te
+y_train <- as.integer(train$type == "Yes")   # 1 = diabetic
+y_test <- as.integer(test$type == "Yes")
+c(train = nrow(train), train_diabetic = sum(y_train),
+  test = nrow(test), test_diabetic = sum(y_test))
+c(incomplete_train_rows = sum(!complete.cases(train)),
+  incomplete_test_rows = sum(!complete.cases(test)))
+```
+
+## Models
+
+- **logistic regression**: `glm` on all seven predictors;
+- **NNS.stack, defaults**: `type = "CLASS"` and the default
+  cross-validated tuning;
+- **NNS.stack, archived settings**: also `balance = TRUE` and
+  `order = "max"`, as on the archived page;
+- **random forest**: `randomForest` (Breiman 2001) with its default 500
+  trees;
+- **majority class**: predicts that no woman is diabetic.
+
+Each model gives a class and a probability of diabetes for every test
+woman. The classes come from a 0.5 threshold, except for `NNS.stack`,
+which tunes its own threshold on the training data.
+
+```{r models}
+logistic_fit <- glm(type ~ ., data = train, family = binomial)
+logistic <- predict(logistic_fit, test, type = "response")
+
+nns_default <- NNS.stack(train[, predictors], y_train, test[, predictors],
+                         type = "CLASS", status = FALSE)
+nns_archived <- NNS.stack(train[, predictors], y_train, test[, predictors],
+                          type = "CLASS", balance = TRUE, order = "max",
+                          status = FALSE)
+c(default = nns_default$probability.threshold,
+  archived_settings = nns_archived$probability.threshold)
+
+library(randomForest)
+set.seed(2026)
+forest <- predict(randomForest(type ~ ., data = train), test, type = "prob")[, "Yes"]
+
+classes <- list(
+  "logistic regression" = as.integer(logistic > 0.5),
+  "NNS.stack, defaults" = nns_default$stack,
+  "NNS.stack, archived settings" = nns_archived$stack,
+  "random forest" = as.integer(forest > 0.5),
+  "majority class" = rep(0L, nrow(test)))
+probabilities <- list(
+  "logistic regression" = logistic,
+  "NNS.stack, defaults" = nns_default$probabilities[, "1"],
+  "NNS.stack, archived settings" = nns_archived$probabilities[, "1"],
+  "random forest" = forest)
+```
+
+## Results on the test set
+
+```{r results}
+library(pROC)
+balanced_accuracy <- function(actual, predicted)
+  (mean(predicted[actual == 1] == 1) + mean(predicted[actual == 0] == 0)) / 2
+rocs <- lapply(probabilities, function(p) roc(y_test, p, quiet = TRUE,
+                                              direction = "<"))
+results <- data.frame(
+  accuracy = sapply(classes, function(p) mean(p == y_test)),
+  balanced = sapply(classes, function(p) balanced_accuracy(y_test, p)),
+  sensitivity = sapply(classes, function(p) mean(p[y_test == 1] == 1)),
+  specificity = sapply(classes, function(p) mean(p[y_test == 0] == 0)),
+  AUC = c(sapply(rocs, function(r) as.numeric(auc(r))), NA))
+round(results, 3)
+```
+
+```{r auc-figure, echo = FALSE, fig.width = 8, fig.height = 2.8, fig.cap = "Area under the ROC curve on the 332 test women, with DeLong 95% confidence intervals for each AUC on its own. The paired tests below compare the AUCs directly."}
+cis <- t(sapply(rocs, function(r) as.numeric(ci.auc(r, method = "delong"))))
+methods <- rev(rownames(cis))
+op <- par(mar = c(3.4, 13, 0.5, 1), mgp = c(2.2, 0.5, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+xl <- range(pretty(range(cis)))
+plot(NA, xlim = xl, ylim = c(0.5, length(methods) + 0.5), xlab = "AUC", ylab = "",
+     yaxt = "n", bty = "n")
+abline(v = pretty(xl), col = grid_col)
+axis(2, at = seq_along(methods), labels = methods, col.axis = ink, lwd = 0)
+for (i in seq_along(methods)) {
+  segments(cis[methods[i], 1], i, cis[methods[i], 3], i, col = blue, lwd = 2)
+  points(cis[methods[i], 2], i, pch = 16, col = blue, cex = 1.4)
+}
+par(op)
+```
+
+Confusion matrices, with actual classes in rows:
+
+```{r confusion}
+lapply(classes[1:4], function(p)
+  table(actual = factor(y_test, 0:1, c("no", "yes")),
+        predicted = factor(p, 0:1, c("no", "yes"))))
+```
+
+### Paired comparisons
+
+Every model classified the same 332 women, so the comparisons are
+paired. McNemar's test (1947) uses only the women whom exactly one of
+two models classified correctly; DeLong's test (DeLong et al. 1988, in
+`pROC`, Robin et al. 2011) compares two AUCs measured on the same
+women.
+
+```{r paired}
+mcnemar_exact <- function(a, b) {
+  right_a <- classes[[a]] == y_test
+  right_b <- classes[[b]] == y_test
+  only_a <- sum(right_a & !right_b)
+  only_b <- sum(!right_a & right_b)
+  c(first_only = only_a, second_only = only_b,
+    McNemar_p = binom.test(only_a, only_a + only_b)$p.value)
+}
+delong <- function(a, b) roc.test(rocs[[a]], rocs[[b]], method = "delong")$p.value
+pairs <- rbind(
+  "NNS defaults vs logistic" = c("NNS.stack, defaults", "logistic regression"),
+  "NNS archived vs logistic" = c("NNS.stack, archived settings", "logistic regression"),
+  "NNS defaults vs forest" = c("NNS.stack, defaults", "random forest"),
+  "forest vs logistic" = c("random forest", "logistic regression"))
+paired <- t(apply(pairs, 1, function(ab)
+  c(mcnemar_exact(ab[1], ab[2]), AUC_diff = results[ab[1], "AUC"] - results[ab[2], "AUC"],
+    DeLong_p = delong(ab[1], ab[2]))))
+round(paired, 3)
+```
+
+## What the models use
+
+`NNS.stack` combines a nearest-neighbour regression on the selected
+predictors with a dimension-reduction regression on one synthetic
+predictor per class. The synthetic predictor weights each predictor by
+its Spearman correlation with the class and drops those below a tuned
+threshold. With the defaults, the equation for the diabetic class keeps:
+
+```{r equation}
+coefficients <- nns_default$NNS.dim.red.coefficients[["1"]]
+coefficients[coefficients$Coefficient != 0, ]
+nns_default$NNS.dim.red.threshold
+```
+
+The logistic regression, for comparison:
+
+```{r logistic-coefficients}
+round(summary(logistic_fit)$coefficients, 4)
+```
+
+```{r summary-values, include = FALSE}
+r <- results
+kept <- setdiff(coefficients$Variable[coefficients$Coefficient != 0], "DENOMINATOR")
+nl <- paired["NNS defaults vs logistic", ]
+```
+
+## Summary
+
+- On the 332 test women, logistic regression classified
+  `r pct(r["logistic regression", "accuracy"])` correctly, `NNS.stack`
+  with its defaults `r pct(r["NNS.stack, defaults", "accuracy"])`, with
+  the archived page's settings
+  `r pct(r["NNS.stack, archived settings", "accuracy"])`, the random
+  forest `r pct(r["random forest", "accuracy"])` and the majority class
+  `r pct(r["majority class", "accuracy"])`.
+- Logistic regression also ranked the women best, with an AUC of
+  `r fmt(r["logistic regression", "AUC"])` against
+  `r fmt(r["NNS.stack, defaults", "AUC"])` for `NNS.stack` with its
+  defaults (DeLong `r fmt_p(nl[["DeLong_p"]])`). Its accuracy advantage
+  over `NNS.stack` rests on `r nl[["second_only"]]` women it alone
+  classified correctly against `r nl[["first_only"]]`
+  (McNemar `r fmt_p(nl[["McNemar_p"]])`).
+- The default `NNS.stack` equation for the diabetic class keeps
+  `r paste(kept, collapse = " and ")`, the predictors with the largest
+  rank correlations with diabetes in the training set, and drops the
+  rest.
+- A single test set of 332 women cannot show how the methods compare on
+  other data.
+
+## Reproduce
+
+Build this page from the repository root. It takes a few seconds and
+needs the `randomForest` and `pROC` packages; `MASS` ships with R.
+
+```sh
+Rscript examples/build-examples.R Logistic_Comparison.Rmd
+```
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Breiman, L. (2001). Random forests. *Machine Learning*, 45(1), 5–32.
+<https://doi.org/10.1023/A:1010933404324>
+
+DeLong, E. R., DeLong, D. M. and Clarke-Pearson, D. L. (1988). Comparing
+the areas under two or more correlated receiver operating characteristic
+curves: a nonparametric approach. *Biometrics*, 44(3), 837–845.
+<https://doi.org/10.2307/2531595>
+
+McNemar, Q. (1947). Note on the sampling error of the difference between
+correlated proportions or percentages. *Psychometrika*, 12(2), 153–157.
+<https://doi.org/10.1007/BF02295996>
+
+Ripley, B. D. (1996). *Pattern Recognition and Neural Networks*.
+Cambridge University Press. <https://doi.org/10.1017/CBO9780511812651>
+
+Robin, X., Turck, N., Hainard, A., Tiberti, N., Lisacek, F., Sanchez,
+J.-C. and Müller, M. (2011). pROC: an open-source package for R and S+
+to analyze and compare ROC curves. *BMC Bioinformatics*, 12, 77.
+<https://doi.org/10.1186/1471-2105-12-77>
+
+Smith, J. W., Everhart, J. E., Dickson, W. C., Knowler, W. C. and
+Johannes, R. S. (1988). Using the ADAP learning algorithm to forecast
+the onset of diabetes mellitus. *Proceedings of the Annual Symposium on
+Computer Application in Medical Care*, 261–265.
+
+Venables, W. N. and Ripley, B. D. (2002). *Modern Applied Statistics
+with S*, 4th edition. Springer.
+<https://doi.org/10.1007/978-0-387-21706-2>

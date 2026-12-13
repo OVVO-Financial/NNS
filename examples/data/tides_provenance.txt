@@ -1,0 +1,19 @@
+Tides: water levels every six minutes from 2017-01-01 00:00 to 2019-07-31 23:54
+GMT, 226,080 readings, in feet (columns time_gmt, observed_ft, noaa_predicted_ft).
+
+Built by examples/data/prepare_tides.R from Datasets/tides_csv.csv on this
+repository's Data-and-Simulation-Routines branch (commit 214fd68, 2026-06-18),
+the file the review of the examples suggested in place of the archived page's
+tides.RDS. That file has the columns of a NOAA CO-OPS water-level download
+("Date", "Time (GMT)", "Predicted (ft)", "Preliminary (ft)", "Verified (ft)")
+but does not record the station or the vertical datum.
+
+- observed_ft: the verified level, or the preliminary level where NOAA had not
+  yet verified it (all readings from 2019-07-01 00:00 GMT); this equals the
+  source file's tide_feet column.
+- noaa_predicted_ft: NOAA's published harmonic tide prediction for the same
+  time.
+- time_gmt: from the source's GMT date and time columns. The source's dt
+  column is not GMT: it is the same instant written as US Eastern local time
+  (EST or EDT) without a time zone, 4 or 5 hours earlier, with the hour
+  repeated at each end of daylight saving time.

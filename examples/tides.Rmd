@@ -1,0 +1,247 @@
+---
+title: "Tide prediction with NNS"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+
+blue <- "#257de0"; orange <- "#f47230"; ink <- "#191919"; muted <- "#666666"
+rule <- "#c2c2c2"; grid_col <- "#e7e7e7"
+```
+
+John Mount's post [Lord Kelvin, Data
+Scientist](http://www.win-vector.com/blog/2019/08/lord-kelvin-data-scientist/)
+predicts tides from the frequencies that tidal theory supplies and
+compares them with frequencies found in the data. This page forecasts
+the same kind of six-minute water levels with `NNS.ARMA.optim`, which
+finds its periods in the data, and compares it with a regression on the
+theoretical frequencies and with NOAA's published prediction. It
+replaces an archived page:
+
+- the archived page read `tides.RDS`, a file that is not in this
+  repository. This page uses the six-minute water levels on the
+  repository's data branch, checked and saved as
+  `examples/data/tides_6min.csv.gz` by
+  [`prepare_tides.R`](data/prepare_tides.R);
+- the levels are in feet. The file has the columns of a NOAA water-level
+  download but does not record the station or the datum;
+- the file's `dt` column is not GMT. It is the same instant written as
+  US Eastern local time without a time zone, four or five hours earlier.
+  This page dates each reading from the file's GMT date and time
+  columns ([provenance](data/tides_provenance.txt));
+- the archived page measured accuracy by the squared correlation between
+  forecast and actual, which ignores a forecast's level and scale. This
+  page also reports the root mean squared error (RMSE) and the mean
+  absolute error (MAE) in feet;
+- the archived page also took the median forecast of generic models
+  (ETS, ARIMA and complex exponential smoothing; its theta forecast
+  failed), which had a squared correlation of 0.0000002 with the actual
+  tides. This page compares NNS with tide-specific predictions instead.
+
+## Data
+
+```{r data}
+tides <- read.csv("data/tides_6min.csv.gz")
+tides$time_gmt <- as.POSIXct(tides$time_gmt, format = "%Y-%m-%d %H:%M", tz = "UTC")
+str(tides)
+
+cut <- as.POSIXct("2019-07-15 00:00", tz = "UTC")
+train <- tides[tides$time_gmt < cut, ]
+test <- tides[tides$time_gmt >= cut, ]
+c(train = nrow(train), test = nrow(test))
+range(test$time_gmt)
+```
+
+As on the archived page, the forecasts cover the readings from 15 July
+2019, 17 days of 240 readings, and every choice is made on the 222,000
+earlier readings, from 1 January 2017.
+
+## NNS
+
+`NNS.seas` finds the periods, in readings, at which the training series
+repeats. `modulo = 240` adds, for each period found, the multiples of
+240 readings (whole days) on either side of it, and `mod.only = FALSE`
+keeps the periods found as well.
+
+```{r seasonality}
+seasonality <- NNS.seas(train$observed_ft, modulo = 240, mod.only = FALSE,
+                        plot = FALSE)
+length(seasonality$periods)
+head(seasonality$periods)
+```
+
+As on the archived page, `NNS.ARMA.optim` then searches the first 200
+periods shorter than 44,000 readings (about 306 days). It scores each
+combination on the last 4,080 training readings, 17 days, after fitting
+on the readings before them, and forecasts the 4,080 test readings from
+the full training series with the best one.
+
+```{r optimise}
+candidates <- seasonality$periods[seasonality$periods < 44000][1:200]
+nns <- NNS.ARMA.optim(train$observed_ft, h = nrow(test),
+                      training.set = nrow(train) - nrow(test),
+                      seasonal.factor = candidates, print.trace = FALSE)
+nns$periods
+nns$periods / 240   # in days
+nns$method
+```
+
+Each chosen period is a lag at which the training series nearly repeats
+itself:
+
+```{r lag-correlation}
+lag_correlation <- function(k, y = train$observed_ft)
+  cor(y[-(1:k)], y[1:(length(y) - k)])
+sapply(nns$periods, lag_correlation)
+```
+
+## Harmonic regression
+
+Tide tables are computed from constituents whose frequencies follow
+from the motions of the moon and the sun. The speeds below, in degrees
+per hour, are those of the constituents NOAA uses (Parker 2007). A
+linear regression on the cosine and sine of each speed, fitted to the
+training readings only, estimates every constituent's amplitude and
+phase, as Kelvin's tide-predicting machine did mechanically.
+
+```{r harmonic}
+speeds <- c(M2 = 28.9841042, S2 = 30, N2 = 28.4397295, K2 = 30.0821373,
+            K1 = 15.0410686, O1 = 13.9430356, P1 = 14.9589314, Q1 = 13.3986609,
+            M4 = 57.9682084, MS4 = 58.9841042, MN4 = 57.4238337, M6 = 86.9523127,
+            Mf = 1.0980331, Mm = 0.5443747, Ssa = 0.0821373, Sa = 0.0410686,
+            `2N2` = 27.8953548, MU2 = 27.9682084, NU2 = 28.5125831, L2 = 29.5284789,
+            T2 = 29.9589333, J1 = 15.5854433, OO1 = 16.1391017, M3 = 43.4761563,
+            `2Q1` = 12.8542862, RHO1 = 13.4715145, LAM2 = 29.4556253, M1 = 14.4966939,
+            `2SM2` = 31.0158958, MK3 = 44.0251729, `2MK3` = 42.9271398, S4 = 60,
+            S6 = 90, M8 = 115.9364166, S1 = 15)
+hours <- function(t) as.numeric(difftime(t, as.POSIXct("2017-01-01", tz = "UTC"),
+                                         units = "hours"))
+waves <- function(t) {
+  angle <- outer(hours(t), speeds * pi / 180)
+  cbind(cos(angle), sin(angle))
+}
+harmonic_fit <- lm(train$observed_ft ~ waves(train$time_gmt))
+harmonic <- drop(cbind(1, waves(test$time_gmt)) %*% coef(harmonic_fit))
+length(speeds)
+```
+
+## Results
+
+```{r scores}
+score <- function(forecast, actual = test$observed_ft)
+  c(RMSE = sqrt(mean((forecast - actual)^2)),
+    MAE = mean(abs(forecast - actual)),
+    squared_correlation = cor(forecast, actual)^2)
+results <- rbind("NNS.ARMA.optim" = score(nns$results),
+                 "harmonic regression" = score(harmonic),
+                 "NOAA prediction" = score(test$noaa_predicted_ft),
+                 "training mean" = c(score(rep(mean(train$observed_ft), nrow(test)))[1:2],
+                                     squared_correlation = NA))
+round(results, 3)
+```
+
+```{r forecast-figure, echo = FALSE, fig.width = 8, fig.height = 3.6, fig.cap = "Observed water level and the NNS.ARMA.optim forecast over the 17 test days."}
+op <- par(mar = c(3, 3.4, 0.8, 5.5), mgp = c(2, 0.5, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+yl <- range(test$observed_ft, nns$results)
+plot(test$time_gmt, test$observed_ft, type = "n", ylim = yl, xlab = "",
+     ylab = "Water level (feet)", bty = "n", xaxt = "n")
+days <- seq(as.POSIXct("2019-07-15", tz = "UTC"), as.POSIXct("2019-08-01", tz = "UTC"),
+            by = "2 days")
+abline(h = pretty(yl), col = grid_col)
+axis(1, at = days, labels = format(days, "%d %b"))
+lines(test$time_gmt, test$observed_ft, col = adjustcolor(ink, 0.55), lwd = 1)
+lines(test$time_gmt, nns$results, col = blue, lwd = 1.5)
+n <- nrow(test)
+mtext(c("observed", "NNS"), side = 4, las = 1, line = 0.3, cex = 0.85, col = ink,
+      at = c(test$observed_ft[n] + 0.4, nns$results[n] - 0.4))
+par(op)
+```
+
+```{r error-figure, echo = FALSE, fig.width = 8, fig.height = 3.4, fig.cap = "Forecast error (forecast minus observed) over the 17 test days."}
+op <- par(mar = c(3, 3.4, 0.8, 9), mgp = c(2, 0.5, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+e_nns <- nns$results - test$observed_ft
+e_harm <- harmonic - test$observed_ft
+yl <- range(e_nns, e_harm)
+plot(test$time_gmt, e_nns, type = "n", ylim = yl, xlab = "",
+     ylab = "Error (feet)", bty = "n", xaxt = "n")
+abline(h = pretty(yl), col = grid_col)
+abline(h = 0, col = rule)
+axis(1, at = days, labels = format(days, "%d %b"))
+lines(test$time_gmt, e_nns, col = blue, lwd = 1.2)
+lines(test$time_gmt, e_harm, col = orange, lwd = 1.2)
+mtext(c("NNS", "harmonic regression"), side = 4, las = 1, line = 0.3, cex = 0.85,
+      col = ink, at = c(e_nns[n], e_harm[n]) + c(0.12, -0.12) * sign(e_nns[n] - e_harm[n]))
+par(op)
+```
+
+### Prediction intervals
+
+`NNS.ARMA.optim` also returns 95% prediction intervals, built from its
+errors on the 17 validation days.
+
+```{r intervals}
+inside <- test$observed_ft >= nns$lower.pred.int & test$observed_ft <= nns$upper.pred.int
+c(coverage = mean(inside),
+  mean_width = mean(nns$upper.pred.int - nns$lower.pred.int))
+```
+
+```{r summary-values, include = FALSE}
+r <- results
+```
+
+## Summary
+
+- With every choice made on readings before 15 July 2019, the
+  `NNS.ARMA.optim` forecast of the next 17 days had an RMSE of
+  `r fmt(r["NNS.ARMA.optim", "RMSE"], 2)` feet and a squared correlation
+  of `r fmt(r["NNS.ARMA.optim", "squared_correlation"])` with the
+  observed levels, against `r fmt(r["training mean", "RMSE"], 2)` feet
+  for the training mean. The archived page, on its own copy of the
+  data, reported a squared correlation of 0.953 from the same search.
+- A regression on the `r length(speeds)` theoretical tidal frequencies,
+  fitted to the same training readings, had an RMSE of
+  `r fmt(r["harmonic regression", "RMSE"], 2)` feet and NOAA's published
+  prediction `r fmt(r["NOAA prediction", "RMSE"], 2)` feet. With the
+  frequencies known in advance, the regression's RMSE was
+  `r pct(1 - r["harmonic regression", "RMSE"] / r["NNS.ARMA.optim", "RMSE"], 0)`
+  below that of `NNS.ARMA.optim`.
+- `NNS.ARMA.optim` found its periods in the data alone: lags of
+  `r paste(fmt(nns$periods / 240, 1), collapse = " and ")` days, at which
+  the training series nearly repeats itself, rather than the hours-long
+  cycles of individual constituents.
+- The 95% prediction intervals, built from 17 validation days, covered
+  only `r pct(mean(inside))` of the observed levels in the 17 test days.
+
+## Reproduce
+
+Build this page from the repository root. It takes about two minutes.
+
+```sh
+Rscript examples/build-examples.R tides.Rmd
+```
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Mount, J. (2019). Lord Kelvin, data scientist. *Win-Vector Blog*,
+August 2019.
+<http://www.win-vector.com/blog/2019/08/lord-kelvin-data-scientist/>
+
+Parker, B. B. (2007). *Tidal Analysis and Prediction*. NOAA Special
+Publication NOS CO-OPS 3. National Oceanic and Atmospheric
+Administration, Silver Spring, MD.

@@ -17,10 +17,15 @@ examples <- c(
   "Bias_and_CI.Rmd",
   "DatasaurusDozen.Rmd",
   "7_Econometric_Reasons.Rmd",
+  "xgboost_example.Rmd",
   "Boston_Housing.Rmd",
   "Curve_Fitting.Rmd",
   "Time_Series_Classification_Expanded.Rmd",
-  "Time_Series_Classification_Expanded--Nasdaq-.Rmd"
+  "Time_Series_Classification_Expanded--Nasdaq-.Rmd",
+  "Time_Series_Classification.Rmd",
+  "tides.Rmd",
+  "Sunspots_example.Rmd",
+  "Logistic_Comparison.Rmd"
 )
 
 requested <- commandArgs(trailingOnly = TRUE)

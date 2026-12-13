@@ -12,7 +12,7 @@ S&P 500 Classification: Most Similar Periods
 This page finds the periods in the history of the S&P 500 index since
 1950 that most resemble its path so far this year, and shows what
 followed them. It extends the [time-series
-classification](Time_Series_Classification.html) example to matching
+classification](Time_Series_Classification.md) example to matching
 paths of any length. The [Nasdaq
 version](Time_Series_Classification_Expanded--Nasdaq-.md) applies the
 same code to the Nasdaq Composite.

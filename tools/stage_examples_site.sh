@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Stage the examples/ directory as a browsable GitHub Pages section.
 #
-# Copies published artifacts (html, pdf, images), marks historical HTML outputs,
-# renders
-# every Markdown study to styled standalone HTML with pandoc, and renders
-# examples/index.md as the landing page. Relative *.md links are rewritten to
-# *.html so the curated index works on the deployed site while staying a
-# normal Markdown document in the repository.
+# Copies published artifacts (html, pdf, images, R sources and the data/
+# directory of example data and provenance notes), marks historical HTML
+# outputs, renders every Markdown study to styled standalone HTML with pandoc,
+# and renders examples/index.md as the landing page. Relative *.md links are
+# rewritten to *.html so the curated index works on the deployed site while
+# staying a normal Markdown document in the repository.
 #
 # Usage: tools/stage_examples_site.sh <output-directory>
 
@@ -25,6 +25,7 @@ rsync -a --delete \
   --include='*/' --include='*.html' --include='*.pdf' \
   --include='*.R' --include='*.Rmd' \
   --include='*.png' --include='*.jpg' --include='*.css' \
+  --include='data/***' \
   --exclude='*' "$SRC/" "$OUT/"
 
 # Preserve the archived source files. Add a notice only to their staged copies
@@ -37,12 +38,7 @@ from pathlib import Path
 output, site_root = Path(sys.argv[1]), sys.argv[2]
 # Archived pages not yet rebuilt; see examples/example-corrections.md.
 historical_pages = (
-    "Logistic_Comparison.html",
-    "Sunspots_example.html",
-    "Time_Series_Classification.html",
     "prophet_NNS_comparison.html",
-    "tides.html",
-    "xgboost_example.html",
 )
 notice = (
     '<aside class="nns-historical-output" role="note" '

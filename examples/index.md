@@ -58,7 +58,7 @@ replace the numbered package curriculum.
 4. [Clustering and Curve Fitting By Line Segments](https://ssrn.com/abstract=2861339)
 5. [Regression Residuals: Fitted and Held Out](Regression_Residuals.md) ([R Markdown source](Regression_Residuals.Rmd))
 6. Imputation: [worked example](NNS_MI_vs_MICE.md), [comparative study (PDF)](NNS_Objective_Dependent_Imputation.pdf), [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd), [chained-equations MI benchmark](NNS_FCS_MI_vs_MICE_benchmark.md)
-7. [Logistic Regression Binary Classification](https://ovvo-financial.github.io/NNS/examples/Logistic_Comparison.html)
+7. [Classification Against Logistic Regression on a Held-Out Test Set](Logistic_Comparison.md) ([R Markdown source](Logistic_Comparison.Rmd))
 8. [Boston Housing](Boston_Housing.md) ([R Markdown source](Boston_Housing.Rmd))
 
 ### Dependence and principal components
@@ -72,8 +72,8 @@ replace the numbered package curriculum.
 1. [Partitional Estimation Using Partial Moments](https://ssrn.com/abstract=3592491)
 2. [NNS Regression in Machine Learning](Machine_Learning.pdf)
 3. [Classification Using NNS Clustering Analysis](https://ssrn.com/abstract=2864711)
-4. [NNS vs. xgboost](https://ovvo-financial.github.io/NNS/examples/xgboost_example.html)
-5. [Time-Series Classification](https://ovvo-financial.github.io/NNS/examples/Time_Series_Classification.html)
+4. [NNS.boost and XGBoost on the Same Splits](xgboost_example.md) ([R Markdown source](xgboost_example.Rmd))
+5. [Time-Series Classification: Six Types of Control Chart](Time_Series_Classification.md) ([R Markdown source](Time_Series_Classification.Rmd))
 6. Time-Series Classification II, most similar periods: [S&P 500](Time_Series_Classification_Expanded.md) ([R Markdown source](Time_Series_Classification_Expanded.Rmd)), [Nasdaq](Time_Series_Classification_Expanded--Nasdaq-.md) ([R Markdown source](Time_Series_Classification_Expanded--Nasdaq-.Rmd))
 7. [Spiral Matching Example](Spiral%20Matching%20Example.pdf)
 8. [MNIST](NNS%20vs%20KNN%20MNIST%20dataset.pdf)
@@ -81,9 +81,9 @@ replace the numbered package curriculum.
 ### Time-series forecasting
 
 1. [Overview](https://ssrn.com/abstract=3382300)
-2. [NNS vs. KERAS](https://ovvo-financial.github.io/NNS/examples/Sunspots_example.html)
+2. [Sunspots: NNS.ARMA on the Windows of a Keras LSTM Study](Sunspots_example.md) ([R Markdown source](Sunspots_example.Rmd))
 3. [NNS vs. prophet](https://ovvo-financial.github.io/NNS/examples/prophet_NNS_comparison.html)
-4. [Tides](https://ovvo-financial.github.io/NNS/examples/tides.html)
+4. [Tide Prediction](tides.md) ([R Markdown source](tides.Rmd))
 5. [NNS vs. N-HiTS](NNS.ARMA%20vs%20N-Hits.md)
 6. [NNS Time-Series Prediction Interval Benchmark](nns_arma_conformal_benchmark_report.md)
 
