@@ -1,0 +1,214 @@
+---
+title: "Partial-moment ratios: bias and interval coverage"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+library(boot)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+
+blue <- "#257de0"; ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"
+bar <- "#d9d9d9"
+```
+
+`LPM.ratio(0, b, x)` is the empirical distribution function: the share of
+observations at or below `b`. `LPM.ratio(1, b, x)` is the share of first-degree
+deviations from `b` that lie below it. This page checks two claims an archived
+page made about the second: that it removes the bias of the first, and that
+its tail points give better confidence intervals.
+
+The archived page:
+
+- found `LPM.ratio(1, mean(x), x)` equal to 0.5 in every sample and took that
+  as evidence of no bias. The equality holds by the definition of the mean, so
+  it says nothing about bias;
+- read a sample in which 44% of observations lay below the mean as bias in the
+  empirical distribution function. It was sampling variation;
+- proposed degree-1 tail points as confidence limits without checking how
+  often they cover the true value, and computed the upper limit with a tail
+  of 0.25 instead of 0.025.
+
+Below, each claim is checked against a known answer.
+
+## Degree 0 is the empirical distribution function
+
+```{r degree-zero}
+set.seed(12345)
+x <- rnorm(100, mean = 5, sd = 1)
+all.equal(LPM.ratio(0, sort(x), x), ecdf(x)(sort(x)))
+c(ecdf = ecdf(x)(mean(x)), degree_0 = LPM.ratio(0, mean(x), x),
+  degree_1 = LPM.ratio(1, mean(x), x))
+```
+
+In this sample `r pct(ecdf(x)(mean(x)), 0)` of the observations lie at or
+below the sample mean.
+
+## Degree 1 at the mean is 0.5 by definition
+
+Below the mean, the first-degree deviations sum to
+$\sum_i \max(0, \bar{x} - x_i)$; above it, to $\sum_i \max(0, x_i - \bar{x})$.
+Their difference is $\sum_i (\bar{x} - x_i) = n\bar{x} - \sum_i x_i = 0$. So
+`LPM.ratio(1, mean(x), x)` is exactly 0.5 for every sample from every
+distribution, whatever share of the observations lies below the mean. It
+cannot be evidence about bias.
+
+What would show bias is the average over many samples. The simulation below
+draws 10,000 samples of 100 from a normal distribution, where half the
+population lies below the mean, and from an exponential distribution, where
+$1 - e^{-1} \approx 0.632$ does.
+
+```{r mean-simulation}
+set.seed(1)
+at_mean <- function(x) c(degree_0 = LPM.ratio(0, mean(x), x),
+                         degree_1 = LPM.ratio(1, mean(x), x))
+samples <- 10000
+normal <- t(replicate(samples, at_mean(rnorm(100))))
+exponential <- t(replicate(samples, at_mean(rexp(100))))
+rbind(normal = c(population = 0.5, colMeans(normal)),
+      exponential = c(population = 1 - exp(-1), colMeans(exponential)))
+```
+
+```{r mean-values, include = FALSE}
+sd_normal <- sd(normal[, "degree_0"])
+```
+
+For normal samples the share of observations below the sample mean averages
+`r fmt(mean(normal[, "degree_0"]))`, with a standard deviation of
+`r fmt(sd_normal)` from sample to sample. The archived page's 44% was one such
+draw. For exponential samples it averages
+`r fmt(mean(exponential[, "degree_0"]))`, close to the population's 0.632. The
+degree-1 ratio is 0.5 in every sample of both. It measures how the deviations
+are split around the mean, not the probability of falling below it.
+
+## Intervals for the law school correlation
+
+Efron and Tibshirani (1993) bootstrap the correlation between average LSAT
+scores and undergraduate grades in a sample of 15 American law schools. We
+resample the schools 2,000 times.
+
+```{r law-bootstrap}
+data(law, law82, package = "bootstrap")
+rho <- cor(law82$LSAT, law82$GPA)  # all 82 schools
+correlation <- function(d, i) cor(d$LSAT[i], d$GPA[i])
+set.seed(12345)
+boot_law <- boot(law, correlation, R = 2000)
+boot_law$t0
+r_star <- boot_law$t[, 1]
+ci <- boot.ci(boot_law, type = c("perc", "bca"))
+intervals <- rbind(
+  percentile = ci$percent[4:5],
+  BCa = ci$bca[4:5],
+  "degree 0" = c(LPM.VaR(0.025, 0, r_star), UPM.VaR(0.025, 0, r_star)),
+  "degree 1" = c(LPM.VaR(0.025, 1, r_star), UPM.VaR(0.025, 1, r_star)))
+colnames(intervals) <- c("lower", "upper")
+round(intervals, 3)
+```
+
+```{r law-values, include = FALSE}
+archived_upper <- UPM.VaR(0.25, 1, r_star)
+```
+
+The degree-0 limits are the 2.5% and 97.5% sample quantiles of the bootstrap
+correlations, the percentile interval up to the interpolation rule. The
+degree-1 limits are narrower. The archived page computed its upper degree-1
+limit with a tail of 0.25, which here gives `r fmt(archived_upper)`.
+
+```{r law-figure, echo = FALSE, fig.width = 8, fig.height = 3.6, fig.cap = "Bootstrap correlations for the 15 law schools, with the percentile interval (black) and the degree-1 interval (blue). The dashed line is the correlation in all 82 schools."}
+op <- par(mar = c(3.4, 3.6, 1, 1), mgp = c(2.2, 0.5, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25, cex.axis = 0.85)
+h <- hist(r_star, breaks = seq(floor(min(r_star) * 20) / 20, 1, by = 0.025), plot = FALSE)
+top <- max(h$counts)
+plot(h, col = bar, border = "white", main = "", xlab = "Bootstrap correlation",
+     ylab = "Resamples", ylim = c(0, top * 1.3))
+abline(v = rho, col = ink, lty = 2)
+segments(intervals["percentile", 1], top * 1.12, intervals["percentile", 2], top * 1.12,
+         col = ink, lwd = 3)
+segments(intervals["degree 1", 1], top * 1.24, intervals["degree 1", 2], top * 1.24,
+         col = blue, lwd = 3)
+text(intervals["percentile", 1], top * 1.12, "Percentile", pos = 2, col = ink, cex = 0.8)
+text(intervals["degree 1", 1], top * 1.24, "Degree 1", pos = 2, col = ink, cex = 0.8)
+par(op)
+```
+
+## How often does each interval cover the truth?
+
+A 95% interval should contain the true value in 95% of samples. The law data
+make that checkable: the 15 schools were drawn from 82, whose correlation is
+`r fmt(rho)`. We draw 1,000 new samples of 15 from the 82, bootstrap each
+1,000 times, and count how often each interval contains `r fmt(rho)`.
+
+```{r coverage}
+population <- law82[, c("LSAT", "GPA")]
+covers <- function(lower, upper) lower <= rho & rho <= upper
+one_sample <- function() {
+  d <- population[sample(nrow(population), 15), ]
+  b <- boot(d, correlation, R = 1000)
+  ci <- boot.ci(b, type = c("perc", "bca"))
+  t <- b$t[is.finite(b$t[, 1]), 1]
+  degree_1 <- c(LPM.VaR(0.025, 1, t), UPM.VaR(0.025, 1, t))
+  c(percentile = covers(ci$percent[4], ci$percent[5]),
+    BCa = covers(ci$bca[4], ci$bca[5]),
+    "degree 1" = covers(degree_1[1], degree_1[2]),
+    percentile_width = ci$percent[5] - ci$percent[4],
+    degree_1_width = diff(degree_1))
+}
+set.seed(2026)
+coverage <- t(replicate(1000, one_sample()))
+round(colMeans(coverage), 3)
+```
+
+```{r coverage-values, include = FALSE}
+rates <- colMeans(coverage)
+mc_se <- sqrt(0.95 * 0.05 / nrow(coverage))
+```
+
+The percentile and BCa intervals contain the population correlation in
+`r pct(rates[["percentile"]])` and `r pct(rates[["BCa"]])` of samples, within
+Monte Carlo error of 95% (one standard error is `r pct(mc_se)`). The degree-1
+interval contains it in `r pct(rates[["degree 1"]])`. It is narrower, about
+`r fmt(rates[["degree_1_width"]], 2)` wide on average against
+`r fmt(rates[["percentile_width"]], 2)`, because its limits cut off 2.5% of the
+deviations rather than 2.5% of the resamples.
+
+## Summary
+
+- `LPM.ratio(0, b, x)` is the empirical distribution function, a frequency.
+- `LPM.ratio(1, mean(x), x)` is 0.5 by the definition of the mean. It is not
+  an estimate of the probability of falling below the mean, and its constancy
+  is not evidence of unbiasedness.
+- For a confidence interval with a stated coverage, take frequency quantiles
+  of the bootstrap distribution: degree 0, or the percentile or BCa interval.
+  Degree-1 tail points describe deviation shares; used as 95% limits for the
+  law school correlation, they covered the true value in about
+  `r pct(rates[["degree 1"]], 0)` of samples.
+
+## Reproduce
+
+Build this page from the repository root. It takes about a minute and needs
+the `bootstrap` package for the law school data.
+
+``` sh
+Rscript examples/build-examples.R Bias_and_CI.Rmd
+```
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Efron, B. and Tibshirani, R. J. (1993). *An Introduction to the Bootstrap*.
+Chapman & Hall. The law school data are in the `bootstrap` package.
+
+Viole, F. and Nawrocki, D. *Nonlinear Nonparametric Statistics: Using
+Partial Moments*, second edition.
+<https://ovvo-financial.github.io/NNS/book/>

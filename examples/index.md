@@ -46,7 +46,7 @@ replace the numbered package curriculum.
 2. [Bayes' Theorem](Bayes'%20Theorem%20From%20Partial%20Moments.pdf)
 3. [Discrete and Continuous Bayes](discrete_and_continuous_bayes.md)
 4. [CDFs and ANOVA](Continuous_CDFs_and_ANOVA_with_NNS.pdf)
-5. [Bias and Confidence Intervals](https://ovvo-financial.github.io/NNS/examples/Bias_and_CI.html)
+5. [Bias and Confidence Intervals](Bias_and_CI.md) ([R Markdown source](Bias_and_CI.Rmd))
 6. [Partial Moments Estimation Error](https://github.com/OVVO-Financial/Finance/blob/main/Data/Estimation_Error_Replication.md)
 7. [Numerical Differentiation](NNS_diff.md)
 

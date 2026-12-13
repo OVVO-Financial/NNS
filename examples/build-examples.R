@@ -13,7 +13,8 @@ examples <- c(
   "Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd",
   "Regression_Residuals.Rmd",
   "PWT.Rmd",
-  "VAR_example.Rmd"
+  "VAR_example.Rmd",
+  "Bias_and_CI.Rmd"
 )
 
 requested <- commandArgs(trailingOnly = TRUE)
