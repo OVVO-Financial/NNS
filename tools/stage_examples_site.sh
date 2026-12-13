@@ -37,7 +37,6 @@ from pathlib import Path
 output, site_root = Path(sys.argv[1]), sys.argv[2]
 historical_pages = (
     "Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.html",
-    "NNSvignette_Overview.html",
     "Sunspots_example.html",
     "VAR_example.html",
     "prophet_NNS_comparison.html",
