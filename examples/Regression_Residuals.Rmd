@@ -1,0 +1,225 @@
+---
+title: "Regression residuals: fitted and held out"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+library(np)
+options(np.messages = FALSE)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+
+blue <- "#257de0"; ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"
+```
+
+A residual plot puts a model's predictions on the x-axis and its residuals,
+actual minus predicted, on the y-axis. A smoother through the residuals should
+stay near zero across the whole range of predictions. Where it bends away, the
+model is missing part of the structure. [Win-Vector explains why the
+predictions belong on the
+x-axis](http://www.win-vector.com/blog/2019/09/why-do-we-plot-predictions-on-the-x-axis/).
+
+This page replaces a 2019 example. That page meant to show cross-validated
+`NNS` residuals, but it passed the training rows to `NNS.stack` as test rows and
+then overwrote the result with the fitted values of `NNS.reg`. Its "CV" plots
+showed fitted residuals.
+
+Here every model gets two sets of residuals:
+
+- **Fitted.** Each observation is predicted by a model fitted to all 100
+  observations, itself included.
+- **Held out.** Each observation is predicted by a model fitted to the other
+  99 (leave-one-out).
+
+A flexible model can follow the noise in its own training data, so its fitted
+residuals look better than its held-out residuals. Only the held-out residuals
+show how the model predicts an observation it has not seen.
+
+## Data
+
+Two processes like those on the 2019 page, with 100 observations each.
+
+```{r data}
+set.seed(34524)
+n <- 100
+x1 <- runif(n)
+x2 <- runif(n)
+noise <- 0.25 * rnorm(n)
+x3 <- runif(n)
+
+# Linear: noise standard deviation 0.25
+linear <- list(X = data.frame(x1, x2), y = x1 + x2 + noise)
+
+# Quadratic in x3. As on the 2019 page, the noise is scaled by 0.25 again,
+# so its standard deviation is 0.0625.
+quadratic <- list(X = data.frame(x1, x2, x3), y = x1 + x2 + 2 * x3^2 + 0.25 * noise)
+```
+
+## Models
+
+Each model is a function that is fitted to `X` and `y` and predicts the rows
+of `new`.
+
+- **Linear regression** (`lm`): the correct form for the linear process; it
+  cannot bend for the quadratic one.
+- **`NNS.reg`** with its default settings.
+- **`NNS.stack`**: cross-validates the number of nearest regression points of a
+  multivariate `NNS.reg` fit and the predictors kept by a dimension-reduction
+  fit, then blends the two.
+- **Kernel regression** (`np::npreg`): local-constant, with bandwidths chosen
+  by least-squares cross-validation. The bandwidths are chosen again for every
+  held-out fit.
+
+```{r models}
+models <- list(
+  "Linear regression" = function(X, y, new)
+    predict(lm(y ~ ., data = cbind(X, y = y)), newdata = new),
+  "NNS.reg" = function(X, y, new)
+    NNS.reg(X, y, point.est = new, plot = FALSE, residual.plot = FALSE,
+            ncores = 1, point.only = TRUE)$Point.est,
+  "NNS.stack" = function(X, y, new)
+    NNS.stack(X, y, IVs.test = new, status = FALSE, ncores = 1)$stack,
+  "Kernel regression" = function(X, y, new)
+    npreg(bws = npregbw(xdat = X, ydat = y), exdat = new)$mean
+)
+```
+
+For `NNS.reg`, predicting the training rows returns exactly its fitted values
+`Fitted.xy$y.hat`. Note that `NNS.reg` reports its residuals as `y.hat - y`;
+this page uses `y - y.hat` for every model.
+
+```{r residuals}
+held_out <- function(model, X, y)
+  vapply(seq_along(y), function(i)
+    model(X[-i, , drop = FALSE], y[-i], X[i, , drop = FALSE]), numeric(1))
+
+residual_table <- function(process) do.call(rbind, lapply(names(models), function(m) {
+  fitted <- models[[m]](process$X, process$y, process$X)
+  held <- held_out(models[[m]], process$X, process$y)
+  rbind(data.frame(model = m, kind = "Fitted", prediction = fitted,
+                   residual = process$y - fitted),
+        data.frame(model = m, kind = "Held out", prediction = held,
+                   residual = process$y - held))
+}))
+
+set.seed(20261213)  # the bandwidth search uses random starting values
+results <- list(linear = residual_table(linear), quadratic = residual_table(quadratic))
+```
+
+```{r helpers, include = FALSE}
+rmse <- function(e) sqrt(mean(e^2))
+summary_table <- function(r) {
+  by_model <- split(r, factor(r$model, levels = names(models)))
+  t(sapply(by_model, function(d) {
+    fitted <- d$residual[d$kind == "Fitted"]
+    held <- d$residual[d$kind == "Held out"]
+    c("Fitted RMSE" = rmse(fitted), "Held-out RMSE" = rmse(held),
+      "Fitted mean" = mean(fitted), "Held-out mean" = mean(held))
+  }))
+}
+residual_grid <- function(r) {
+  op <- par(mfrow = c(2, 4), mar = c(3.2, 2.6, 2, 0.6), oma = c(0, 2.4, 0, 0),
+            mgp = c(2, 0.5, 0), col.axis = muted, col.lab = muted, fg = rule,
+            las = 1, tcl = -0.25, cex.axis = 0.8)
+  ylim <- range(r$residual)
+  for (k in c("Fitted", "Held out")) for (m in names(models)) {
+    d <- r[r$model == m & r$kind == k, ]
+    plot(d$prediction, d$residual, ylim = ylim, pch = 16, cex = 0.75,
+         col = adjustcolor(blue, 0.55), xlab = "Prediction", ylab = "", bty = "n")
+    abline(h = 0, col = rule)
+    lines(lowess(d$prediction, d$residual), col = ink, lwd = 2)
+    if (k == "Fitted") title(main = m, font.main = 1, cex.main = 0.95, col.main = ink, adj = 0)
+  }
+  mtext(c("Held-out residuals", "Fitted residuals"), side = 2, outer = TRUE,
+        at = c(0.25, 0.75), line = 0.8, las = 0, col = ink, cex = 0.8)
+  par(op)
+}
+lin <- summary_table(results$linear)
+quad <- summary_table(results$quadratic)
+held <- fmt(quad[c("NNS.stack", "Kernel regression"), "Held-out RMSE"])
+stack_and_kernel <- if (held[1] == held[2]) paste("both holding out at", held[1]) else
+  paste0("holding out at ", held[1], " and ", held[2])
+```
+
+## The linear process
+
+```{r linear-figure, echo = FALSE, fig.width = 9, fig.height = 4.8, fig.cap = "Residuals against predictions for the linear process. Black lines are lowess smoothers; the gray line is zero."}
+residual_grid(results$linear)
+```
+
+```{r linear-table, echo = FALSE}
+knitr::kable(lin, digits = 3)
+```
+
+The noise has a standard deviation of 0.25, so no model can predict much
+better than that. `NNS.reg` with its default settings fits more closely than
+that in sample, with a fitted RMSE of `r fmt(lin["NNS.reg", "Fitted RMSE"])`:
+part of its fit is noise. Held out, its RMSE rises to
+`r fmt(lin["NNS.reg", "Held-out RMSE"])`, the largest of the four.
+`NNS.stack` holds out at `r fmt(lin["NNS.stack", "Held-out RMSE"])`, between
+the linear model (`r fmt(lin["Linear regression", "Held-out RMSE"])`), which
+has the correct form here, and the kernel regression
+(`r fmt(lin["Kernel regression", "Held-out RMSE"])`).
+
+Every smoother stays close to zero. All mean residuals are within
+`r fmt(max(abs(lin[, c("Fitted mean", "Held-out mean")])))` of zero, so the
+mean alone does not separate the models.
+
+## The quadratic process
+
+```{r quadratic-figure, echo = FALSE, fig.width = 9, fig.height = 4.8, fig.cap = "Residuals against predictions for the quadratic process. Black lines are lowess smoothers; the gray line is zero."}
+residual_grid(results$quadratic)
+```
+
+```{r quadratic-table, echo = FALSE}
+knitr::kable(quad, digits = 3)
+```
+
+Here the noise standard deviation is 0.0625. The linear model cannot bend, and
+its smoother curves away from zero at both ends in the fitted and the held-out
+residuals alike. Its held-out RMSE is
+`r fmt(quad["Linear regression", "Held-out RMSE"])`.
+
+`NNS.stack` and the kernel regression follow most of the curve,
+`r stack_and_kernel`. Their held-out smoothers
+are not flat, though: both pull toward the middle at the edges of the data.
+`NNS.stack` under-predicts the largest values, and the kernel regression
+over-predicts the smallest. With 100 observations in three dimensions, both
+remain well above the noise level.
+
+`NNS.reg` with its default settings again looks good in sample, at
+`r fmt(quad["NNS.reg", "Fitted RMSE"])`, but holds out at
+`r fmt(quad["NNS.reg", "Held-out RMSE"])`, worse than the linear model. A
+fitted residual plot cannot show this.
+
+## What the residuals show
+
+- Fitted residuals flatter flexible models. Compare models on held-out
+  residuals.
+- A smoother that bends away from zero in the held-out residuals, as the
+  linear model's does for the quadratic process, points to structure the model
+  misses.
+- For prediction, use `NNS.stack`, which chooses its settings by
+  cross-validation, rather than a default `NNS.reg` fit. Its held-out residuals
+  here are close to those of the kernel regression.
+- Residual means near zero say little: every model here has them.
+
+## Reproduce
+
+Build this page from the repository root. It takes about a minute.
+
+``` sh
+Rscript examples/build-examples.R Regression_Residuals.Rmd
+```
+
+```{r session}
+sessionInfo()
+```

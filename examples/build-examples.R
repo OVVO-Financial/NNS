@@ -1,0 +1,41 @@
+# Render rebuilt examples from the repository root:
+#
+#   Rscript examples/build-examples.R                     # every example below
+#   Rscript examples/build-examples.R Regression_Residuals.Rmd   # one example
+#
+# Each example knits to GitHub-flavored Markdown beside its source, with its
+# figures in <name>_files/. The examples site renders that Markdown to HTML at
+# the example's original address (tools/stage_examples_site.sh). The rendered
+# Markdown is committed, so the site build does not rerun these analyses.
+# Install the current NNS first, e.g. R CMD INSTALL . from the repository root.
+
+examples <- c(
+  "Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd",
+  "Regression_Residuals.Rmd",
+  "PWT.Rmd"
+)
+
+requested <- commandArgs(trailingOnly = TRUE)
+if (length(requested)) {
+  unknown <- setdiff(basename(requested), examples)
+  if (length(unknown)) stop("Not a rebuilt example: ", paste(unknown, collapse = ", "))
+  examples <- basename(requested)
+}
+
+if (!requireNamespace("rmarkdown", quietly = TRUE)) stop("Install rmarkdown to render the examples.")
+if (!rmarkdown::pandoc_available()) stop("Pandoc is required.")
+if (!file.exists(file.path("examples", examples[1]))) stop("Run from the repository root.")
+
+# Knit in a UTF-8 locale, so that non-ASCII text in R output, such as arrows,
+# is not escaped as <U+...> when R starts in the C locale.
+if (!isTRUE(l10n_info()[["UTF-8"]])) {
+  for (locale in c("C.UTF-8", "C.utf8", "en_US.UTF-8")) {
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", locale)))) break
+  }
+}
+
+for (example in examples) {
+  message("Rendering ", example, " with NNS ", utils::packageVersion("NNS"))
+  rmarkdown::render(file.path("examples", example), envir = new.env(parent = globalenv()),
+                    quiet = TRUE)
+}

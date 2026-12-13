@@ -54,11 +54,12 @@ legend("topleft", legend = c("Actual", "NNS.ARMA.optim() Forecast"),
        col = c("blue", "red"), lwd = 2, bty = "n")
 ```
 
-<img src="/examples/nhits_2.png"  style="border: none; outline: none; margin: 0; padding: 0; display: block;"/>
+![NNS.ARMA.optim forecast against the 120 held-out hours](nhits_2.png)
+
+Console output from the run:
 
 ```
-Console output from the run (exact values from the screenshot):
-textMetrics::mae(nns_estimates$results, test_set)
+Metrics::mae(nns_estimates$results, test_set)
 [1] 236.17
 ```
 
