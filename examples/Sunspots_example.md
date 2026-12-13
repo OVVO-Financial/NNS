@@ -77,7 +77,8 @@ then forecasts the 120 test months from all the training months.
 ``` r
 nns_forecast <- function(training) {
   periods <- NNS.seas(training, modulo = 12, plot = FALSE)$periods
-  fit <- NNS.ARMA.optim(training, h = 120, seasonal.factor = periods,
+  fit <- NNS.ARMA.optim(training, h = 120, training.set = length(training) - 120,
+                        seasonal.factor = periods,
                         obj.fn = expression(sqrt(mean((predicted - actual)^2))),
                         objective = "min", print.trace = FALSE, ncores = 1)
   list(forecast = fit$results, periods = fit$periods, method = fit$method)
@@ -126,18 +127,18 @@ rownames(rmse_table) <- month(first_test)
 round(rbind(rmse_table, mean = colMeans(rmse_table), sd = apply(rmse_table, 2, sd)), 1)
 #>          LSTM, 600 months (reported) NNS, all earlier months NNS, 600 months
 #> Jan 1799                        48.2                    40.1            40.1
-#> Feb 1819                        17.4                    19.1            34.1
-#> Mar 1839                        41.0                    44.2            81.4
-#> Apr 1859                        26.6                    22.5            26.7
-#> May 1879                        22.2                    30.5            64.6
-#> Jun 1899                        49.0                    21.5            45.1
-#> Jul 1919                        18.1                    18.1            27.6
-#> Aug 1939                        54.9                    68.8            30.5
-#> Sep 1959                        28.0                    32.4            72.2
-#> Oct 1979                        38.4                    39.0            60.5
-#> Nov 1999                        34.2                    23.2            50.2
-#> mean                            34.4                    32.7            48.5
-#> sd                              13.0                    15.0            18.9
+#> Feb 1819                        17.4                    21.5            34.1
+#> Mar 1839                        41.0                    31.6            81.4
+#> Apr 1859                        26.6                    18.8            26.7
+#> May 1879                        22.2                    38.0            64.6
+#> Jun 1899                        49.0                    26.4            45.1
+#> Jul 1919                        18.1                    21.6            27.6
+#> Aug 1939                        54.9                    56.7            30.5
+#> Sep 1959                        28.0                    31.0            72.2
+#> Oct 1979                        38.4                    41.5            60.5
+#> Nov 1999                        34.2                    22.0            50.2
+#> mean                            34.4                    31.8            48.5
+#> sd                              13.0                    11.5            18.9
 #>          11 years earlier ARIMA training mean NNS, archived page
 #> Jan 1799             56.5  20.5          32.5               23.2
 #> Feb 1819             15.7  22.3          32.7               26.4
@@ -177,24 +178,24 @@ The periods `NNS.ARMA.optim` chose, in months, for each window:
 data.frame(window = month(first_test),
            all_months = sapply(nns_all, function(f) paste(f$periods, collapse = " ")),
            months_600 = sapply(nns_600, function(f) paste(f$periods, collapse = " ")))
-#>      window                     all_months months_600
-#> 1  Jan 1799                         120 96     120 96
-#> 2  Feb 1819                    168 132 144         96
-#> 3  Mar 1839                            144         12
-#> 4  Apr 1859                    144 252 132        120
-#> 5  May 1879                            132        120
-#> 6  Jun 1899                        132 276        120
-#> 7  Jul 1919 276 108 96 144 132 288 384 408         12
-#> 8  Aug 1939                108 408 276 264        120
-#> 9  Sep 1959                        132 384    120 108
-#> 10 Oct 1979                    516 264 384        120
-#> 11 Nov 1999                            384    120 108
+#>      window          all_months months_600
+#> 1  Jan 1799              120 96     120 96
+#> 2  Feb 1819     168 108 180 144         96
+#> 3  Mar 1839                 120         12
+#> 4  Apr 1859             132 144        120
+#> 5  May 1879                 132        120
+#> 6  Jun 1899     132 276 120 264        120
+#> 7  Jul 1919 408 288 276 132 144         12
+#> 8  Aug 1939                 264        120
+#> 9  Sep 1959                 384    120 108
+#> 10 Oct 1979     516 252 264 372        120
+#> 11 Nov 1999 384 516 504 396 372    120 108
 ```
 
 ## Summary
 
 - Trained on every earlier month, as on the archived page,
-  `NNS.ARMA.optim` averaged an RMSE of 32.7 over the eleven windows
+  `NNS.ARMA.optim` averaged an RMSE of 31.8 over the eleven windows
   (32.1 on the archived page), against 34.4 reported for the LSTM, and
   had the lower error in 5 of the 11 windows.
 - Trained on the same 600 months as the LSTM, it averaged 48.5 and had

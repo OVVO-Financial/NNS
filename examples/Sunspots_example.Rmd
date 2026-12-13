@@ -77,7 +77,8 @@ months.
 ```{r nns}
 nns_forecast <- function(training) {
   periods <- NNS.seas(training, modulo = 12, plot = FALSE)$periods
-  fit <- NNS.ARMA.optim(training, h = 120, seasonal.factor = periods,
+  fit <- NNS.ARMA.optim(training, h = 120, training.set = length(training) - 120,
+                        seasonal.factor = periods,
                         obj.fn = expression(sqrt(mean((predicted - actual)^2))),
                         objective = "min", print.trace = FALSE, ncores = 1)
   list(forecast = fit$results, periods = fit$periods, method = fit$method)
