@@ -1,0 +1,390 @@
+---
+title: "NNS.ARMA and prophet on the same forecast windows"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 0) formatC(x, format = "f", digits = digits, big.mark = ",")
+pct <- function(x, digits = 0) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+
+blue <- "#257de0"; orange <- "#f47230"; ink <- "#191919"; muted <- "#666666"
+rule <- "#c2c2c2"; grid_col <- "#e7e7e7"
+```
+
+This page forecasts three series with `NNS.ARMA` and with prophet, the
+forecasting package released by Facebook (Taylor and Letham 2018), and
+scores both on the same held-out observations. It replaces an archived
+page, run in November 2017 with NNS 3.7, which counted NNS ahead in six
+of seven comparisons. That page:
+
+- scored the forecasts for its second and third S&P 500 years against
+  the 252 trading days before each forecast origin,
+  `tail(SPY[1:l], 252)`, rather than the year being forecast;
+- chose the NNS period for the Peyton Manning page views by its error
+  on the test year;
+- gave prophet the time stamps 1, 2, 3, … for the lynx and S&P 500
+  series, so that its yearly and weekly terms did not follow the
+  calendar, and scored 35 lynx forecasts against 34 observations;
+- ran prophet with its defaults against NNS settings chosen by hand,
+  and downloaded its data each time it was built.
+
+Here every series has its dates, the data are saved in this repository,
+and both methods tune their settings on the same validation window. The
+untuned forecasts of the archived page are kept for comparison. The
+Peyton Manning series is left out: its file belongs to the prophet
+project's examples and is not saved here.
+
+## Data
+
+```{r data}
+library(prophet)
+
+retail <- read.csv("data/retail_sales_monthly.csv")
+spy <- read.csv("data/spy_daily.csv")
+series <- list(
+  retail = data.frame(ds = as.Date(retail$date), y = retail$sales),
+  lynx = data.frame(ds = as.Date(sprintf("%d-01-01", 1821:1934)),
+                    y = as.numeric(lynx)),
+  spy = data.frame(ds = as.Date(spy$date), y = spy$adjusted))
+sapply(series, nrow)
+```
+
+- **Retail sales**: US retail and food services sales, in millions of
+  dollars and not seasonally adjusted, for the 293 months from January
+  1992 to May 2016. These are the months of the retail sales file among
+  prophet's examples, which the archived page downloaded. This copy is
+  the Census Bureau series as FRED publishes it now (series RSAFSNA). Its
+  values differ somewhat from that file's: the archived page's figure
+  starts near 146,000, this series at 142,051. As on the archived page,
+  the last 50 months are forecast.
+- **Lynx**: R's `lynx` data, the number of lynx trapped in Canada each
+  year from 1821 to 1934 (Campbell and Walker 1977), which rises and
+  falls in a cycle of about ten years. As on the archived page, the
+  first 80 years train the models and the last 34 test them.
+- **SPY**: daily closing prices of the SPDR S&P 500 ETF from Yahoo
+  Finance, adjusted for dividends, for the range the archived page
+  downloaded, 3 January 2007 to 31 October 2017. Each of the last three
+  years of 252 trading days is forecast from all the days before it.
+  Yahoo rescales past adjusted prices after each dividend, so these
+  prices are a constant multiple of those the archived page used.
+
+[`data/fetch_prophet_comparison.R`](data/fetch_prophet_comparison.R)
+downloads both files again, and
+[`data/prophet_comparison_provenance.txt`](data/prophet_comparison_provenance.txt)
+records when they were downloaded.
+
+```{r windows}
+windows <- data.frame(
+  window = c("Retail sales", "Lynx", "SPY to Oct 2015", "SPY to Oct 2016",
+             "SPY to Oct 2017"),
+  series = c("retail", "lynx", "spy", "spy", "spy"),
+  h = c(50, 34, 252, 252, 252))
+windows$n_train <- c(nrow(series$retail) - 50, 80, nrow(series$spy) - c(3, 2, 1) * 252)
+
+span <- function(i, rows) {
+  ds <- series[[windows$series[i]]]$ds[rows]
+  paste(format(min(ds)), "to", format(max(ds)))
+}
+data.frame(window = windows$window, h = windows$h,
+           validation = sapply(seq_len(nrow(windows)), function(i)
+             span(i, windows$n_train[i] - windows$h[i] + seq_len(windows$h[i]))),
+           test = sapply(seq_len(nrow(windows)), function(i)
+             span(i, windows$n_train[i] + seq_len(windows$h[i]))))
+```
+
+## How each method is tuned
+
+Each method may tune its settings on the same validation window: the
+last `h` training observations, as many as the test window holds. It
+fits each candidate setting to the training observations before that
+window, forecasts the window, and keeps the setting with the lowest root
+mean squared error (RMSE). Refit with that setting to all the training
+observations, it then forecasts the test window.
+
+- **NNS**: `NNS.seas` finds the periods at which the training series
+  repeats, rounded to whole years for the monthly retail series
+  (`modulo = 12`). `NNS.ARMA.optim` chooses among combinations of those
+  periods and among its linear and nonlinear methods.
+- **prophet**: a grid of at most 40 settings. Five values of
+  `changepoint.prior.scale`, which sets how freely the trend may bend
+  (the default is 0.05), are crossed with additive or multiplicative
+  seasonality and with an optional extra cycle. The extra cycle, added
+  with `add_seasonality`, is one of the three strongest periods of four
+  or more observations that `NNS.seas` found and prophet does not
+  already model, so prophet can use the same candidate periods as NNS. prophet's own seasonal terms
+  follow each series' frequency: yearly for the monthly retail series,
+  yearly and weekly for the daily SPY prices, and none for the annual
+  lynx counts.
+
+Three forecasts are not tuned:
+
+- **prophet, defaults**: prophet with its default settings, as on the
+  archived page;
+- **NNS, archived settings**: the settings the archived page chose by
+  hand: a period of 12 months with the linear method for the retail
+  series, the two strongest periods with the linear method for the
+  lynx, and periods of 1, 5, 21, 63, 126 and 252 trading days with the
+  nonlinear method for SPY;
+- **naive**: the last training value, or for the retail series the
+  same month of the last training year.
+
+```{r settings}
+settings <- list(
+  retail = list(days = 365.25 / 12, seasonalities = "yearly", built_in = 12,
+                modulo = 12, archived = list(seasonal.factor = 12, method = "lin")),
+  lynx = list(days = 365.25, seasonalities = character(0), built_in = numeric(0),
+              modulo = NULL,
+              archived = list(seasonal.factor = FALSE, best.periods = 2, method = "lin")),
+  spy = list(days = 365.25 / 252, seasonalities = c("yearly", "weekly"),
+             built_in = c(5, 252), modulo = NULL,
+             archived = list(seasonal.factor = c(1, 5, 21, 63, 126, 252),
+                             method = "nonlin")))
+```
+
+`days` converts a period in observations to the calendar days prophet
+expects. prophet's optimizer sometimes stops early; prophet then refits
+the model with Newton's method, and the code below counts those refits.
+
+```{r methods}
+rmse <- function(forecast, actual) sqrt(mean((forecast - actual)^2))
+
+prophet_fits <- 0
+newton_refits <- 0
+fit_counted <- function(expr) {
+  prophet_fits <<- prophet_fits + 1
+  withCallingHandlers(expr, message = function(m) {
+    if (grepl("Falling back to Newton", conditionMessage(m))) newton_refits <<- newton_refits + 1
+    invokeRestart("muffleMessage")
+  })
+}
+
+# One prophet forecast. uncertainty.samples = 0 skips the simulated
+# intervals, which the point forecasts do not use.
+prophet_forecast <- function(history, future, s, cps, mode, period) {
+  m <- prophet(changepoint.prior.scale = cps, seasonality.mode = mode,
+               yearly.seasonality = "yearly" %in% s$seasonalities,
+               weekly.seasonality = "weekly" %in% s$seasonalities,
+               daily.seasonality = FALSE, uncertainty.samples = 0, fit = FALSE)
+  if (!is.na(period)) m <- add_seasonality(m, name = "cycle", period = period * s$days,
+                                           fourier.order = min(5, floor(period / 2)))
+  m <- fit_counted(fit.prophet(m, history))
+  predict(m, future["ds"])$yhat
+}
+
+run_window <- function(i) {
+  w <- windows[i, ]
+  s <- settings[[w$series]]
+  d <- series[[w$series]]
+  train <- d[seq_len(w$n_train), ]
+  test <- d[w$n_train + seq_len(w$h), ]
+  before <- seq_len(w$n_train - w$h)          # fitted during validation
+  validation <- w$n_train - w$h + seq_len(w$h)
+
+  periods <- NNS.seas(train$y, modulo = s$modulo, plot = FALSE)$periods
+  nns <- NNS.ARMA.optim(train$y, h = w$h, training.set = w$n_train - w$h,
+                        seasonal.factor = periods,
+                        obj.fn = expression(sqrt(mean((predicted - actual)^2))),
+                        objective = "min", print.trace = FALSE, ncores = 1)
+  nns_archived <- do.call(NNS.ARMA, c(list(variable = train$y, h = w$h, plot = FALSE),
+                                      s$archived))
+
+  extra <- head(setdiff(periods[periods >= 4], s$built_in), 3)
+  grid <- expand.grid(cps = c(0.001, 0.01, 0.05, 0.1, 0.5),
+                      mode = c("additive", "multiplicative"),
+                      period = c(NA, extra), stringsAsFactors = FALSE)
+  grid$validation_rmse <- sapply(seq_len(nrow(grid)), function(k)
+    rmse(prophet_forecast(train[before, ], train[validation, ], s,
+                          grid$cps[k], grid$mode[k], grid$period[k]),
+         train$y[validation]))
+  best <- grid[which.min(grid$validation_rmse), ]
+  prophet_tuned <- prophet_forecast(train, test, s, best$cps, best$mode, best$period)
+  prophet_default <- predict(fit_counted(prophet(train, uncertainty.samples = 0)),
+                             test["ds"])$yhat
+
+  naive <- if (w$series == "retail") rep(tail(train$y, 12), length.out = w$h) else
+    rep(tail(train$y, 1), w$h)
+
+  list(test = test,
+       forecasts = cbind(naive = naive, "prophet, defaults" = prophet_default,
+                         "prophet, tuned" = prophet_tuned,
+                         "NNS, archived settings" = nns_archived,
+                         "NNS, tuned" = nns$results),
+       nns = nns, prophet = best, grid = grid)
+}
+
+results <- lapply(seq_len(nrow(windows)), run_window)
+names(results) <- windows$window
+c(prophet_fits = prophet_fits, newton_refits = newton_refits)
+```
+
+Newton's method refit `r newton_refits` of the `r prophet_fits` prophet
+fits.
+
+## Results
+
+RMSE on each test window, in the series' own units: millions of
+dollars, lynx and dollars per share.
+
+```{r rmse}
+rmse_table <- t(sapply(results, function(r) apply(r$forecasts, 2, rmse, actual = r$test$y)))
+digits <- ifelse(windows$series == "spy", 1, 0)
+shown <- t(sapply(seq_len(nrow(rmse_table)), function(i) fmt(rmse_table[i, ], digits[i])))
+dimnames(shown) <- dimnames(rmse_table)
+noquote(shown)
+```
+
+The same errors as a ratio to the naive forecast's, so that the windows
+can be compared (below 1 beats the naive forecast):
+
+```{r ratio}
+round(rmse_table / rmse_table[, "naive"], 2)
+```
+
+The settings each method chose on the validation window, and how many
+settings prophet tried:
+
+```{r chosen}
+data.frame(
+  window = windows$window,
+  prophet_cps = sapply(results, function(r) r$prophet$cps),
+  prophet_mode = sapply(results, function(r) r$prophet$mode),
+  prophet_cycle = sapply(results, function(r)
+    if (is.na(r$prophet$period)) "none" else as.character(r$prophet$period)),
+  prophet_tried = sapply(results, function(r) nrow(r$grid)),
+  NNS_periods = sapply(results, function(r) paste(r$nns$periods, collapse = " ")),
+  NNS_method = sapply(results, function(r) r$nns$method),
+  row.names = NULL)
+```
+
+For SPY, `NNS.seas` found no period longer than one day, so prophet had
+no extra cycle to try. With a period of one day, `NNS.ARMA` regresses the
+whole price series on time and extends the last price along the slope of
+that regression, weighted toward its latest points: the straight lines in
+the figure below.
+
+```{r forecast-figure, echo = FALSE, fig.width = 9, fig.height = 5.8, fig.cap = "The validation window and the test window of each series, with the tuned forecasts and the naive forecast. The vertical line marks the forecast origin."}
+op <- par(mfrow = c(2, 3), mar = c(2.6, 4, 2, 0.8), mgp = c(2.4, 0.5, 0),
+          col.axis = muted, col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+scales <- c(retail = 1000, lynx = 1, spy = 1)
+labels <- c(retail = "Sales ($ billion)", lynx = "Lynx trapped", spy = "Price ($)")
+for (i in seq_len(nrow(windows))) {
+  w <- windows[i, ]
+  r <- results[[i]]
+  d <- series[[w$series]]
+  past <- d[w$n_train - w$h + seq_len(w$h), ]
+  sc <- scales[[w$series]]
+  f <- r$forecasts[, c("naive", "prophet, tuned", "NNS, tuned")] / sc
+  yl <- range(past$y / sc, r$test$y / sc, f)
+  plot(range(past$ds, r$test$ds), yl, type = "n", xlab = "",
+       ylab = labels[[w$series]], bty = "n")
+  abline(h = pretty(yl), col = grid_col)
+  abline(v = r$test$ds[1], col = rule)
+  lines(past$ds, past$y / sc, col = ink, lwd = 1)
+  lines(r$test$ds, r$test$y / sc, col = ink, lwd = 1)
+  lines(r$test$ds, f[, "naive"], col = muted, lty = 2, lwd = 1)
+  lines(r$test$ds, f[, "prophet, tuned"], col = orange, lwd = 1.6)
+  lines(r$test$ds, f[, "NNS, tuned"], col = blue, lwd = 1.6)
+  title(w$window, adj = 0, font.main = 1, cex.main = 1.05, col.main = ink, line = 0.5)
+}
+plot.new()
+legend("left", legend = c("observed", "NNS, tuned", "prophet, tuned", "naive"),
+       col = c(ink, blue, orange, muted), lty = c(1, 1, 1, 2), lwd = c(1, 1.6, 1.6, 1),
+       bty = "n", text.col = ink, cex = 1.1, seg.len = 2.5)
+par(op)
+```
+
+```{r summary-values, include = FALSE}
+r <- rmse_table
+of5 <- function(k) if (k == 5) "all 5" else paste(k, "of the 5")
+listed <- function(x) paste(x, collapse = ", ")
+tuned_wins <- r[, "NNS, tuned"] < r[, "prophet, tuned"]
+untuned_wins <- r[, "NNS, archived settings"] < r[, "prophet, defaults"]
+retail_gap <- abs(r["Retail sales", "NNS, tuned"] / r["Retail sales", "prophet, tuned"] - 1)
+lynx_grid <- results[["Lynx"]]$grid
+lynx_none <- min(lynx_grid$validation_rmse[is.na(lynx_grid$period)])
+lynx_cycle <- min(lynx_grid$validation_rmse[!is.na(lynx_grid$period)])
+lynx_periods <- sort(unique(lynx_grid$period[!is.na(lynx_grid$period)]))
+spy_rows <- which(windows$series == "spy")
+spy_change <- sapply(spy_rows, function(i)
+  series$spy$y[windows$n_train[i] + windows$h[i]] / series$spy$y[windows$n_train[i]] - 1)
+names(spy_change) <- windows$window[spy_rows]
+naive_best <- windows$window[spy_rows][r[spy_rows, "naive"] <
+  pmin(r[spy_rows, "NNS, tuned"], r[spy_rows, "prophet, tuned"])]
+# The statements below that are not computed inline.
+stopifnot(
+  r["Retail sales", "prophet, defaults"] > r["Retail sales", "naive"],
+  lynx_none < lynx_cycle,
+  max(r["Lynx", c("NNS, tuned", "NNS, archived settings")]) <
+    min(r["Lynx", c("prophet, tuned", "prophet, defaults")]),
+  names(which.max(spy_change)) == "SPY to Oct 2017",
+  names(which.min(r["SPY to Oct 2017", ])) == "prophet, tuned",
+  r["Retail sales", "NNS, tuned"] > r["Retail sales", "NNS, archived settings"])
+```
+
+## Summary
+
+- Tuned on the same validation window, NNS had the lower error in
+  `r of5(sum(tuned_wins))` test windows (`r listed(windows$window[tuned_wins])`)
+  and prophet in `r sum(!tuned_wins)` (`r listed(windows$window[!tuned_wins])`).
+  On the retail sales the two tuned errors were within
+  `r pct(retail_gap, 1)` of each other.
+- Without tuning, the archived page's NNS settings had the lower error
+  than prophet's defaults in `r of5(sum(untuned_wins))` windows. prophet's
+  defaults missed the retail sales by an RMSE of
+  `r fmt(r["Retail sales", "prophet, defaults"])` million dollars, more
+  than the naive forecast did, against
+  `r fmt(r["Retail sales", "prophet, tuned"])` once tuned.
+- On the lynx counts, prophet's best validation RMSE was
+  `r fmt(lynx_none)` without an extra cycle and `r fmt(lynx_cycle)` with
+  one of the `r paste(lynx_periods, collapse = "- or ")`-year cycles
+  `NNS.seas` found, so the tuned prophet forecast has no cycle. NNS
+  forecast the cycle and had the lower error with and without tuning.
+- SPY rose `r pct(spy_change[["SPY to Oct 2017"]])` over the year to
+  October 2017, against `r pct(spy_change[["SPY to Oct 2015"]])` over
+  the year to October 2015 and `r pct(spy_change[["SPY to Oct 2016"]])`
+  over the year to October 2016.
+  prophet's forecasts continue a fitted trend and yearly terms rather
+  than start from the last price, and its tuned forecast had the lowest
+  error of all in that year. Repeating the last training price beat both
+  tuned forecasts in
+  `r if (length(naive_best)) listed(sub("SPY to Oct ", "the year to October ", naive_best)) else "none of the three years"`.
+- Five windows are few, and one validation window per series is a noisy
+  guide to settings: the retail validation window, February 2008 to
+  March 2012, spans the recession, and tuning raised the NNS retail
+  error from `r fmt(r["Retail sales", "NNS, archived settings"])` with
+  the archived settings to `r fmt(r["Retail sales", "NNS, tuned"])`. No
+  ranking here should be read as settled.
+
+## Reproduce
+
+Build this page from the repository root. It takes about two minutes
+and needs the `prophet` package.
+
+```sh
+Rscript examples/build-examples.R prophet_NNS_comparison.Rmd
+```
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Campbell, M. J., and Walker, A. M. (1977). A survey of statistical work
+on the Mackenzie River series of annual Canadian lynx trappings for the
+years 1821–1934 and a new analysis. *Journal of the Royal Statistical
+Society, Series A*, 140(4), 411–431.
+<https://doi.org/10.2307/2345277>
+
+Taylor, S. J., and Letham, B. (2018). Forecasting at scale. *The
+American Statistician*, 72(1), 37–45.
+<https://doi.org/10.1080/00031305.2017.1380080>

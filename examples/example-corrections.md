@@ -26,13 +26,12 @@ and evidence.
 
 ## Historical HTML output regeneration
 
-Issue #72 tracks the 19 archived HTML pages below. Until a page is rebuilt,
-the documentation workflow copies it unchanged and adds a visible
-historical-output notice to the **staged copy**; it does not rerun the
-analysis. Neither a successful site build nor the revised PDF companions
-should be read as regeneration of these outputs. A rebuilt page has an R
-Markdown source, rendered to Markdown at the page's original address by
-`Rscript examples/build-examples.R`.
+Issue #72 tracks the 19 archived HTML pages below. Each has been rebuilt,
+refreshed or retired. A rebuilt or refreshed page has an R Markdown source,
+rendered to Markdown by `Rscript examples/build-examples.R`; the site renders
+that Markdown to HTML at the page's original address. The documentation
+workflow does not rerun the analyses. A retired page's address redirects to
+the vignette that replaces it.
 
 Rebuilt:
 
@@ -47,6 +46,7 @@ Rebuilt:
 - [x] [Tides](tides.md): the archived page read `tides.RDS`, which is not in the repository. The rebuild uses the six-minute water levels on the data branch, saved with a preparation script that checks them: the levels are in feet, and the file's `dt` column is US Eastern local time without a zone, so readings are dated from its GMT columns. Every choice is made on the readings before 15 July 2019. The same `NNS.ARMA.optim` search again gives a squared correlation of 0.953 on the 17 test days; the page adds RMSE and MAE, a harmonic regression on the theoretical tidal frequencies, NOAA's published prediction and the coverage of the prediction intervals. Source: [R Markdown](tides.Rmd); data: [tides_6min.csv.gz](data/tides_6min.csv.gz), [provenance](data/tides_provenance.txt).
 - [x] [Sunspots](Sunspots_example.md): the archived page trained NNS on every month before each window, while the LSTM it compared with trained on the 600 months before it. The rebuild forecasts the same eleven 120-month windows both ways, with periods and model chosen on the last 120 of each window's training months, and adds three forecasts that need no tuning. NNS averages an RMSE of 31.8 with all earlier months (32.1 on the archived page) and 48.5 with the LSTM's 600 months, against 34.4 reported for the LSTM, which is not rerun. Source: [R Markdown](Sunspots_example.Rmd).
 - [x] [Logistic regression](Logistic_Comparison.md): the archived page's RetailMart data, from the book *Data Smart*, are not in the repository, and the page showed no code creating its training objects. The rebuild uses the Pima diabetes training and test sets in `MASS`, takes predictors and outcomes from the same rows, and compares `NNS.stack` (with its defaults and with the archived settings), logistic regression, a random forest and the majority class on the same 332 test women, with McNemar and DeLong tests. Logistic regression is the most accurate here: 80.1%, against 76.8% for `NNS.stack` with its defaults. Source: [R Markdown](Logistic_Comparison.Rmd).
+- [x] [Prophet comparison](prophet_NNS_comparison.md): the archived page scored its second and third S&P 500 years against the 252 trading days before each forecast origin rather than the year forecast, chose the NNS period for the Peyton Manning page views by its error on the test year, and gave prophet the time stamps 1, 2, 3, … instead of dates. The rebuild reads saved retail sales (FRED) and SPY prices (Yahoo Finance) for the archived page's dates and R's `lynx` data, and leaves out the Peyton Manning series. Both methods tune on the same validation window, and prophet may add the periods `NNS.seas` finds. Tuned, NNS has the lower RMSE in 4 of the 5 test windows, one of them by 0.7%; the archived NNS settings beat prophet's defaults in all 5; repeating the last price beats both tuned forecasts in one of the three SPY years. Source: [R Markdown](prophet_NNS_comparison.Rmd); data: [fetch script](data/fetch_prophet_comparison.R).
 
 Refreshed (same examples, current output):
 
@@ -60,15 +60,10 @@ Retired:
 - [x] Archived overview (`NNSvignette_Overview.html`): retired in favor of [Vignette 01](https://ovvo-financial.github.io/NNS/articles/NNSvignette_01_Overview.html). The old address redirects there.
 - [x] Archived correlation and dependence examples (`NNS_correlation_and_dependence.html`): retired in favor of [Vignette 03](https://ovvo-financial.github.io/NNS/articles/NNSvignette_03_Correlation_and_Dependence.html), which now includes the gallery of shapes. The old address redirects there.
 
-To rebuild:
-
-- [ ] [Prophet comparison](prophet_NNS_comparison.html): rerun both methods with the same data, forecast origins, horizon, and tuning budget before reporting comparative scores.
-
-For each page, add editable source, data provenance, package versions, and a
-repeatable build command. Retain only the current results or explicitly withdraw
-unsupported historical comparisons. The exact book text corrections, the
-independent three-variable copula erratum, and current executable vignette
-sources are addressed separately; they do not close this remaining checklist.
+Each rebuilt or refreshed page states its data provenance, prints its package
+versions and gives its build command. The book text corrections, the
+independent three-variable copula erratum and the current executable vignette
+sources are addressed separately.
 
 ## Published PDF source status
 

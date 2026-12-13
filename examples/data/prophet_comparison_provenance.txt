@@ -1,0 +1,5 @@
+Downloaded: 2026-12-13
+
+retail_sales_monthly.csv: FRED series RSAFSNA (Advance Retail Sales: Retail Trade and Food Services, not seasonally adjusted, millions of dollars; source US Census Bureau), 293 months, 1992-01-01 to 2016-05-01. Columns: date (first day of the month), sales.
+
+spy_daily.csv: Yahoo Finance daily data for SPY (SPDR S&P 500 ETF Trust), downloaded with quantmod::getSymbols, 2728 trading days, 2007-01-03 to 2017-10-31. Columns: date, close, adjusted (close adjusted for dividends and splits).

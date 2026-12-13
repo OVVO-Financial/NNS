@@ -2,11 +2,11 @@
 # Stage the examples/ directory as a browsable GitHub Pages section.
 #
 # Copies published artifacts (html, pdf, images, R sources and the data/
-# directory of example data and provenance notes), marks historical HTML
-# outputs, renders every Markdown study to styled standalone HTML with pandoc,
-# and renders examples/index.md as the landing page. Relative *.md links are
-# rewritten to *.html so the curated index works on the deployed site while
-# staying a normal Markdown document in the repository.
+# directory of example data and provenance notes), renders every Markdown
+# study to styled standalone HTML with pandoc, and renders examples/index.md
+# as the landing page. Relative *.md links are rewritten to *.html so the
+# curated index works on the deployed site while staying a normal Markdown
+# document in the repository.
 #
 # Usage: tools/stage_examples_site.sh <output-directory>
 
@@ -17,7 +17,6 @@ SRC="examples"
 SITE_ROOT="https://ovvo-financial.github.io/NNS"
 
 command -v pandoc >/dev/null || { echo "pandoc is required" >&2; exit 1; }
-command -v python3 >/dev/null || { echo "python3 is required" >&2; exit 1; }
 
 mkdir -p "$OUT"
 
@@ -27,42 +26,6 @@ rsync -a --delete \
   --include='*.png' --include='*.jpg' --include='*.css' \
   --include='data/***' \
   --exclude='*' "$SRC/" "$OUT/"
-
-# Preserve the archived source files. Add a notice only to their staged copies
-# until each affected numerical example has a current reproducible build.
-python3 - "$OUT" "$SITE_ROOT" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-output, site_root = Path(sys.argv[1]), sys.argv[2]
-# Archived pages not yet rebuilt; see examples/example-corrections.md.
-historical_pages = (
-    "prophet_NNS_comparison.html",
-)
-notice = (
-    '<aside class="nns-historical-output" role="note" '
-    'style="padding:1em;margin:1em;border:2px solid #9a6700;'
-    'background:#fff8c5;color:#24292f">'
-    '<strong>Historical output.</strong> This archived example contains '
-    'results from earlier NNS implementations. Its numerical outputs have '
-    'not been regenerated after the November 2026 corrections. See the '
-    '<a href="' + site_root + '/examples/example-corrections.html'
-    '#historical-html-output-regeneration">current corrections and '
-    'regeneration checklist</a> and the current package vignettes before '
-    'using these results.</aside>\n'
-).encode("ascii")
-for name in historical_pages:
-    path = output / name
-    if not path.is_file():
-        continue
-    content, count = re.subn(rb"(<body\b[^>]*>)",
-                             lambda match: match[0] + b"\n" + notice,
-                             path.read_bytes(), count=1, flags=re.IGNORECASE)
-    if count != 1:
-        raise SystemExit("Cannot place historical-output notice in " + name)
-    path.write_bytes(content)
-PY
 
 # Shared navigation strip injected above every rendered Markdown page.
 NAV_FILE="$(mktemp)"

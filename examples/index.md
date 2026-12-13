@@ -82,7 +82,7 @@ replace the numbered package curriculum.
 
 1. [Overview](https://ssrn.com/abstract=3382300)
 2. [Sunspots: NNS.ARMA on the Windows of a Keras LSTM Study](Sunspots_example.md) ([R Markdown source](Sunspots_example.Rmd))
-3. [NNS vs. prophet](https://ovvo-financial.github.io/NNS/examples/prophet_NNS_comparison.html)
+3. [NNS.ARMA and prophet on the Same Forecast Windows](prophet_NNS_comparison.md) ([R Markdown source](prophet_NNS_comparison.Rmd))
 4. [Tide Prediction](tides.md) ([R Markdown source](tides.Rmd))
 5. [NNS vs. N-HiTS](NNS.ARMA%20vs%20N-Hits.md)
 6. [NNS Time-Series Prediction Interval Benchmark](nns_arma_conformal_benchmark_report.md)

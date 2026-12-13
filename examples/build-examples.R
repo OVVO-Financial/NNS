@@ -25,7 +25,8 @@ examples <- c(
   "Time_Series_Classification.Rmd",
   "tides.Rmd",
   "Sunspots_example.Rmd",
-  "Logistic_Comparison.Rmd"
+  "Logistic_Comparison.Rmd",
+  "prophet_NNS_comparison.Rmd"
 )
 
 requested <- commandArgs(trailingOnly = TRUE)
