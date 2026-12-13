@@ -47,7 +47,6 @@ historical_pages = (
     "Time_Series_Classification.html",
     "Time_Series_Classification_Expanded.html",
     "Time_Series_Classification_Expanded--Nasdaq-.html",
-    "VAR_example.html",
     "prophet_NNS_comparison.html",
     "tides.html",
     "xgboost_example.html",

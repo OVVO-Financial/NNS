@@ -89,7 +89,7 @@ replace the numbered package curriculum.
 ### Econometrics
 
 1. [Econometrics Critiques and Solutions](https://ovvo-financial.github.io/NNS/examples/7_Econometric_Reasons.html)
-2. [VAR Alternative](https://ovvo-financial.github.io/NNS/examples/VAR_example.html)
+2. [NNS.VAR Against a Linear VAR](VAR_example.md) ([R Markdown source](VAR_example.Rmd))
 3. Nowcasting: [book section](https://ovvo-financial.github.io/NNS/book/multivariate-forecasting.html#nowcasting-with-nns.var), [paper](https://ssrn.com/abstract=3589816)
 4. [Penn World Table: Lagged Direction, Country by Country](PWT.md) ([R Markdown source](PWT.Rmd))
 5. [Federal Reserve Causal Identification with Dummy Noise Regressors](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.md) ([R Markdown source](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd), [data](https://github.com/OVVO-Financial/NNS/tree/NNS-Beta-Version/examples/data))

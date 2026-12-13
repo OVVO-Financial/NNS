@@ -39,6 +39,7 @@ Rebuilt:
 - [x] [Macroeconomic causal analysis](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.md): rebuilt in December 2026 without the retired `NNS.nowcast`. `NNS.VAR` aligns a dated FRED snapshot, and `NNS.caus` indices at stated lags are compared with dummy regressors that make each Fed variable's monthly moves in random order. Source: [R Markdown](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd).
 - [x] [Penn World Table](PWT.md): the archived page read a third element from `NNS.caus`, which returns two named directions, so every country's direction was missing. The rebuild reads both directions by name, uses PWT 10.01 growth rates, tests each country with the circular-shift test against the count chance would give, and takes capital coordinates from the `maps` package. Source: [R Markdown](PWT.Rmd).
 - [x] [Regression residuals](Regression_Residuals.md): the archived page passed the training rows as test rows and overwrote the stacked predictions with fitted values. The rebuild shows fitted residuals beside leave-one-out predictions. Source: [R Markdown](Regression_Residuals.Rmd).
+- [x] [VAR alternative](VAR_example.md): the archived page called arguments that no longer exist, read undated files and ranked methods on one 12-quarter window. The rebuild reads a dated FRED snapshot, chooses `NNS.VAR`'s lag on earlier forecast origins, and scores `NNS.VAR`, a linear VAR, ARIMA and a no-change forecast on 37 later origins. Source: [R Markdown](VAR_example.Rmd).
 
 Retired:
 
@@ -47,7 +48,6 @@ Retired:
 
 To rebuild:
 
-- [ ] [VAR alternative](VAR_example.html): remove the unsupported `ncores` calls, supply the federal funds, real GNP and deflator series with dates, and reserve a later test period after choosing the model.
 - [ ] [NNS vs. XGBoost](xgboost_example.html): `NNS.boost` no longer accepts `representative.sample`, `ncores` or `subcores`. Fit both models on the same split and compute AUC from unrounded scores.
 - [ ] [Logistic regression](Logistic_Comparison.html): the training objects are used before they are created. Import the data explicitly, filter outcomes and predictors together, and compare predictions on the same rows.
 - [ ] [Bias and confidence intervals](Bias_and_CI.html): equal first-degree deviations on either side of the sample mean follow from the definition of the mean and cannot establish unbiasedness. Separate probability coverage from deviation shares.

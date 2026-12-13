@@ -1,0 +1,397 @@
+---
+title: "NNS.VAR and a linear VAR: funds rate, output and inflation"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+library(vars)
+library(forecast)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+and_list <- function(x) if (length(x) < 2) paste(x) else
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+
+blue <- "#257de0"; orange <- "#f47230"; aqua <- "#00b894"
+ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"; gray <- "#8c8c8c"
+```
+
+Does `NNS.VAR` forecast a small macroeconomic system better than a linear
+vector autoregression? This page asks that of the three-variable system in
+Lutz Kilian's VAR illustration: real GNP growth, the federal funds rate and
+inflation, quarterly, from 1954 to 2007.
+
+It replaces an archived page that compared the two on one 12-quarter window,
+2005 to 2007. This version:
+
+- reads the three series from a dated FRED snapshot kept beside this page.
+  The archived page read three undated text files;
+- calls `NNS.VAR`, which now runs the univariate `NNS.ARMA` forecasts, the
+  lagged regressors, the screening and the `NNS.stack` fit that the archived
+  page assembled by hand. Several arguments those calls used no longer exist;
+- chooses `NNS.VAR`'s lag on earlier forecast origins, then scores every
+  method on later origins that played no part in the choice;
+- scores 37 forecast origins instead of one;
+- adds a no-change forecast as the benchmark every method should beat.
+
+The archived page's random forest is left out: its inputs for the forecast
+quarters were `NNS.ARMA`'s univariate forecasts, so its score was not its own.
+
+## The data
+
+The funds rate is averaged over each quarter. Output growth and inflation are
+quarterly log changes in real GNP and the GNP deflator, in percent. The span
+matches the archived page: the fourth quarter of 1954 to the fourth quarter of
+2007. The values differ slightly from Kilian's files, because FRED's current
+vintage includes later revisions. The snapshot and the script that builds it
+are in
+[examples/data](https://github.com/OVVO-Financial/NNS/tree/NNS-Beta-Version/examples/data).
+
+```{r data}
+raw <- read.csv("data/fred_var_quarterly.csv")
+raw$quarter <- as.Date(raw$quarter)
+cat(readLines("data/fred_var_quarterly_provenance.txt"), sep = "\n")
+
+y <- data.frame(quarter = raw$quarter[-1],
+                gnp_growth = 100 * diff(log(raw$GNPC96)),
+                funds_rate = raw$FEDFUNDS[-1],
+                inflation = 100 * diff(log(raw$GNPDEF)))
+y <- y[y$quarter <= as.Date("2007-10-01"), ]
+series <- c("gnp_growth", "funds_rate", "inflation")
+nrow(y)
+head(y, 3)
+```
+
+Output growth in the fourth quarter of 1954, for example, is
+`r fmt(y$gnp_growth[1], 3)` percent here and 1.994 percent on the archived
+page.
+
+## The forecasts
+
+From each forecast origin, every method forecasts the next 12 quarters using
+only the quarters up to the origin:
+
+- **No change** repeats the last observed value.
+- **ARIMA** fits each series alone with `forecast::auto.arima`, which chooses
+  its orders by AICc.
+- **VAR** fits a linear VAR with a constant, its lag order chosen by AIC from
+  1 to 8 (`vars::VAR`).
+- **NNS.VAR** gives its ensemble forecast, the average of its univariate and
+  multivariate stages, with lag `tau`.
+
+```{r forecast-functions}
+h <- 12
+at <- function(date) which(y$quarter == as.Date(date))
+quarter_label <- function(d) paste0(format(d, "%Y"), " Q", as.POSIXlt(d)$mon %/% 3 + 1)
+
+forecast_at <- function(origin, taus) {
+  train <- y[seq_len(origin), series]
+  out <- list("No change" = matrix(unlist(train[origin, ]), h, 3, byrow = TRUE))
+  var_fit <- VAR(train, lag.max = 8, ic = "AIC", type = "const")
+  out[["VAR"]] <- sapply(predict(var_fit, n.ahead = h)$fcst, function(f) f[, "fcst"])
+  out[["ARIMA"]] <- sapply(series, function(s)
+    as.numeric(forecast(auto.arima(train[[s]]), h = h)$mean))
+  for (tau in taus) {
+    nns <- NNS.VAR(train, h = h, tau = tau, status = FALSE, ncores = 1)
+    out[[paste("NNS.VAR", tau)]] <- as.matrix(nns$ensemble)
+    out[[paste("Univariate stage", tau)]] <- as.matrix(nns$univariate)
+    out[[paste("Multivariate stage", tau)]] <- as.matrix(nns$multivariate)
+  }
+  lapply(out, function(f) {
+    f <- as.matrix(f)
+    dimnames(f) <- list(NULL, series)
+    f
+  })
+}
+
+# Forecast errors: origin x method x horizon x series
+errors_over <- function(origins, taus) {
+  runs <- lapply(origins, function(o) {
+    actual <- as.matrix(y[o + seq_len(h), series])
+    lapply(forecast_at(o, taus), `-`, actual)
+  })
+  methods <- names(runs[[1]])
+  e <- array(NA_real_, c(length(origins), length(methods), h, length(series)),
+             dimnames = list(quarter_label(y$quarter[origins]), methods,
+                             seq_len(h), series))
+  for (i in seq_along(runs)) for (m in methods) e[i, m, , ] <- runs[[i]][[m]]
+  e
+}
+rmse <- function(e) apply(e, c(2, 4), function(x) sqrt(mean(x^2)))
+```
+
+## Choosing NNS.VAR's lag
+
+`tau` is the number of past quarters `NNS.VAR` may use. We try 1, 2, 4 and 8
+quarters on the validation origins: every quarter from the fourth quarter of
+1983 to the fourth quarter of 1992. Their forecasts end in 1995, before the
+first quarter that is scored in the test. The VAR and ARIMA orders need no
+such step, since each fit chooses them from its own sample.
+
+To combine three series measured on different scales, each method's
+root-mean-square error is divided by that of the no-change forecast. Below 1
+beats no change.
+
+```{r validation}
+taus <- c(1, 2, 4, 8)
+validation_origins <- at("1983-10-01"):at("1992-10-01")
+e_validation <- errors_over(validation_origins, taus)
+r_validation <- rmse(e_validation)
+relative <- sweep(r_validation, 2, r_validation["No change", ], "/")
+shown <- c("VAR", "ARIMA", paste("NNS.VAR", taus))
+round(cbind(relative[shown, ], mean = rowMeans(relative[shown, ])), 2)
+nns_tau <- taus[which.min(rowMeans(relative[paste("NNS.VAR", taus), ]))]
+nns_tau
+```
+
+```{r validation-values, include = FALSE}
+nns_label <- paste("NNS.VAR", nns_tau)
+best_nns <- rowMeans(relative[paste("NNS.VAR", taus), ])
+```
+
+`NNS.VAR` does best with `tau = `r nns_tau``. Even so, its errors average
+`r fmt(min(best_nns))` times those of the no-change forecast on these origins,
+against `r fmt(mean(relative["VAR", ]))` for the VAR and
+`r fmt(mean(relative["ARIMA", ]))` for ARIMA. A later section shows where its
+largest errors come from.
+
+## Testing on later origins
+
+The test origins are every quarter from the fourth quarter of 1995 to the
+fourth quarter of 2004, `r length(at("1995-10-01"):at("2004-10-01"))` in all.
+Their forecasts cover 1996 to 2007. The last of them is the archived page's
+window. `NNS.VAR` uses `tau = `r nns_tau``, and its two stages are scored too.
+
+```{r test}
+test_origins <- at("1995-10-01"):at("2004-10-01")
+e_test <- errors_over(test_origins, nns_tau)
+r_test <- rmse(e_test)
+stages <- paste(c("NNS.VAR", "Univariate stage", "Multivariate stage"), nns_tau)
+round(r_test[c("No change", "ARIMA", "VAR", stages), ], 3)
+```
+
+```{r test-values, include = FALSE}
+names_of <- c(gnp_growth = "output growth", funds_rate = "the funds rate",
+              inflation = "inflation")
+methods4 <- c("No change", "ARIMA", "VAR", nns_label)
+prose_name <- c("No change" = "the no-change forecast", ARIMA = "ARIMA",
+                VAR = "the VAR", setNames("NNS.VAR", nns_label))
+# Methods with the lowest error at the three decimals shown; ties are named together.
+best <- sapply(series, function(s) {
+  r <- round(r_test[methods4, s], 3)
+  winners <- unname(prose_name[methods4[r == min(r)]])
+  if (length(winners) > 1) paste0(and_list(winners), ", which tie") else winners
+})
+nns_beats_naive <- series[r_test[nns_label, ] < r_test["No change", ]]
+var_vs_nns <- r_test["VAR", ] < r_test[nns_label, ]
+```
+
+Each entry is a root-mean-square error in percentage points, over all
+`r length(test_origins)` origins and all 12 horizons. The lowest error for
+output growth comes from `r best[["gnp_growth"]]`, for the funds rate from
+`r best[["funds_rate"]]`, and for inflation from `r best[["inflation"]]`.
+`NNS.VAR` beats the no-change forecast
+`r if (length(nns_beats_naive) == 0) "for none of the three series" else paste("only for", and_list(names_of[nns_beats_naive]))`,
+and the VAR beats `NNS.VAR` for
+`r if (all(var_vs_nns)) "all three" else and_list(names_of[var_vs_nns])`.
+Of `NNS.VAR`'s two stages, the multivariate one has the lower error for
+`r and_list(names_of[r_test[stages[3], ] < r_test[stages[2], ]])`.
+
+```{r horizon-figure, echo = FALSE, fig.width = 9, fig.height = 3.6, fig.cap = "Root-mean-square error by forecast horizon over the test origins."}
+by_horizon <- apply(e_test, c(2, 3, 4), function(x) sqrt(mean(x^2)))
+style <- data.frame(method = methods4, col = c(gray, aqua, orange, blue),
+                    lty = c(2, 1, 1, 1), pch = c(NA, 15, 17, 19))
+titles <- c(gnp_growth = "Output growth", funds_rate = "Funds rate",
+            inflation = "Inflation")
+op <- par(mfrow = c(1, 3), mar = c(3.4, 3.6, 2, 0.8), oma = c(2.2, 0, 0, 0),
+          mgp = c(2.2, 0.5, 0), col.axis = muted, col.lab = muted, fg = rule,
+          las = 1, tcl = -0.25, cex.axis = 0.85)
+for (s in series) {
+  r <- by_horizon[methods4, , s]
+  plot(NA, xlim = c(1, h), ylim = c(0, max(r) * 1.05), xaxt = "n", bty = "n",
+       xlab = "Quarters ahead", ylab = "RMSE, percentage points")
+  axis(1, at = c(1, 4, 8, 12))
+  abline(h = pretty(c(0, max(r))), col = "#e7e7e7")
+  for (k in seq_len(nrow(style)))
+    lines(seq_len(h), r[style$method[k], ], col = style$col[k], lty = style$lty[k],
+          lwd = 2, type = if (is.na(style$pch[k])) "l" else "o", pch = style$pch[k],
+          cex = 0.7)
+  title(main = titles[[s]], adj = 0, font.main = 1, cex.main = 1, col.main = ink)
+}
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", legend = c("No change", "ARIMA", "VAR", paste0("NNS.VAR (tau = ", nns_tau, ")")),
+       col = style$col, lty = style$lty, pch = style$pch, lwd = 2, horiz = TRUE,
+       bty = "n", text.col = muted, cex = 0.9, seg.len = 2.2, inset = 0.01)
+par(op)
+```
+
+## The archived window
+
+The archived page forecast 2005 to 2007 from the end of 2004 and found
+`NNS.VAR` ahead of the VAR. Here is that one origin again.
+
+```{r window}
+window_forecasts <- forecast_at(at("2004-10-01"), nns_tau)
+window_actual <- as.matrix(y[at("2004-10-01") + seq_len(h), series])
+round(t(sapply(window_forecasts[methods4], function(f)
+  sqrt(colMeans((f - window_actual)^2)))), 3)
+```
+
+```{r window-figure, echo = FALSE, fig.width = 9, fig.height = 3.6, fig.cap = "Forecasts from the fourth quarter of 2004, the archived page's window. Black: the data."}
+from <- at("2001-01-01")
+origin <- at("2004-10-01")
+op <- par(mfrow = c(1, 3), mar = c(3.4, 3.6, 2, 0.8), oma = c(2.2, 0, 0, 0),
+          mgp = c(2.2, 0.5, 0), col.axis = muted, col.lab = muted, fg = rule,
+          las = 1, tcl = -0.25, cex.axis = 0.85)
+for (s in series) {
+  dates <- y$quarter[from:(origin + h)]
+  values <- c(sapply(window_forecasts[methods4], function(f) f[, s]), y[[s]][from:(origin + h)])
+  plot(NA, xlim = range(dates), ylim = range(values), bty = "n", xlab = "", ylab = "Percent",
+       xaxt = "n")
+  axis.Date(1, at = seq(as.Date("2001-01-01"), as.Date("2008-01-01"), by = "year"),
+            format = "%Y")
+  abline(v = y$quarter[origin], col = rule, lty = 3)
+  lines(dates, y[[s]][from:(origin + h)], col = ink, lwd = 2)
+  future <- y$quarter[origin + seq_len(h)]
+  for (k in seq_len(nrow(style)))
+    lines(future, window_forecasts[[style$method[k]]][, s], col = style$col[k],
+          lty = style$lty[k], lwd = 2, type = if (is.na(style$pch[k])) "l" else "o",
+          pch = style$pch[k], cex = 0.7)
+  title(main = titles[[s]], adj = 0, font.main = 1, cex.main = 1, col.main = ink)
+}
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", legend = c("Data", "No change", "ARIMA", "VAR", paste0("NNS.VAR (tau = ", nns_tau, ")")),
+       col = c(ink, style$col), lty = c(1, style$lty), pch = c(NA, style$pch), lwd = 2,
+       horiz = TRUE, bty = "n", text.col = muted, cex = 0.9, seg.len = 2.2, inset = 0.01)
+par(op)
+```
+
+```{r window-values, include = FALSE}
+window_rmse <- t(sapply(window_forecasts[methods4], function(f)
+  sqrt(colMeans((f - window_actual)^2))))
+window_lag <- VARselect(y[seq_len(at("2004-10-01")), series], lag.max = 8,
+                        type = "const")$selection[["AIC(n)"]]
+```
+
+On this window the VAR's funds-rate error is
+`r fmt(window_rmse["VAR", "funds_rate"])` percentage points, against
+`r fmt(window_rmse[nns_label, "funds_rate"])` for `NNS.VAR`. The Fed raised
+the funds rate from about 2 to 5.25 percent over 2005 and 2006, and the VAR
+follows part of that rise. The archived page fixed the VAR at 4 lags; AIC
+chooses `r window_lag` here. With that, a newer data vintage and the current
+NNS, the archived ranking reverses. A single window of 12 quarters is too short
+to rank methods in either direction. The test origins above give the steadier
+comparison.
+
+## Where NNS.VAR's funds-rate forecasts go wrong
+
+`NNS.VAR`'s univariate stage forecasts each series with `NNS.ARMA`, which
+projects a series forward by repeating patterns at the seasonal periods it
+detects. On a persistent series with one large episode, a long period can
+carry that episode forward. The funds rate's quarterly average peaked at
+`r fmt(max(y$funds_rate), 1)` percent in `r quarter_label(y$quarter[which.max(y$funds_rate)])`.
+
+The validation origin of the first quarter of 1986 shows this. We repeat
+`NNS.VAR`'s univariate stage step by step: `NNS.seas` proposes periods, and
+`NNS.ARMA.optim` chooses among them with `NNS.VAR`'s own objective function.
+The result is identical to `NNS.VAR`'s univariate forecast.
+
+```{r stage-one}
+origin_1986 <- at("1986-01-01")
+funds <- y$funds_rate[seq_len(origin_1986)]
+fit_1986 <- NNS.VAR(y[seq_len(origin_1986), series], h = h, tau = nns_tau,
+                    status = FALSE, ncores = 1)
+periods <- NNS.seas(funds, modulo = nns_tau, mod.only = FALSE, plot = FALSE)$periods
+stage_one <- NNS.ARMA.optim(funds, seasonal.factor = periods, h = h,
+                            obj.fn = eval(formals(NNS.VAR)$obj.fn), objective = "min",
+                            negative.values = FALSE, print.trace = FALSE, ncores = 1)
+stage_one$periods
+all.equal(as.numeric(stage_one$results), as.numeric(fit_1986$univariate$funds_rate))
+```
+
+```{r stage-one-values, include = FALSE}
+period <- stage_one$periods[1]
+actual_1986 <- y$funds_rate[origin_1986 + seq_len(h)]
+echo_rows <- origin_1986 + seq_len(h) - period
+```
+
+```{r stage-one-figure, echo = FALSE, fig.width = 8, fig.height = 3.8, fig.cap = "The funds rate (black) and NNS.VAR's forecasts from the first quarter of 1986 (blue). Gray: the same quarters one detected period earlier, moved forward by that period."}
+from <- at("1975-01-01")
+dates <- y$quarter[from:(origin_1986 + h)]
+future <- y$quarter[origin_1986 + seq_len(h)]
+op <- par(mar = c(3, 3.6, 1, 1), mgp = c(2.2, 0.5, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25, cex.axis = 0.85)
+plot(NA, xlim = range(dates), bty = "n", xlab = "", ylab = "Percent", xaxt = "n",
+     ylim = c(0, max(c(y$funds_rate[from:(origin_1986 + h)], fit_1986$univariate$funds_rate,
+                       fit_1986$ensemble$funds_rate))))
+axis.Date(1, at = seq(as.Date("1975-01-01"), as.Date("1989-01-01"), by = "2 years"),
+          format = "%Y")
+abline(v = y$quarter[origin_1986], col = rule, lty = 3)
+if (all(echo_rows >= 1))
+  lines(future, y$funds_rate[echo_rows], col = gray, lty = 2, lwd = 2)
+lines(dates, y$funds_rate[from:(origin_1986 + h)], col = ink, lwd = 2)
+lines(future, fit_1986$univariate$funds_rate, col = blue, lwd = 2, lty = 3)
+lines(future, fit_1986$ensemble$funds_rate, col = blue, lwd = 2.5)
+legend("topleft", bty = "n", text.col = muted, cex = 0.85, lwd = 2,
+       legend = c("Funds rate", "NNS.VAR ensemble", "Univariate stage",
+                  paste(period, "quarters earlier, moved forward")),
+       col = c(ink, blue, blue, gray), lty = c(1, 1, 3, 2))
+par(op)
+```
+
+`NNS.ARMA.optim` chose a period of `r and_list(stage_one$periods)` quarters.
+The univariate stage therefore forecasts 1986 to 1989 from the path the funds
+rate took `r period` quarters earlier, which runs through the 1980 and 1981
+peak. It reaches `r fmt(max(fit_1986$univariate$funds_rate), 1)` percent;
+the funds rate stayed between `r fmt(min(actual_1986), 1)` and
+`r fmt(max(actual_1986), 1)` percent. The multivariate stage, which regresses
+each series on lagged values of all three, does not undo this: its regressors
+for the forecast quarters include the univariate stage's forecasts.
+
+## What the comparison shows
+
+- On origins that played no part in choosing the settings, the VAR or ARIMA
+  has the lowest error for each series, and the VAR is clearly best for the
+  funds rate. `NNS.VAR` beats the no-change forecast only for output growth.
+- `NNS.VAR`'s univariate stage can carry a past episode forward at a long
+  seasonal period. For the funds rate, whose history holds one large
+  episode, that produced its largest errors.
+- The archived page ranked `NNS.VAR` ahead of the VAR on one 12-quarter
+  window. Over 37 test origins the VAR is ahead on all three series.
+
+## Reproduce
+
+Build this page from the repository root. It takes about five minutes.
+
+``` sh
+Rscript examples/build-examples.R VAR_example.Rmd
+```
+
+To replace the data snapshot with current FRED data, run
+`Rscript examples/data/fetch_fred_var_quarterly.R` and rebuild. The text
+describes this snapshot; revised data will change the numbers.
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Kilian, L. Teaching materials, the source of the archived page's data
+files. <https://sites.google.com/site/lkilian2019/>
+
+Viole, F. (2019). Multivariate time-series forecasting: nonparametric
+vector autoregression using NNS. <https://doi.org/10.2139/ssrn.3489550>
+
+Viole, F. and Nawrocki, D. *Nonlinear Nonparametric Statistics: Using
+Partial Moments*, second edition, chapter 26.
+<https://ovvo-financial.github.io/NNS/book/>
