@@ -37,7 +37,6 @@ from pathlib import Path
 output, site_root = Path(sys.argv[1]), sys.argv[2]
 # Archived pages not yet rebuilt; see examples/example-corrections.md.
 historical_pages = (
-    "7_Econometric_Reasons.html",
     "Boston_Housing.html",
     "Curve_Fitting.html",
     "Logistic_Comparison.html",

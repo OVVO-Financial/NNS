@@ -43,6 +43,10 @@ Rebuilt:
 - [x] [Regression residuals](Regression_Residuals.md): the archived page passed the training rows as test rows and overwrote the stacked predictions with fitted values. The rebuild shows fitted residuals beside leave-one-out predictions. Source: [R Markdown](Regression_Residuals.Rmd).
 - [x] [VAR alternative](VAR_example.md): the archived page called arguments that no longer exist, read undated files and ranked methods on one 12-quarter window. The rebuild reads a dated FRED snapshot, chooses `NNS.VAR`'s lag on earlier forecast origins, and scores `NNS.VAR`, a linear VAR, ARIMA and a no-change forecast on 37 later origins. Source: [R Markdown](VAR_example.Rmd).
 
+Refreshed (same examples, current output):
+
+- [x] [Seven econometric reasons](7_Econometric_Reasons.md): every simulation sets its seed and every value and figure is reprinted from NNS 14.3.1. The dimension-reduction threshold is now 0.0963 (0.36 on the archived page); at it the equation keeps all five signal variables and the one noise variable whose correlation equals the threshold. Source: [R Markdown](7_Econometric_Reasons.Rmd).
+
 Retired:
 
 - [x] Archived overview (`NNSvignette_Overview.html`): retired in favor of [Vignette 01](https://ovvo-financial.github.io/NNS/articles/NNSvignette_01_Overview.html). The old address redirects there.
@@ -59,7 +63,6 @@ To rebuild:
 
 To refresh (the code runs; printed values and figures are stale):
 
-- [ ] [Seven econometric reasons](7_Econometric_Reasons.html): set a seed for each simulation and reprint the values.
 - [ ] [Boston Housing](Boston_Housing.html): keep the seeded split and reprint the errors.
 - [ ] [Curve fitting](Curve_Fitting.html): save the source and redraw the plots.
 - [ ] [S&P 500 matching](Time_Series_Classification_Expanded.html): replace the moving end date and live download with a dated snapshot, and check that each historical match has a full follow-up window.

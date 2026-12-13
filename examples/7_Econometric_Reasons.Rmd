@@ -1,0 +1,300 @@
+---
+title: "The 7 Reasons Most Econometric Investments Fail: NNS Contributions Towards Solutions"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+and_list <- function(x) if (length(x) < 2) paste(x) else
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+blue <- "#257de0"; ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"
+```
+
+This page refreshes an archived note with NNS `r packageVersion("NNS")`.
+Every simulation sets its own seed, and the printed values and figures
+below come from this build; several differ from the archived page, which
+was produced with earlier versions of NNS.
+
+## Introduction
+
+Marcos López de Prado shared a presentation titled *The 7 Reasons Most
+Econometric Investments Fail*. It is a wholesale identification of the
+misuse of traditional statistical methods in quantitative finance. The
+report is at <https://ssrn.com/abstract=3373116>, and a video of the
+presentation at <https://www.youtube.com/watch?v=BRUlSm4gdQ4>.
+
+This note is not an argument against any of the points Marcos raises.
+It illustrates how NNS, and research with David Nawrocki and Hrishikesh
+Vinod, address these issues, using his examples for each pitfall.
+
+## Pitfall #1: Structured data
+
+NNS does not use standard transformations to achieve stationarity. It is
+based on a hierarchical and partitional clustering method that preserves
+the original covariance matrix. Unstructured, categorical and other
+non-numeric data are encoded for analysis.
+
+### NNS clustering
+
+Below is an example of the partitioning method based on partial moment
+quadrants. Each observation is labelled sequentially by the quadrant it
+resides in. A useful analogy is a leaf, labelled from the trunk of the
+tree through the successively smaller branches that lead to it.
+
+```{r partition, fig.width = 6, fig.height = 5}
+set.seed(123)
+x <- rnorm(100)
+y <- rnorm(100)
+partition <- NNS.part(x, y, Voronoi = TRUE)
+partition$order
+head(partition$dt, 10)
+partition$regression.points
+```
+
+The output lists the order of partitioning, each observation with its
+quadrant label (the first ten of 100 are shown), and the regression point
+of each quadrant.
+
+### NNS covariance
+
+Next is the covariance matrix from the partial moment quadrants:
+
+- co-upper partial moment, CUPM (upper right);
+- co-lower partial moment, CLPM (lower left);
+- divergent lower partial moment, DLPM (lower right);
+- divergent upper partial moment, DUPM (upper left).
+
+Adding the CLPM and CUPM off-diagonals and subtracting the DLPM and DUPM
+off-diagonals gives the covariance of $x$ and $y$. This matters because it
+permits different objective functions for each part, rather than only
+manipulating the entire covariance matrix. For more on partial moments as
+the elements of variance, and further equivalences with traditional
+measures, see [Elements of
+Variance](https://www.linkedin.com/pulse/elements-variance-fred-viole/).
+
+```{r covariance}
+A <- cbind(x, y)
+pm <- PM.matrix(LPM_degree = 1, UPM_degree = 1, target = "mean",
+                variable = A, pop_adj = TRUE)
+pm
+cov(A)
+all.equal(pm$cov.matrix, cov(A), check.attributes = FALSE)
+```
+
+## Pitfall #2: Correlations and betas
+
+NNS determines nonlinear relationships between variables. See [Nonlinear
+Correlation and Dependence Using NNS](https://ssrn.com/abstract=3010414)
+for a full demonstration. NNS regressions are not dominated by outliers
+and estimate partial derivatives in the presence of noise; see
+[Nonparametric Regression Using Clusters](http://rdcu.be/tz0J).
+
+Below are Marcos' two examples, a linear and a nonlinear relationship,
+with the NNS correlation and dependence of each.
+
+```{r linear, fig.width = 6, fig.height = 5}
+set.seed(123)
+x <- rnorm(1000)
+y <- rnorm(1000)
+e <- rnorm(1000)
+y <- 100 * x + e
+linear <- NNS.dep(x, y, print.map = TRUE)
+linear
+```
+
+```{r absolute, fig.width = 6, fig.height = 5}
+y <- 100 * abs(x) + e
+absolute <- NNS.dep(x, y, print.map = TRUE)
+absolute
+```
+
+For the linear relationship, correlation and dependence are both
+`r fmt(linear$Correlation)`. For $y = 100|x| + e$, the correlation is
+`r fmt(absolute$Correlation)`, near zero, while the dependence is
+`r fmt(absolute$Dependence)`.
+
+## Pitfall #3: Variance adjudication and the causality fallacy
+
+Regression is not the wrong tool per se; what is regressed, and how,
+matters more. NNS regression is meant for extrapolation as well as
+interpolation; see [Nonparametric Regression Using
+Clusters](http://rdcu.be/tz0J). The [NNS forecasting
+presentation](https://ssrn.com/abstract=3382300) uses NNS regressions for
+forecasting, and the [sunspots
+example](https://ovvo-financial.github.io/NNS/examples/Sunspots_example.html)
+compares NNS with a Keras LSTM.
+
+## Pitfall #4: Specification and interaction search
+
+NNS can also consider missing interaction effects. The clustering in
+`NNS.part` is the basis for `NNS.reg`, which bridges the supervised and
+unsupervised learning branches in the image below.
+
+![Machine learning branches with the NNS function that covers each](7_Econometric_Reasons_ml_map.png)
+
+### NNS machine learning
+
+For comparisons with other machine learning methods on classical problem
+sets, see [Classification Using NNS Clustering
+Analysis](https://ssrn.com/abstract=2864711). For a comparison of
+`NNS.stack`, also built on the NNS clustering and regression methods, with
+other inference methods, see [Partitional Estimation Using Partial
+Moments](https://papers.ssrn.com/abstract=3592491).
+
+Below is Marcos' example of a missing interaction term. `NNS.stack` is fit
+on 1,000 observations of two regressors without the interaction term, and
+its estimates on 1,000 new observations are compared with the noise-free
+values.
+
+```{r interaction, fig.width = 6, fig.height = 5}
+set.seed(123)
+x_1 <- rnorm(1000)
+x_2 <- rnorm(1000)
+e <- rnorm(1000)
+y <- 100 * x_1 + 100 * x_2 + 100 * (x_1 * x_2) + e
+
+# New test data
+set.seed(321)
+test.x_1 <- rnorm(1000)
+test.x_2 <- rnorm(1000)
+
+nns.estimates <- NNS.stack(cbind(x_1, x_2), y,
+                           IVs.test = cbind(test.x_1, test.x_2),
+                           status = FALSE)$stack
+actual.values <- 100 * test.x_1 + 100 * test.x_2 + 100 * (test.x_1 * test.x_2)
+
+op <- par(mar = c(4, 4, 1, 1), mgp = c(2.4, 0.6, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+plot(nns.estimates, actual.values, pch = 16, cex = 0.5, col = blue,
+     xlab = "NNS.stack estimate", ylab = "Actual value")
+par(op)
+cor(nns.estimates, actual.values)
+```
+
+The correlation between the estimates and the actual values on the new
+data is `r fmt(cor(nns.estimates, actual.values))`.
+
+## Pitfall #5: p-values
+
+We identify a problem with p-values: the power of the test is ignored. NNS
+proposes a solution based on degree-1 lower partial moment CDFs. The image
+below, from the paper, shows a decreasing $\beta$, that is, increasing
+power (blue), and p-values (red) that fall to significant levels almost
+immediately. The full paper is [Continuous CDFs and ANOVA with
+NNS](https://ssrn.com/abstract=3007373).
+
+![Power, NNS certainty and p-values against the difference in means, from the paper](7_Econometric_Reasons_pvalue_power.png)
+
+### NNS feature importance
+
+In the example below, the NNS dimension reduction regression separates
+the regressors that carry the signal from 45 noisy regressors. `NNS.stack`
+finds the correlation threshold that separates them.
+
+```{r noisy-data}
+# Noisy regressor example from
+# http://www.win-vector.com/blog/2016/05/pcr_part1_xonly/
+# Even and odd variables bring in noisy images of two different signals.
+mkData <- function(n) {
+  for (group in 1:10) {
+    # y is the sum of two effects yA and yB
+    yA <- rnorm(n)
+    yB <- rnorm(n)
+    if (group == 1) {
+      d <- data.frame(y = yA + yB + rnorm(n))
+      code <- "x"
+    } else {
+      code <- paste0("noise", group - 1)
+    }
+    yS <- list(yA, yB)
+    # These variables are correlated with y in group 1,
+    # but only with each other (and not y) in the other groups.
+    for (i in 1:5) {
+      vi <- yS[[1 + (i %% 2)]] + rnorm(nrow(d))
+      d[[paste(code, formatC(i, width = 2, flag = 0), sep = ".")]] <- ncol(d) * vi
+    }
+  }
+  d
+}
+
+set.seed(12345)
+dTrain <- mkData(1000)
+dTest <- mkData(1000)
+
+# Find the threshold and store it
+optimal.threshold <- NNS.stack(dTrain[, -1], dTrain[, 1], method = 2,
+                               dim.red.method = "cor",
+                               status = FALSE)$NNS.dim.red.threshold
+optimal.threshold
+```
+
+```{r synthetic, fig.width = 6, fig.height = 5}
+# Synthetic regressor equation at the threshold; only nonzero rows printed
+synthetic <- NNS.reg(dTrain[, -1], dTrain[, 1], dim.red.method = "cor",
+                     threshold = optimal.threshold, plot = TRUE,
+                     smooth = TRUE)$equation
+synthetic <- as.data.frame(synthetic)
+synthetic[synthetic$Coefficient != 0, ]
+```
+
+```{r kept, include = FALSE}
+kept <- setdiff(synthetic$Variable[synthetic$Coefficient != 0], "DENOMINATOR")
+kept_signal <- grep("^x\\.", kept, value = TRUE)
+kept_noise <- grep("^noise", kept, value = TRUE)
+noise_text <- if (length(kept_noise) == 0) "none of the 45 noise variables" else
+  paste0(length(kept_noise), " of the 45 noise variables (",
+         and_list(paste0("`", kept_noise, "`")), ")")
+noise_coef <- synthetic$Coefficient[match(kept_noise, synthetic$Variable)]
+at_threshold <- isTRUE(all.equal(abs(noise_coef), rep(optimal.threshold, length(noise_coef))))
+noise_note <- if (length(kept_noise) && at_threshold) paste0(
+  " The noise variable's coefficient, ", and_list(fmt(noise_coef, 4)),
+  ", is exactly the threshold in size, so the threshold sits on its correlation.") else ""
+```
+
+The coefficients are Spearman correlations with y, set to zero when they
+are smaller in size than the threshold. At a threshold of
+`r fmt(optimal.threshold, 4)`, the equation keeps
+`r if (length(kept_signal) == 5) "all five" else paste(length(kept_signal), "of the five")`
+signal variables and `r noise_text`.`r noise_note`
+
+## Pitfall #6: Training-set overfitting
+
+NNS has the ability to fit any training set perfectly. However, its
+ability to determine signal-to-noise ratios allows NNS to avoid
+overfitting; the regression paper [Nonparametric Regression Using
+Clusters](http://rdcu.be/tz0J) discusses this in detail.
+
+## Pitfall #7: Test-set overfitting
+
+The use of *expected* partial moments goes a long way towards addressing
+this issue in finance. See [Expected Partial
+Moments](https://www.linkedin.com/pulse/expected-partial-moments-fred-viole/)
+for the method and its rationale, borrowed from information theory, and
+a link to the paper.
+
+## Summary
+
+NNS addresses many of the pressing issues Marcos raises. Questions and
+comments are welcome at
+[ovvo.financial.systems@gmail.com](mailto:ovvo.financial.systems@gmail.com).
+
+## Reproduce
+
+Build this page from the repository root. It takes under a minute.
+
+```sh
+Rscript examples/build-examples.R 7_Econometric_Reasons.Rmd
+```
+
+```{r session}
+sessionInfo()
+```
