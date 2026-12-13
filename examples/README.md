@@ -53,13 +53,13 @@ replace the numbered package curriculum.
 ### Regression
 
 1. [Overview](https://ssrn.com/abstract=3389938)
-2. [Curve Fitting](https://ovvo-financial.github.io/NNS/examples/Curve_Fitting.html)
+2. [Curve Fitting](Curve_Fitting.md) ([R Markdown source](Curve_Fitting.Rmd))
 3. [Nonparametric Regression Using Clusters](http://rdcu.be/tz0J)
 4. [Clustering and Curve Fitting By Line Segments](https://ssrn.com/abstract=2861339)
 5. [Regression Residuals: Fitted and Held Out](Regression_Residuals.md) ([R Markdown source](Regression_Residuals.Rmd))
 6. Imputation: [worked example](NNS_MI_vs_MICE.md), [comparative study (PDF)](NNS_Objective_Dependent_Imputation.pdf), [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd), [chained-equations MI benchmark](NNS_FCS_MI_vs_MICE_benchmark.md)
 7. [Logistic Regression Binary Classification](https://ovvo-financial.github.io/NNS/examples/Logistic_Comparison.html)
-8. [Boston Housing](https://ovvo-financial.github.io/NNS/examples/Boston_Housing.html)
+8. [Boston Housing](Boston_Housing.md) ([R Markdown source](Boston_Housing.Rmd))
 
 ### Dependence and principal components
 

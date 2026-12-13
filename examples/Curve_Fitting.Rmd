@@ -1,0 +1,93 @@
+---
+title: "NNS vs. Taylor Approximation and Piecewise Linear Regression"
+output:
+  github_document:
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+```
+
+This page refreshes an archived example with NNS `r packageVersion("NNS")`;
+the code is unchanged and the figure is redrawn by this build.
+
+These examples highlight the differences in curve fitting between three
+methods, all applied to the same sine wave:
+
+- **Taylor approximation.** A Taylor polynomial is close to the function
+  only near the point of expansion, here the mean of x. NNS fits the
+  entire function.
+- **Linear regression segments.** Separate linear segments leave gaps
+  between them. The gaps shrink as the number of segments grows, but the
+  fit never becomes continuous, because each regression needs a minimum
+  number of observations. NNS needs far fewer steps than the corresponding
+  linear segmentation.
+
+Each row of the figure below shows one method with one to five terms:
+`NNS.reg` of order 1 to 5, Taylor polynomials of degree 1 to 5, and 1 to 5
+linear regressions on equal segments of x.
+
+```{r curve-fitting, fig.width = 13, fig.height = 8}
+library(pracma)
+
+x <- seq(0, 4 * pi, pi / 100)
+y <- sin(x)
+N <- 5
+par(mfrow = c(3, N))
+
+# NNS
+for (i in 1:N) {
+  NNS.reg(x, y, order = i)
+}
+
+# Taylor
+f.x <- function(x) sin(x)
+for (i in 1:N) {
+  p <- taylor(f.x, mean(x), i)
+  yp <- polyval(p, x)
+  plot(x, y, col = "steelblue", ylim = c(-1.5, 1.5),
+       main = paste0("Taylor Degree ", i))
+  lines(x, yp, col = "red", type = "l", lwd = 3)
+}
+
+# Linear regression segments, splitting the data into i equal parts
+xy <- data.frame(x = x, y = y)
+for (i in 1:N) {
+  if (i == 1) {
+    # Single linear regression
+    plot(xy$x, xy$y, col = "steelblue", main = "1 Linear Regression")
+    abline(lm(y ~ x, data = xy), col = "red", lwd = 3)
+  } else {
+    # Cut the data into i equal segments
+    xy$grp <- cut(xy$x, breaks = i, include.lowest = TRUE)
+    # Interaction (x * grp) gives each segment its own slope and intercept
+    m <- lm(y ~ x * grp, data = xy)
+    xy$pred <- predict(m)
+    plot(xy$x, xy$y, col = "steelblue", main = paste(i, "Linear Regressions"))
+    # Draw each segment separately so lines do not join across breaks
+    for (g in levels(xy$grp)) {
+      dat <- subset(xy, grp == g)
+      dat <- dat[order(dat$x), ]
+      lines(dat$x, dat$pred, col = "red", lwd = 3)
+    }
+  }
+}
+```
+
+## Reproduce
+
+Build this page from the repository root. It takes a few seconds and needs
+the `pracma` package for the Taylor polynomials.
+
+```sh
+Rscript examples/build-examples.R Curve_Fitting.Rmd
+```
+
+```{r session}
+sessionInfo()
+```

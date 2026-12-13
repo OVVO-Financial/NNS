@@ -1,0 +1,161 @@
+---
+title: "Boston Housing Example"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+
+blue <- "#257de0"; orange <- "#f47230"
+ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"
+```
+
+This page refreshes an archived example with NNS `r packageVersion("NNS")`.
+The seeded split is unchanged. The NNS values below come from this build
+and differ from the archived page's; the random forest result is
+unchanged.
+
+## Introduction
+
+The Boston housing data were taken from the StatLib library, maintained at
+Carnegie Mellon University, and are available from the UCI Machine
+Learning Repository. They hold 506 observations of 14 attributes, the
+median value of owner-occupied homes in $1000s and 13 predictors:
+
+- CRIM: per capita crime rate by town
+- ZN: proportion of residential land zoned for lots over 25,000 sq. ft.
+- INDUS: proportion of non-retail business acres per town
+- CHAS: Charles River dummy variable (1 if the tract bounds the river,
+  else 0)
+- NOX: nitric oxides concentration (parts per 10 million)
+- RM: average number of rooms per dwelling
+- AGE: proportion of owner-occupied units built before 1940
+- DIS: weighted distances to five Boston employment centres
+- RAD: index of accessibility to radial highways
+- TAX: full-value property-tax rate per $10,000
+- PTRATIO: pupil-teacher ratio by town
+- B: $1000(B_k - 0.63)^2$, where $B_k$ is the proportion of Black
+  residents by town. The original authors built this variable on an
+  assumption about racial composition and house prices; it is kept here
+  only to reproduce the archived comparison.
+- LSTAT: percentage of lower-status population
+- MEDV: median value of owner-occupied homes in $1000s (the response)
+
+```{r data}
+library(mlbench)
+data("BostonHousing")
+str(BostonHousing)
+```
+
+## NNS.stack
+
+`NNS.reg` is the nonparametric regression most of NNS is built on.
+`NNS.stack` tests the number of clusters, the `n.best` parameter of
+`NNS.reg`, and the correlation threshold of the `NNS.reg` dimension
+reduction regression, then combines the two. It accepts continuous and
+categorical variables without preprocessing or transformations.
+
+```{r stack}
+library(caret)
+set.seed(12345)
+
+# Data partitioning
+inTrain <- createDataPartition(y = BostonHousing$medv, p = 0.70, list = FALSE)
+training <- BostonHousing[inTrain, ]
+testing <- BostonHousing[-inTrain, ]
+
+nns_reg_estimates <- NNS.stack(training[, -14], training[, 14],
+                               IVs.test = testing[, -14],
+                               obj.fn = expression(sqrt(mean((predicted - actual)^2))),
+                               objective = "min", status = FALSE)
+
+rmse <- function(predicted) sqrt(mean((predicted - testing$medv)^2))
+
+# RMSE of the NNS regression
+rmse(nns_reg_estimates$reg)
+# RMSE of the NNS dimension reduction regression
+rmse(nns_reg_estimates$dim.red)
+# RMSE of the combination
+stack_rmse <- rmse(nns_reg_estimates$stack)
+stack_rmse
+```
+
+The archived page reported an RMSE of 2.96 for the combination. On the
+same split the current package gives `r fmt(stack_rmse)`.
+
+## Random forest and linear regression
+
+The random forest uses the same split and seed as the archived page. A
+linear regression on all predictors is added for reference.
+
+```{r forest}
+library(randomForest)
+set.seed(12345)
+fit.rf <- randomForest(formula = medv ~ ., data = training)
+pred.rf <- predict(fit.rf, testing)
+forest_rmse <- rmse(pred.rf)
+forest_rmse
+
+linear_rmse <- rmse(predict(lm(medv ~ ., data = training), testing))
+linear_rmse
+```
+
+```{r predictions-figure, echo = FALSE, fig.width = 6.5, fig.height = 5.2, fig.cap = "Predicted against actual median values for the 150 test tracts. Points on the dashed line are predicted exactly."}
+op <- par(mar = c(4, 4, 1, 1), mgp = c(2.4, 0.6, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+limits <- range(testing$medv, nns_reg_estimates$stack, pred.rf)
+plot(testing$medv, nns_reg_estimates$stack, xlim = limits, ylim = limits,
+     pch = 16, cex = 0.8, col = adjustcolor(blue, 0.75),
+     xlab = "Actual median value ($1000s)", ylab = "Prediction ($1000s)")
+points(testing$medv, pred.rf, pch = 16, cex = 0.8, col = adjustcolor(orange, 0.75))
+abline(0, 1, col = ink, lty = 2)
+legend("topleft", c("NNS.stack", "Random forest"), pch = 16,
+       col = c(blue, orange), bty = "n", text.col = ink)
+par(op)
+```
+
+On this split the random forest has the lowest test RMSE,
+`r fmt(forest_rmse)`, against `r fmt(stack_rmse)` for `NNS.stack` and
+`r fmt(linear_rmse)` for linear regression.
+
+## Comments
+
+This single-seed example shows the NNS multivariate regression on a
+standard problem; one split cannot rank methods, and numerous seeds are
+required for a more robust comparison, as in the
+[NNS vs. XGBoost](xgboost_example.md) example. Whether the goal is
+classification or interpolation and extrapolation of continuous
+variables, `NNS.reg` can be applied without preprocessing.
+
+`NNS.reg` is not a black-box method: NNS dynamically partitions the
+regressors and finds conditional outputs from those partitions. Unlike
+tree-based methods, it can extrapolate beyond the range of the observed
+regressors. For further applications, see:
+
+- [Classification Using NNS Clustering Analysis](https://ssrn.com/abstract=2864711)
+- [NNS Forecasting Presentation](https://ssrn.com/abstract=3382300)
+- [The 7 Reasons Most Econometric Investments Fail: NNS Contributions Towards Solutions](7_Econometric_Reasons.md)
+
+The example follows <https://rpubs.com/chocka314/251613>.
+
+## Reproduce
+
+Build this page from the repository root. It takes under a minute and
+needs the `mlbench`, `caret` and `randomForest` packages.
+
+```sh
+Rscript examples/build-examples.R Boston_Housing.Rmd
+```
+
+```{r session}
+sessionInfo()
+```

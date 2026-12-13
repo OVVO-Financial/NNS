@@ -45,6 +45,8 @@ Rebuilt:
 
 Refreshed (same examples, current output):
 
+- [x] [Boston Housing](Boston_Housing.md): same seeded split. The stacked RMSE is now 3.66 (2.96 on the archived page); the random forest reproduces its 2.37, and a linear regression (4.00) is added for reference. Source: [R Markdown](Boston_Housing.Rmd).
+- [x] [Curve fitting](Curve_Fitting.md): the sine example's code is unchanged, with its source saved and the figure redrawn. Source: [R Markdown](Curve_Fitting.Rmd).
 - [x] [Seven econometric reasons](7_Econometric_Reasons.md): every simulation sets its seed and every value and figure is reprinted from NNS 14.3.1. The dimension-reduction threshold is now 0.0963 (0.36 on the archived page); at it the equation keeps all five signal variables and the one noise variable whose correlation equals the threshold. Source: [R Markdown](7_Econometric_Reasons.Rmd).
 
 Retired:
@@ -63,8 +65,6 @@ To rebuild:
 
 To refresh (the code runs; printed values and figures are stale):
 
-- [ ] [Boston Housing](Boston_Housing.html): keep the seeded split and reprint the errors.
-- [ ] [Curve fitting](Curve_Fitting.html): save the source and redraw the plots.
 - [ ] [S&P 500 matching](Time_Series_Classification_Expanded.html): replace the moving end date and live download with a dated snapshot, and check that each historical match has a full follow-up window.
 - [ ] [Nasdaq matching](Time_Series_Classification_Expanded--Nasdaq-.html): use the same source as the S&P 500 page.
 
