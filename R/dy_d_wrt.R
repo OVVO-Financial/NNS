@@ -8,8 +8,7 @@
 #' @param degree Integer derivative order; defaults to 1.
 #' @return Numeric vector of finite-difference weights, or NA coefficients
 #'   when the stencil is invalid.
-#' @keywords internal
-#' @export
+#' @noRd
 
 .nns_fd_weights <- function(nodes, at, degree = 1L) {
   stencil <- .nns_stencil(nodes, at, degree)

@@ -5,6 +5,7 @@
 ^Meta$
 ^\.github/
 ^_pkgdown\.yml$
+^pkgdown$
 ^examples$
 ^book$
 ^benchmarks$

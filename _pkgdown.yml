@@ -34,9 +34,12 @@ articles:
 
 navbar:
   structure:
-    left: [intro, reference, articles, examples, book]
+    left: [intro, reference, flows, articles, examples, book]
     right: [search, github]
   components:
+    flows:
+      text: Function flows
+      href: https://ovvo-financial.github.io/NNS/function-flows/
     examples:
       text: Examples
       href: https://ovvo-financial.github.io/NNS/examples/
