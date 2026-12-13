@@ -1,0 +1,300 @@
+---
+title: "The Datasaurus Dozen: dependence that correlation misses"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+and_list <- function(x) if (length(x) < 2) paste(x) else
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+none_or <- function(x) if (length(x) == 0) "none" else and_list(paste0("`", x, "`"))
+in_words <- function(n) c("no", "one", "two", "three", "four", "five", "six",
+                          "seven", "eight", "nine", "ten", "eleven", "twelve",
+                          "all 13")[n + 1]
+
+blue <- "#257de0"; ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"
+```
+
+The Datasaurus Dozen (Matejka and Fitzmaurice 2017) are 13 sets of 142
+points. Their means and standard deviations agree to within 0.01 and their
+Pearson correlations all lie between −0.07 and −0.06, yet one set draws a
+dinosaur, another a star, another a circle.
+A measure of dependence should tell these shapes from independent noise even
+though correlation cannot.
+
+This page replaces an archived one that printed five measures for each set:
+Pearson correlation, NNS dependence, mutual information, distance
+correlation and Chatterjee's ξ. This version:
+
+- estimates mutual information from a joint histogram of the paired
+  observations. The archived page passed the stacked coordinates
+  `rbind(x, y)` to an estimator that expects a table of joint counts, so its
+  column did not measure the dependence between x and y;
+- compares each measure with its own permutation distribution. The measures
+  have different scales, and a value such as 0.26 means little until we know
+  what the same measure gives when there is no dependence;
+- keeps the data beside the page instead of downloading them at build time.
+
+## Same statistics, different shapes
+
+```{r data}
+dozen <- read.delim("data/DatasaurusDozen.tsv")
+cat(readLines("data/DatasaurusDozen_provenance.txt"), sep = "\n")
+sets <- split(dozen[, c("x", "y")],
+              factor(dozen$dataset, levels = unique(dozen$dataset)))
+statistics <- t(sapply(sets, function(s) c(
+  n = nrow(s), mean_x = mean(s$x), mean_y = mean(s$y),
+  sd_x = sd(s$x), sd_y = sd(s$y), pearson = cor(s$x, s$y))))
+round(statistics, 2)
+```
+
+```{r shapes, echo = FALSE, fig.width = 9, fig.height = 5.6, fig.cap = "The 13 sets on common axes: x from 15 to 100 and y from 0 to 100. Each has 142 points."}
+op <- par(mfrow = c(3, 5), mar = c(0.5, 0.5, 1.6, 0.5), col.main = ink,
+          font.main = 1, cex.main = 1)
+for (name in names(sets)) {
+  plot(sets[[name]]$x, sets[[name]]$y, pch = 16, cex = 0.55, col = blue,
+       xlim = c(15, 100), ylim = c(0, 100), axes = FALSE, xlab = "",
+       ylab = "", main = name)
+  box(col = rule)
+}
+par(op)
+```
+
+## Five measures
+
+Pearson correlation enters as its absolute value, so that, like the other
+four, larger means stronger dependence. NNS dependence is
+`NNS.dep(x, y)$Dependence`. Mutual information is the plug-in estimate, in
+nats, from a joint histogram with five equal-frequency bins on each axis,
+close to the cube root of 142, a common rule for the number of bins.
+Distance correlation and ξ are computed from their
+definitions (Székely, Rizzo and Bakirov 2007; Chatterjee 2021).
+
+```{r measures}
+# Plug-in mutual information, in nats, of a table of counts.
+plugin_mi <- function(counts) {
+  p <- counts / sum(counts)
+  expected <- outer(rowSums(p), colSums(p))
+  keep <- p > 0
+  sum(p[keep] * log(p[keep] / expected[keep]))
+}
+# Equal-frequency bins; tied values go to bins in order of appearance.
+bins <- function(v, k) ceiling(k * rank(v, ties.method = "first") / length(v))
+mutual_information <- function(x, y, k = 5) plugin_mi(table(bins(x, k), bins(y, k)))
+
+distance_correlation <- function(x, y) {
+  centre <- function(v) {
+    d <- as.matrix(dist(v))
+    d - outer(rowMeans(d), colMeans(d), "+") + mean(d)
+  }
+  a <- centre(x)
+  b <- centre(y)
+  sqrt(mean(a * b) / sqrt(mean(a * a) * mean(b * b)))
+}
+
+# Chatterjee's xi: how far y is a function of x. Ties in x are broken at random.
+xi <- function(x, y) {
+  n <- length(x)
+  o <- order(x, runif(n))
+  r <- rank(y[o], ties.method = "max")
+  l <- n + 1 - rank(y[o], ties.method = "min")
+  1 - n * sum(abs(diff(r))) / (2 * sum(l * (n - l)))
+}
+
+measures <- function(x, y) c(
+  "|Pearson|" = abs(cor(x, y)),
+  "NNS dependence" = NNS.dep(x, y)$Dependence,
+  "mutual information" = mutual_information(x, y),
+  "distance correlation" = distance_correlation(x, y),
+  "xi" = xi(x, y))
+```
+
+## The archived mutual information
+
+Read as a table of counts, `rbind(x, y)` has a row for each coordinate and a
+column for each point. Its mutual information is zero when every point has
+the same ratio of x to y, so it measures how that ratio varies from point to
+point, not whether y depends on x. The archived values, 0.055 to 0.066, are
+exactly that computation. Its other three columns agree with this page's
+values to the digits it printed. Only ξ for `dino` differs, because
+`r sum(duplicated(sets$dino$x))` of that set's x values are repeats and ties
+are broken at random.
+
+```{r archived}
+archived <- data.frame(
+  row.names = names(sets),
+  nns = c(0.2556714, 0.1619701, 0.2758169, 0.3421318, 0.8177784, 0.7897023,
+          0.2449850, 0.5663406, 0.9235998, 0.5635288, 0.5493032, 0.5947358,
+          0.2877356),
+  mi = c(0.05978909, 0.06574303, 0.06073171, 0.05999734, 0.05485806,
+         0.05736233, 0.05637955, 0.05866376, 0.05936746, 0.06194994,
+         0.05948561, 0.06298173, 0.06057316),
+  dcor = c(0.1644964, 0.1325545, 0.1548844, 0.1607657, 0.1975610, 0.3670063,
+           0.1478144, 0.1265552, 0.2291754, 0.1760960, 0.1931624, 0.1621157,
+           0.1160836),
+  xi = c(0.05744604, 0.06993007, -0.07498884, -0.05192680, 0.20294599,
+         0.55482815, 0.17899122, 0.27242970, 0.32703467, 0.08748698,
+         0.09596786, 0.15042404, 0.09150424))
+set.seed(1)
+now <- t(sapply(sets, function(s) c(
+  nns = NNS.dep(s$x, s$y)$Dependence,
+  stacked_mi = plugin_mi(rbind(s$x, s$y)),
+  dcor = distance_correlation(s$x, s$y),
+  xi = xi(s$x, s$y))))
+untied <- names(sets) != "dino"
+signif(c(nns = max(abs(now[, "nns"] - archived$nns)),
+         stacked_mi = max(abs(now[, "stacked_mi"] - archived$mi)),
+         dcor = max(abs(now[, "dcor"] - archived$dcor)),
+         xi_untied = max(abs(now[untied, "xi"] - archived$xi[untied]))), 2)
+sum(duplicated(sets$dino$x))
+```
+
+## Which measures tell the shapes from noise?
+
+Shuffling y within a set keeps both coordinates' distributions and breaks
+any dependence between them. We compute each measure on 999 shuffles of each
+set. A set's p-value is the share of the 1,000 values, the observed one
+included, that are at least as large as the observed value, so the smallest
+possible is 0.001.
+
+```{r permutation}
+set.seed(2026)
+shuffles <- 999
+permutation <- lapply(sets, function(s) {
+  observed <- measures(s$x, s$y)
+  null <- replicate(shuffles, measures(s$x, sample(s$y)))
+  list(observed = observed,
+       p = (1 + rowSums(null >= observed)) / (shuffles + 1),
+       mean = rowMeans(null),
+       q95 = apply(null, 1, quantile, 0.95))
+})
+observed <- t(sapply(permutation, `[[`, "observed"))
+p_values <- t(sapply(permutation, `[[`, "p"))
+null_mean <- t(sapply(permutation, `[[`, "mean"))
+null_q95 <- t(sapply(permutation, `[[`, "q95"))
+round(observed, 3)
+round(p_values, 3)
+colSums(p_values < 0.05)
+```
+
+```{r summaries, include = FALSE}
+missed <- function(m) names(which(p_values[, m] >= 0.05))
+found <- function(m) names(which(p_values[, m] < 0.05))
+count <- function(m) sum(p_values[, m] < 0.05)
+```
+
+- **Pearson correlation** is between `r fmt(min(observed[, 1]), 2)` and
+  `r fmt(max(observed[, 1]), 2)` in absolute value in every set, and its
+  p-values run from `r fmt(min(p_values[, 1]), 2)` to
+  `r fmt(max(p_values[, 1]), 2)`: no set's correlation is unusual for
+  shuffled data.
+- **NNS dependence** has a p-value below 0.05 in
+  `r count("NNS dependence")` of 13 sets; it misses
+  `r none_or(missed("NNS dependence"))`. On shuffled data it averages
+  `r fmt(mean(null_mean[, "NNS dependence"]), 2)`, and its 95th percentile
+  runs from `r fmt(min(null_q95[, "NNS dependence"]), 2)` to
+  `r fmt(max(null_q95[, "NNS dependence"]), 2)`. So `dino`'s
+  `r fmt(observed["dino", "NNS dependence"], 2)`, low on a scale of 0 to 1,
+  is still above what independence gives (p =
+  `r fmt(p_values["dino", "NNS dependence"])`).
+- **Mutual information** has a p-value below 0.05 in
+  `r count("mutual information")` of 13 sets; it misses
+  `r none_or(missed("mutual information"))`. The bin count matters; see
+  below.
+- **Distance correlation** has a p-value below 0.05 in
+  `r count("distance correlation")` of 13 sets:
+  `r none_or(found("distance correlation"))`. It detects any form of
+  dependence as the sample grows, but with 142 points it has little power
+  against most of these shapes.
+- **ξ** has a p-value below 0.05 in `r count("xi")` of 13 sets; it misses
+  `r none_or(missed("xi"))`. It estimates how far y is a function of x. In
+  `h_lines` and `v_lines` it is not: at a given x, y takes values on several
+  horizontal lines or anywhere along a vertical one, and ξ is near zero
+  (`r fmt(observed["h_lines", "xi"])` and
+  `r fmt(observed["v_lines", "xi"])`).
+
+Mutual information depends on the histogram. The same test with four, six
+or eight bins on each axis, beside the five-bin p-values above:
+
+```{r bins}
+set.seed(2027)
+mi_test <- function(k) sapply(sets, function(s) {
+  observed <- mutual_information(s$x, s$y, k)
+  null <- replicate(shuffles, mutual_information(s$x, sample(s$y), k))
+  (1 + sum(null >= observed)) / (shuffles + 1)
+})
+mi_p <- cbind("4 bins" = mi_test(4), "5 bins" = p_values[, "mutual information"],
+              "6 bins" = mi_test(6), "8 bins" = mi_test(8))
+round(mi_p, 3)
+```
+
+```{r bin-summary, include = FALSE}
+detected_bins <- mi_p < 0.05
+crosses <- rownames(mi_p)[apply(detected_bins, 1, function(r) any(r) && !all(r))]
+always <- rownames(mi_p)[apply(detected_bins, 1, all)]
+never <- rownames(mi_p)[!apply(detected_bins, 1, any)]
+```
+
+`r none_or(crosses)` fall on different sides of 0.05 for different bin
+counts. Of the other sets, `r in_words(length(always))` are detected with all
+four bin counts`r if (length(never)) paste0(" and ", none_or(never), " with none") else ""`.
+
+## Summary
+
+- The 13 sets share their means, standard deviations and Pearson
+  correlation, and no set's correlation differs from that of shuffled data.
+- NNS dependence separates `r count("NNS dependence")` of the 13 sets from
+  shuffled data; mutual information with five bins
+  `r count("mutual information")`, ξ `r count("xi")` and distance
+  correlation `r count("distance correlation")`.
+- A dependence value needs a reference. With 142 points, shuffled data
+  give NNS dependence up to about
+  `r fmt(max(null_q95[, "NNS dependence"]), 1)`, so `away`'s
+  `r fmt(observed["away", "NNS dependence"], 2)` is consistent with no
+  dependence while `dino`'s `r fmt(observed["dino", "NNS dependence"], 2)`
+  is not.
+- The archived mutual information column measured how the ratio of x to y
+  varies between points. Estimated from the joint histogram, mutual
+  information detects most of the shapes, but which ones depends on the bin
+  count.
+
+## Reproduce
+
+Build this page from the repository root. It takes about a minute.
+
+```sh
+Rscript examples/build-examples.R DatasaurusDozen.Rmd
+```
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Chatterjee, S. (2021). A new coefficient of correlation. *Journal of the
+American Statistical Association*, 116(536), 2009–2022.
+<https://doi.org/10.1080/01621459.2020.1758115>
+
+Matejka, J. and Fitzmaurice, G. (2017). Same stats, different graphs:
+generating datasets with varied appearance and identical statistics through
+simulated annealing. *Proceedings of the 2017 CHI Conference on Human
+Factors in Computing Systems*, 1290–1294.
+<https://doi.org/10.1145/3025453.3025912>
+
+Székely, G. J., Rizzo, M. L. and Bakirov, N. K. (2007). Measuring and
+testing dependence by correlation of distances. *The Annals of Statistics*,
+35(6), 2769–2794. <https://doi.org/10.1214/009053607000000505>
+
+Viole, F. and Nawrocki, D. *Nonlinear Nonparametric Statistics: Using
+Partial Moments*, second edition.
+<https://ovvo-financial.github.io/NNS/book/>

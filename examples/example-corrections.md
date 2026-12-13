@@ -36,6 +36,7 @@ Markdown source, rendered to Markdown at the page's original address by
 
 Rebuilt:
 
+- [x] [Datasaurus Dozen](DatasaurusDozen.md): the archived mutual information passed the stacked coordinates `rbind(x, y)` as joint counts, so it measured how the ratio of x to y varies between points. The rebuild estimates it from a joint histogram, shows how its verdicts move with the bin count, and compares every measure with its permutation distribution. The archived NNS dependence, distance correlation and ξ values reproduce to the printed digits. Source: [R Markdown](DatasaurusDozen.Rmd); data: [DatasaurusDozen.tsv](data/DatasaurusDozen.tsv).
 - [x] [Macroeconomic causal analysis](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.md): rebuilt in December 2026 without the retired `NNS.nowcast`. `NNS.VAR` aligns a dated FRED snapshot, and `NNS.caus` indices at stated lags are compared with dummy regressors that make each Fed variable's monthly moves in random order. Source: [R Markdown](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd).
 - [x] [Penn World Table](PWT.md): the archived page read a third element from `NNS.caus`, which returns two named directions, so every country's direction was missing. The rebuild reads both directions by name, uses PWT 10.01 growth rates, tests each country with the circular-shift test against the count chance would give, and takes capital coordinates from the `maps` package. Source: [R Markdown](PWT.Rmd).
 - [x] [Bias and confidence intervals](Bias_and_CI.md): the archived page took `LPM.ratio(1, mean(x), x) = 0.5` as evidence of no bias, but it holds in every sample by the definition of the mean, and it set the upper limit with a tail of 0.25. The rebuild shows that degree 0 is the empirical distribution function, averages it over 10,000 samples, and checks interval coverage on the law school data: percentile and BCa intervals cover the population correlation in about 95% of samples, degree-1 limits in about 83%. Source: [R Markdown](Bias_and_CI.Rmd).
@@ -51,7 +52,6 @@ To rebuild:
 
 - [ ] [NNS vs. XGBoost](xgboost_example.html): `NNS.boost` no longer accepts `representative.sample`, `ncores` or `subcores`. Fit both models on the same split and compute AUC from unrounded scores.
 - [ ] [Logistic regression](Logistic_Comparison.html): the training objects are used before they are created. Import the data explicitly, filter outcomes and predictors together, and compare predictions on the same rows.
-- [ ] [Datasaurus Dozen](DatasaurusDozen.html): the mutual information passes stacked coordinates as joint counts. Estimate the joint distribution of the paired observations first.
 - [ ] [Six-class time series](Time_Series_Classification.html): the example rounds numeric predictions. Use `type = "CLASS"` and score the same held-out series on each split.
 - [ ] [Sunspots](Sunspots_example.html): compare forecasts over the same windows, with periods chosen from the observations before each window.
 - [ ] [Prophet comparison](prophet_NNS_comparison.html): rerun both methods with the same data, forecast origins, horizon, and tuning budget before reporting comparative scores.

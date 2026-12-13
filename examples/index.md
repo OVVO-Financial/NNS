@@ -63,8 +63,9 @@ replace the numbered package curriculum.
 
 ### Dependence and principal components
 
-1. [Directional Spectral Decomposition](nns-directional-spectral-decomposition.md)
-2. [Directional Markov Regimes and PCA](directional-markov-regimes-pca.md)
+1. [The Datasaurus Dozen: Dependence That Correlation Misses](DatasaurusDozen.md) ([R Markdown source](DatasaurusDozen.Rmd))
+2. [Directional Spectral Decomposition](nns-directional-spectral-decomposition.md)
+3. [Directional Markov Regimes and PCA](directional-markov-regimes-pca.md)
 
 ### Machine learning
 

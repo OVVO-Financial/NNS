@@ -40,7 +40,6 @@ historical_pages = (
     "7_Econometric_Reasons.html",
     "Boston_Housing.html",
     "Curve_Fitting.html",
-    "DatasaurusDozen.html",
     "Logistic_Comparison.html",
     "Sunspots_example.html",
     "Time_Series_Classification.html",

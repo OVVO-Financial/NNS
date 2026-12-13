@@ -14,7 +14,8 @@ examples <- c(
   "Regression_Residuals.Rmd",
   "PWT.Rmd",
   "VAR_example.Rmd",
-  "Bias_and_CI.Rmd"
+  "Bias_and_CI.Rmd",
+  "DatasaurusDozen.Rmd"
 )
 
 requested <- commandArgs(trailingOnly = TRUE)

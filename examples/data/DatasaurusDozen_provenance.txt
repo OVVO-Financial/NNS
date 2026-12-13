@@ -1,0 +1,8 @@
+Datasaurus Dozen: 13 data sets of 142 points each (columns dataset, x, y).
+Source: Matejka, J. and Fitzmaurice, G. (2017). Same Stats, Different Graphs:
+Generating Datasets with Varied Appearance and Identical Statistics through
+Simulated Annealing. Proceedings of the 2017 CHI Conference on Human Factors
+in Computing Systems, 1290-1294. https://doi.org/10.1145/3025453.3025912
+Copied unchanged from Datasets/DatasaurusDozen.tsv on this repository's
+Data-and-Simulation-Routines branch (commit 13b3e2a), the file the archived
+example page read.
