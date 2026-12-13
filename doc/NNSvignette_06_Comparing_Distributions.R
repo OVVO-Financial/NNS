@@ -11,10 +11,11 @@ require(knitr)
 require(rgl)
 
 ## ----cars, fig.width=10, fig.align='center'-----------------------------------
-mpg_auto_trans = mtcars[mtcars$am==1, "mpg"]
-mpg_man_trans = mtcars[mtcars$am==0, "mpg"]
+# In mtcars, am = 0 is an automatic transmission and am = 1 is manual.
+mpg_auto_trans = mtcars[mtcars$am==0, "mpg"]
+mpg_man_trans = mtcars[mtcars$am==1, "mpg"]
 
-NNS.ANOVA(control = mpg_man_trans, treatment = mpg_auto_trans, robust = TRUE)
+NNS.ANOVA(control = mpg_auto_trans, treatment = mpg_man_trans, robust = TRUE)
 
 ## ----cars2, warning=FALSE-----------------------------------------------------
 wilcox.test(mpg ~ am, data=mtcars) 
