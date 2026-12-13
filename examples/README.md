@@ -74,7 +74,7 @@ replace the numbered package curriculum.
 3. [Classification Using NNS Clustering Analysis](https://ssrn.com/abstract=2864711)
 4. [NNS vs. xgboost](https://ovvo-financial.github.io/NNS/examples/xgboost_example.html)
 5. [Time-Series Classification](https://ovvo-financial.github.io/NNS/examples/Time_Series_Classification.html)
-6. [Time-Series Classification II](https://ovvo-financial.github.io/NNS/examples/Time_Series_Classification_Expanded.html)
+6. Time-Series Classification II, most similar periods: [S&P 500](Time_Series_Classification_Expanded.md) ([R Markdown source](Time_Series_Classification_Expanded.Rmd)), [Nasdaq](Time_Series_Classification_Expanded--Nasdaq-.md) ([R Markdown source](Time_Series_Classification_Expanded--Nasdaq-.Rmd))
 7. [Spiral Matching Example](Spiral%20Matching%20Example.pdf)
 8. [MNIST](NNS%20vs%20KNN%20MNIST%20dataset.pdf)
 

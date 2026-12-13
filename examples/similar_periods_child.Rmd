@@ -1,0 +1,254 @@
+```{r child-setup, include = FALSE}
+# Shared by the S&P 500 and Nasdaq similar-period pages. The parent sets
+# index_name, data_file and provenance_key before including this file.
+library(dtw)
+fmt <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+pct <- function(x, digits = 1) paste0(formatC(100 * x, format = "f", digits = digits), "%")
+long_date <- function(d) trimws(format(d, "%e %B %Y"))
+and_list <- function(x) if (length(x) < 2) paste(x) else
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+
+blue <- "#257de0"; orange <- "#f47230"; aqua <- "#00b894"; yellow <- "#f2a600"
+ink <- "#191919"; muted <- "#666666"; rule <- "#c2c2c2"; grid_col <- "#e7e7e7"
+```
+
+## Data
+
+The closes come from a dated snapshot of Yahoo Finance data kept beside
+this page; `examples/data/fetch_yahoo_indices.R` rebuilds it. Similarity is
+measured on compounded cumulative returns, $\prod (1 + r_t)$, rather than on
+daily returns, so two windows are similar only if they travel the same
+cumulative route.
+
+```{r data}
+prices <- read.csv(data_file)
+prices$date <- as.Date(prices$date)
+provenance <- readLines("data/yahoo_indices_provenance.txt")
+cat(provenance[c(1:3, grep(provenance_key, provenance))], sep = "\n")
+
+close <- prices$close
+year <- as.integer(format(prices$date, "%Y"))
+current_year <- max(year)
+current_rows <- which(year == current_year)
+first_current <- current_rows[1]
+w <- length(current_rows)
+
+# Compounded cumulative return path of the w trading days starting at row s,
+# relative to the close of the day before
+path <- function(s) close[s:(s + w - 1)] / close[s - 1]
+current_path <- path(first_current)
+c(trading_days = w, return_to_date = current_path[w] - 1)
+```
+
+The current period runs from `r long_date(prices$date[first_current])` to
+`r long_date(prices$date[nrow(prices)])`: `r w` trading days, over which the
+index returned `r pct(current_path[w] - 1)`.
+
+Each candidate period is followed by a window of the same length, so that
+we can see what came next. A candidate qualifies only if that follow-up
+window ends before `r current_year` begins: its future then lies entirely in
+the past and does not overlap the period it is compared with.
+
+## Which calendar year is most similar?
+
+Each qualifying calendar year contributes its first `r w` trading days.
+`NNS.reg(..., order = "max", n.best = 1, type = "CLASS")` is a nearest
+neighbour classifier with k = 1, and it labels the current path with the
+year it is nearest to.
+
+```{r years}
+years <- sort(unique(year))
+first_row <- vapply(years, function(y) which(year == y)[1], integer(1))
+qualifies <- first_row > 1 &
+  vapply(years, function(y) sum(year == y) >= w, logical(1)) &
+  first_row + 2 * w - 1 <= first_current - 1
+years[!qualifies]
+
+IV <- t(vapply(first_row[qualifies], path, numeric(w)))
+DV <- years[qualifies]
+nearest_year <- function(IV, DV) NNS.reg(IV, DV, point.est = t(current_path),
+                                         order = "max", n.best = 1, type = "CLASS",
+                                         residual.plot = FALSE, plot = FALSE)$Point.est
+```
+
+As a check, adding the current year to the candidates returns the current
+year itself:
+
+```{r year-self}
+nearest_year(rbind(IV, current_path), c(DV, current_year))
+```
+
+Without it:
+
+```{r year-match}
+nns_year <- nearest_year(IV, DV)
+nns_year
+ssd_year <- DV[which.min(rowSums(sweep(IV, 2, current_path)^2))]
+ssd_year
+```
+
+```{r year-text, include = FALSE}
+days_in_year <- vapply(years, function(y) sum(year == y), integer(1))
+no_prior <- years[first_row == 1]
+short <- setdiff(years[days_in_year < w], c(no_prior, current_year))
+overlap <- setdiff(years[!qualifies], c(no_prior, short, current_year))
+reasons <- c(
+  if (length(no_prior)) paste0(and_list(no_prior), ", because its first return needs a close from before the data begin"),
+  if (length(short)) paste0(and_list(short), if (length(short) > 1) ", because they have" else ", because it has", " fewer than ", w, " trading days"),
+  if (length(overlap)) paste0(and_list(overlap), ", because ", if (length(overlap) > 1) "their follow-up windows" else "its follow-up window", " would run into ", current_year))
+reason_text <- if (length(reasons) < 2) reasons else
+  paste0(paste(reasons[-length(reasons)], collapse = "; "), "; and ", reasons[length(reasons)])
+left_out <- length(c(no_prior, short, overlap))
+same_year <- nns_year == ssd_year
+```
+
+Besides `r current_year` itself, `r left_out` years are left out:
+`r reason_text`. `NNS.reg` picks `r nns_year`.
+`r if (same_year) "It is also the year with the smallest sum of squared differences from the current path." else paste0("The year with the smallest sum of squared differences from the current path is ", ssd_year, "; the two nearest-neighbour rules measure distance differently.")`
+
+```{r year-figure, echo = FALSE, fig.width = 8, fig.height = 4.2, fig.cap = paste0("Cumulative return over the first ", w, " trading days of ", current_year, " and of the matched calendar year", if (same_year) "." else "s.")}
+op <- par(mar = c(4, 4.2, 1, 12), mgp = c(2.5, 0.6, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25)
+lines_to_plot <- list(current_path, IV[DV == nns_year, ])
+colours <- c(ink, blue)
+labels <- c(paste(current_year, "to date"), paste(nns_year, "(NNS.reg)"))
+if (!same_year) {
+  lines_to_plot[[3]] <- IV[DV == ssd_year, ]
+  colours <- c(colours, orange)
+  labels <- c(labels, paste(ssd_year, "(least squares)"))
+}
+values <- 100 * (unlist(lines_to_plot) - 1)
+plot(NA, xlim = c(1, w), ylim = range(values), xlab = "Trading day of the year",
+     ylab = "Cumulative return (%)", bty = "n")
+abline(h = pretty(range(values)), col = grid_col)
+abline(h = 0, col = rule)
+for (k in seq_along(lines_to_plot))
+  lines(seq_len(w), 100 * (lines_to_plot[[k]] - 1), col = colours[k],
+        lwd = if (k == 1) 2.5 else 2)
+# Name each line at its end, spreading labels that would overlap
+ends <- vapply(lines_to_plot, function(l) 100 * (l[w] - 1), numeric(1))
+label_y <- ends
+o <- order(label_y)
+gap <- diff(range(values)) * 0.07
+for (j in seq_along(o)[-1]) label_y[o[j]] <- max(label_y[o[j]], label_y[o[j - 1]] + gap)
+par(xpd = TRUE)
+text(w * 1.02, label_y, labels, adj = 0, col = ink, cex = 0.8)
+par(op)
+```
+
+## Which window is most similar?
+
+Next we drop calendar years and scan every qualifying window of `r w`
+trading days, starting on any day. Four measures of similarity are
+compared:
+
+- **correlation**: the linear correlation of the two cumulative return
+  paths (largest is most similar);
+- **squared differences**: the sum of squared differences between the
+  paths (smallest);
+- **agreement**: the share of days on which both paths are on the same
+  side of their common starting value of 1, above or below (largest);
+- **dynamic time warping**: the distance between the paths after aligning
+  them in time, from the `dtw` package (smallest).
+
+```{r windows}
+measures <- list(
+  "correlation" = function(p) cor(p, current_path),
+  "squared differences" = function(p) sum((p - current_path)^2),
+  "agreement" = function(p) mean((p > 1 & current_path > 1) | (p < 1 & current_path < 1)),
+  "dynamic time warping" = function(p) dtw(p, current_path, distance.only = TRUE)$distance)
+larger_is_closer <- c(TRUE, FALSE, TRUE, FALSE)
+
+starts <- 2:(first_current - 2 * w)
+scores <- sapply(measures, function(m) vapply(starts, function(s) m(path(s)), numeric(1)))
+best <- vapply(seq_along(measures), function(k)
+  if (larger_is_closer[k]) which.max(scores[, k]) else which.min(scores[, k]), integer(1))
+self <- vapply(measures, function(m) m(current_path), numeric(1))
+ties <- vapply(seq_along(measures), function(k) sum(scores[, k] == scores[best[k], k]), integer(1))
+match_start <- starts[best]
+matches <- data.frame(
+  start = prices$date[match_start],
+  end = prices$date[match_start + w - 1],
+  score = scores[cbind(best, seq_along(measures))],
+  current_period_score = self,
+  tied_windows = ties,
+  follow_up_end = prices$date[match_start + 2 * w - 1],
+  follow_up_return = close[match_start + 2 * w - 1] / close[match_start + w - 1] - 1,
+  row.names = names(measures))
+length(starts)
+matches
+```
+
+```{r windows-text, include = FALSE}
+beats_self <- vapply(seq_along(measures), function(k)
+  if (larger_is_closer[k]) any(scores[, k] >= self[k]) else any(scores[, k] <= self[k]),
+  logical(1))
+any_tie <- any(matches$tied_windows > 1)
+fu <- matches$follow_up_return
+```
+
+The `current_period_score` column is the check the archived page ran
+first: compared with itself, the current period scores a correlation of 1,
+squared differences of 0, agreement of 1 and a warping distance of 0.
+`r if (any(beats_self)) paste("A historical window matches that score for", and_list(names(measures)[beats_self]), "so the current period is not uniquely closest to itself on that measure.") else "No historical window reaches those scores, so a search that included the current period would return it under every measure."`
+`r if (any_tie) paste("Several windows tie for the best score under", and_list(rownames(matches)[matches$tied_windows > 1]), "; the earliest is shown.") else "Each measure has a single best window."`
+
+`r if (length(unique(match_start)) == length(measures)) "The four measures pick four different periods." else paste("The four measures pick", length(unique(match_start)), "different periods.")`
+
+```{r windows-figure, echo = FALSE, fig.width = 9, fig.height = 6.4, fig.cap = paste("The current period (black) and the most similar window under each measure (blue), as cumulative returns over", w, "trading days.")}
+paths <- lapply(match_start, path)
+limits <- range(100 * (c(unlist(paths), current_path) - 1))
+op <- par(mfrow = c(2, 2), mar = c(3.6, 4, 2.6, 1), mgp = c(2.3, 0.5, 0),
+          col.axis = muted, col.lab = muted, fg = rule, las = 1, tcl = -0.25,
+          col.main = ink, font.main = 1, cex.main = 0.95)
+for (k in seq_along(measures)) {
+  plot(NA, xlim = c(1, w), ylim = limits, xlab = "Trading day",
+       ylab = "Cumulative return (%)", bty = "n",
+       main = paste0(names(measures)[k], ": ", format(matches$start[k], "%b %Y"),
+                     " to ", format(matches$end[k], "%b %Y")))
+  abline(h = pretty(limits), col = grid_col)
+  abline(h = 0, col = rule)
+  lines(seq_len(w), 100 * (current_path - 1), col = ink, lwd = 2)
+  lines(seq_len(w), 100 * (paths[[k]] - 1), col = blue, lwd = 2)
+}
+par(op)
+```
+
+## What followed each match
+
+Each match is followed by `r w` trading days of history. Indexed to 100 at
+the end of the matched window:
+
+```{r follow-up-figure, echo = FALSE, fig.width = 8, fig.height = 4.4, fig.cap = paste("The", w, "trading days after each matched window, indexed to 100 at its last close.")}
+follow <- lapply(match_start, function(s) 100 * close[(s + w - 1):(s + 2 * w - 1)] / close[s + w - 1])
+colours <- c(blue, orange, aqua, yellow)
+limits <- range(unlist(follow))
+op <- par(mar = c(4, 4, 1, 13), mgp = c(2.5, 0.6, 0), col.axis = muted,
+          col.lab = muted, fg = rule, las = 1, tcl = -0.25, xpd = FALSE)
+plot(NA, xlim = c(0, w), ylim = limits, xlab = "Trading days after the match",
+     ylab = "Index (end of match = 100)", bty = "n")
+abline(h = pretty(limits), col = grid_col)
+abline(h = 100, col = rule)
+for (k in seq_along(follow)) lines(0:w, follow[[k]], col = colours[k], lwd = 2)
+ends <- vapply(follow, function(f) f[length(f)], numeric(1))
+label_y <- ends
+o <- order(label_y)
+gap <- diff(limits) * 0.07
+for (j in seq_along(o)[-1]) label_y[o[j]] <- max(label_y[o[j]], label_y[o[j - 1]] + gap)
+par(xpd = TRUE)
+text(w * 1.02, label_y, paste0(rownames(matches), " (from ",
+                                format(prices$date[match_start + w], "%b %Y"), ")"),
+     adj = 0, col = ink, cex = 0.8)
+par(op)
+```
+
+Over the `r w` trading days that followed, the index returned
+`r and_list(paste0(pct(fu), " after the ", rownames(matches), " match"))`.
+
+## Comments
+
+These measures do not agree on which period is most similar, and the
+periods they pick were followed by very different returns, from
+`r pct(min(fu))` to `r pct(max(fu))`. The choice of similarity measure
+decides the answer, and none of these matches is evidence about what will
+follow the current period.

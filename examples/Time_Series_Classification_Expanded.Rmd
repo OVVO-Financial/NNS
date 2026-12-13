@@ -1,0 +1,55 @@
+---
+title: "S&P 500 Classification: Most Similar Periods"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+RcppParallel::setThreadOptions(numThreads = 1)
+index_name <- "S&P 500"
+data_file <- "data/sp500_daily.csv"
+provenance_key <- "sp500_daily"
+```
+
+This page finds the periods in the history of the S&P 500 index since 1950
+that most resemble its path so far this year, and shows what followed them.
+It extends the [time-series classification](Time_Series_Classification.html)
+example to matching paths of any length. The [Nasdaq
+version](Time_Series_Classification_Expanded--Nasdaq-.md) applies the same
+code to the Nasdaq Composite.
+
+It refreshes an archived page, with these changes:
+
+- the data are a dated snapshot through 11 December 2026. The archived
+  page downloaded the series each time it was built, so its current year
+  and its results moved with the build date;
+- the check that the current period matches itself is shown separately
+  from the search of history;
+- every candidate period has a complete follow-up window that ends before
+  the current year begins. The archived search also considered windows
+  whose follow-up was cut short or fell in the current year;
+- the figures plot both paths as cumulative returns on one scale, instead
+  of two price series on separate axes.
+
+```{r child = "similar_periods_child.Rmd"}
+```
+
+## Reproduce
+
+Build this page from the repository root. It takes about a minute and needs
+the `dtw` package.
+
+```sh
+Rscript examples/build-examples.R Time_Series_Classification_Expanded.Rmd
+```
+
+```{r session}
+sessionInfo()
+```

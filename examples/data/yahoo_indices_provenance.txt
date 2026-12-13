@@ -1,0 +1,7 @@
+Source: Yahoo Finance daily index data, downloaded with quantmod::getSymbols.
+Downloaded: 2026-12-13
+End date requested: 2026-12-11
+Columns: date, close (index level at the close).
+
+sp500_daily.csv (^GSPC): S&P 500 index, 19359 trading days, 1950-01-03 to 2026-12-11.
+nasdaq_daily.csv (^IXIC): Nasdaq Composite index, 14081 trading days, 1971-02-05 to 2026-12-11.

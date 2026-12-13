@@ -18,7 +18,9 @@ examples <- c(
   "DatasaurusDozen.Rmd",
   "7_Econometric_Reasons.Rmd",
   "Boston_Housing.Rmd",
-  "Curve_Fitting.Rmd"
+  "Curve_Fitting.Rmd",
+  "Time_Series_Classification_Expanded.Rmd",
+  "Time_Series_Classification_Expanded--Nasdaq-.Rmd"
 )
 
 requested <- commandArgs(trailingOnly = TRUE)
