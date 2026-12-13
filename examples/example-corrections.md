@@ -26,18 +26,44 @@ and evidence.
 
 ## Historical HTML output regeneration
 
-Issue #72 remains open for the six archived HTML pages below. The documentation
-workflow copies their existing content and adds a visible historical-output
-notice to the **staged copies**; it does not rerun their analyses. The original
-HTML files remain unchanged. Neither a successful site build nor the revised
-PDF companions should be read as regeneration of these outputs.
+Issue #72 tracks the 19 archived HTML pages below. Until a page is rebuilt,
+the documentation workflow copies it unchanged and adds a visible
+historical-output notice to the **staged copy**; it does not rerun the
+analysis. Neither a successful site build nor the revised PDF companions
+should be read as regeneration of these outputs. A rebuilt page has an R
+Markdown source, rendered to Markdown at the page's original address by
+`Rscript examples/build-examples.R`.
 
-- [ ] [Macroeconomic causal analysis](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.html): regenerate the `NNS.VAR` output with the current validation policy and state the directional-association target.
-- [ ] [Archived overview](NNSvignette_Overview.html): replace affected `NNS.VAR`, `NNS.ARMA`, `NNS.CDF`, derivative, seasonality, and copula output with current executable examples, or retire the duplicates in favor of the canonical numbered vignettes.
-- [ ] [Sunspots](Sunspots_example.html): regenerate seasonal selection and forecasting output with periods chosen before the evaluation horizon.
-- [ ] [VAR example](VAR_example.html): regenerate the full multivariate forecast pipeline and label internal-validation versus later-test scores.
+Rebuilt:
+
+- [x] [Macroeconomic causal analysis](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.md): rebuilt in December 2026 without the retired `NNS.nowcast`. `NNS.VAR` aligns a dated FRED snapshot, and `NNS.caus` indices at stated lags are compared with dummy regressors that make each Fed variable's monthly moves in random order. Source: [R Markdown](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd).
+- [x] [Penn World Table](PWT.md): the archived page read a third element from `NNS.caus`, which returns two named directions, so every country's direction was missing. The rebuild reads both directions by name, uses PWT 10.01 growth rates, tests each country with the circular-shift test against the count chance would give, and takes capital coordinates from the `maps` package. Source: [R Markdown](PWT.Rmd).
+- [x] [Regression residuals](Regression_Residuals.md): the archived page passed the training rows as test rows and overwrote the stacked predictions with fitted values. The rebuild shows fitted residuals beside leave-one-out predictions. Source: [R Markdown](Regression_Residuals.Rmd).
+
+Retired:
+
+- [x] Archived overview (`NNSvignette_Overview.html`): retired in favor of [Vignette 01](https://ovvo-financial.github.io/NNS/articles/NNSvignette_01_Overview.html). The old address redirects there.
+- [x] Archived correlation and dependence examples (`NNS_correlation_and_dependence.html`): retired in favor of [Vignette 03](https://ovvo-financial.github.io/NNS/articles/NNSvignette_03_Correlation_and_Dependence.html), which now includes the gallery of shapes. The old address redirects there.
+
+To rebuild:
+
+- [ ] [VAR alternative](VAR_example.html): remove the unsupported `ncores` calls, supply the federal funds, real GNP and deflator series with dates, and reserve a later test period after choosing the model.
+- [ ] [NNS vs. XGBoost](xgboost_example.html): `NNS.boost` no longer accepts `representative.sample`, `ncores` or `subcores`. Fit both models on the same split and compute AUC from unrounded scores.
+- [ ] [Logistic regression](Logistic_Comparison.html): the training objects are used before they are created. Import the data explicitly, filter outcomes and predictors together, and compare predictions on the same rows.
+- [ ] [Bias and confidence intervals](Bias_and_CI.html): equal first-degree deviations on either side of the sample mean follow from the definition of the mean and cannot establish unbiasedness. Separate probability coverage from deviation shares.
+- [ ] [Datasaurus Dozen](DatasaurusDozen.html): the mutual information passes stacked coordinates as joint counts. Estimate the joint distribution of the paired observations first.
+- [ ] [Six-class time series](Time_Series_Classification.html): the example rounds numeric predictions. Use `type = "CLASS"` and score the same held-out series on each split.
+- [ ] [Sunspots](Sunspots_example.html): compare forecasts over the same windows, with periods chosen from the observations before each window.
 - [ ] [Prophet comparison](prophet_NNS_comparison.html): rerun both methods with the same data, forecast origins, horizon, and tuning budget before reporting comparative scores.
-- [ ] [Tides](tides.html): regenerate seasonality and forecasting output with its data version and temporal validation split recorded.
+- [ ] [Tides](tides.html): the example reads an absent `tides.RDS`. Regenerate it with its data version and a temporal validation split recorded.
+
+To refresh (the code runs; printed values and figures are stale):
+
+- [ ] [Seven econometric reasons](7_Econometric_Reasons.html): set a seed for each simulation and reprint the values.
+- [ ] [Boston Housing](Boston_Housing.html): keep the seeded split and reprint the errors.
+- [ ] [Curve fitting](Curve_Fitting.html): save the source and redraw the plots.
+- [ ] [S&P 500 matching](Time_Series_Classification_Expanded.html): replace the moving end date and live download with a dated snapshot, and check that each historical match has a full follow-up window.
+- [ ] [Nasdaq matching](Time_Series_Classification_Expanded--Nasdaq-.html): use the same source as the S&P 500 page.
 
 For each page, add editable source, data provenance, package versions, and a
 repeatable build command. Retain only the current results or explicitly withdraw

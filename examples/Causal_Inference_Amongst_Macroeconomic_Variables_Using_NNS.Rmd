@@ -1,0 +1,578 @@
+---
+title: "Federal Reserve causal identification with NNS.VAR and dummy noise regressors"
+output:
+  github_document:
+    toc: true
+    toc_depth: 2
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      collapse = TRUE, comment = "#>", fig.align = "center",
+                      dpi = 110)
+library(NNS)
+# One thread inside NNS; the dummy draws run in parallel instead.
+RcppParallel::setThreadOptions(numThreads = 1)
+cores <- if (.Platform$OS.type == "windows") 1L else
+  max(1L, min(4L, parallel::detectCores() - 1L))
+par_lapply <- function(X, FUN, ...) parallel::mclapply(X, FUN, ..., mc.cores = cores)
+fmt <- function(x, digits = 3) formatC(x, format = "f", digits = digits)
+pct <- function(x) paste0(round(100 * x), "%")
+
+blue <- "#257de0"; ink <- "#191919"; muted <- "#666666"
+band <- "#d6d6d6"; twin <- "#a6a6a6"; rule <- "#c2c2c2"
+```
+
+Does the Federal Reserve's balance sheet lead the economy or follow it? And how
+would we know whether the answer came from chance?
+
+This page asks those questions of 30 monthly series from FRED. It replaces a
+2022 example that called `NNS.nowcast`, a wrapper that NNS no longer provides.
+`NNS.VAR` now aligns the mixed frequencies directly, and `NNS.caus` measures
+each direction. Each Fed variable is then compared with dummy regressors that
+make the same monthly moves in random order. A Fed variable is identified as
+leading a target only when it does better than those dummies.
+
+## What changed from the 2022 version
+
+- `NNS.nowcast` downloaded a fixed list of FRED series and passed it to
+  `NNS.VAR`. The data are now a dated FRED snapshot kept beside this page, and
+  `NNS.VAR(h = 0)` completes the monthly panel directly.
+- `NNS.caus` returns an index between 0 and 1 for each direction. The two
+  directions sum to 1, and 0.5 means neither is stronger. Entry `[i, j]` of the
+  matrix is C(column i → column j); the 2022 page, written for an earlier
+  version, read the columns as causes.
+- The lag is stated: τ = 12 months, with 3, 6 and 24 months as checks.
+- Pure noise is too easy a benchmark for persistent macroeconomic series. The
+  dummies here share each Fed variable's monthly moves.
+- The effective federal funds rate joins total assets as a second Fed variable.
+
+## The data
+
+The panel uses the New York Fed nowcast variable list from the 2022 page, with
+the 10-year Treasury yield, the 10-year minus 2-year spread, initial claims and
+the Fed's total assets (`WALCL`). This version adds the effective federal funds
+rate (`FEDFUNDS`). Monthly series enter as published. Daily and weekly series
+are averaged over each month. Quarterly GDP and unit labor costs sit in the
+last month of their quarter, so two months in three are blank. The snapshot
+and the script that builds it are in
+[examples/data](https://github.com/OVVO-Financial/NNS/tree/NNS-Beta-Version/examples/data).
+
+```{r data}
+panel <- read.csv("data/fred_macro_monthly.csv")
+panel$date <- as.Date(panel$date)
+series <- read.csv("data/fred_macro_monthly_series.csv")
+cat(readLines("data/fred_macro_monthly_provenance.txt"), sep = "\n")
+```
+
+```{r series-table, echo = FALSE}
+knitr::kable(series, col.names = c("Series", "Description", "First month", "Last month"))
+```
+
+Each series stops at its latest release. That leaves a ragged end:
+
+```{r ragged-end}
+shown <- c("date", "WALCL", "PAYEMS", "INDPRO", "BUSINV", "GDPC1")
+tail(panel[, shown], 6)
+```
+
+## Step 1: align the frequencies with NNS.VAR
+
+With `h = 0`, `NNS.VAR` returns only its first stage: each series completed
+from its own observations. This is the step `NNS.nowcast(h = 0)` used to run.
+
+```{r complete-all}
+completed_all <- NNS.VAR(panel[, -1], h = 0, status = FALSE, ncores = 1)
+tail(cbind(date = panel$date, completed_all)[, shown], 6)
+```
+
+The months after each latest release are now estimates. When a series' latest
+values are missing, `NNS.VAR` estimates all of its gaps with a fit on the time
+index. That is why July and August 2026 repeat the third-quarter GDP figure.
+
+For the causal comparison we keep only the months between the latest first
+release and the earliest last release, so no series is extrapolated. Inside
+that window the quarterly series are interpolated linearly between quarter
+ends.
+
+```{r window}
+first_obs <- as.Date(vapply(panel[, -1], function(v) min(panel$date[!is.na(v)]), numeric(1)))
+last_obs <- as.Date(vapply(panel[, -1], function(v) max(panel$date[!is.na(v)]), numeric(1)))
+window <- panel$date >= max(first_obs) & panel$date <= min(last_obs)
+dates <- panel$date[window]
+range(dates)
+
+completed <- NNS.VAR(panel[window, -1], h = 0, status = FALSE, ncores = 1)
+data.frame(date = dates, published = panel$GDPC1[window],
+           completed = completed$GDPC1)[dates >= as.Date("2026-01-01"), ]
+```
+
+That leaves `r nrow(completed)` months, from `r format(min(dates), "%B %Y")` to
+`r format(max(dates), "%B %Y")`.
+
+## Step 2: directional indices with NNS.caus
+
+`NNS.caus` compares two lagged relationships. With τ = 12 it asks how much the
+balance sheet a year ago tells us about payrolls this month, and how much
+payrolls a year ago tell us about the balance sheet this month.
+
+```{r one-pair}
+tau <- 12
+NNS.caus(completed$WALCL, completed$PAYEMS, tau = tau)
+```
+
+The first number is C(`WALCL` → `PAYEMS`). For a whole panel, `NNS.caus`
+returns the matrix of every pair: row i, column j holds C(column i →
+column j).
+
+```{r matrix}
+causes <- NNS.caus(as.matrix(completed), tau = tau)
+causes[c("WALCL", "PAYEMS"), c("WALCL", "PAYEMS")]
+```
+
+We read the two Fed rows. Values above 0.5 mean the Fed variable leads the
+target. Values below 0.5 mean the target leads the Fed variable.
+
+```{r fed-rows}
+fed <- c("WALCL", "FEDFUNDS")
+targets <- setdiff(colnames(completed), fed)
+fed_index <- data.frame(WALCL = causes["WALCL", targets],
+                        FEDFUNDS = causes["FEDFUNDS", targets])
+round(fed_index, 3)
+```
+
+```{r fed-rows-counts, include = FALSE}
+above_walcl <- sum(fed_index$WALCL > 0.5)
+below_ff <- sum(fed_index$FEDFUNDS < 0.5)
+```
+
+`r above_walcl` of the `r length(targets)` balance-sheet entries lie above 0.5,
+and `r below_ff` of the funds-rate entries lie below it. How far from 0.5 must
+an index be before we take it seriously? The `NNS.caus` documentation warns
+that the index spreads more widely for persistent series. Distance from 0.5
+alone cannot tell us. We need a reference.
+
+## Step 3: dummy noise regressors
+
+A dummy regressor causes nothing in the economy by construction. If dummies
+regularly reach the index the balance sheet reaches, that index is no evidence.
+
+The 2022 page used pure noise: independent N(0, 1) draws, and a second set of
+N(10, 20) draws. `NNS.caus` works on ranks, so shifting and rescaling the noise
+gives exactly the same index.
+
+```{r rank-invariance}
+set.seed(20261213)
+z <- rnorm(nrow(completed))
+c(noise = NNS.caus(z, completed$PAYEMS, tau = tau)[[1]],
+  shifted_and_rescaled = NNS.caus(10 + 20 * z, completed$PAYEMS, tau = tau)[[1]])
+```
+
+Pure noise has another weakness. Every series in the panel is persistent: this
+month's value is close to last month's. A fair dummy should be too. We build
+each dummy from the Fed variable's own month-to-month changes, taken in random
+order: log changes for total assets and changes in percentage points for the
+funds rate. Each scrambled twin starts and ends where the real series does and
+makes the same moves. Only the timing differs. (`NNS.caus(p.value = TRUE)` offers a
+related built-in null that shifts one series against the other in time; the
+twins keep each target fixed and scramble only the Fed variable.)
+
+```{r dummies}
+n <- nrow(completed)
+draws <- 1000
+scramble <- function(x, log_scale) {
+  if (log_scale) exp(cumsum(c(log(x[1]), sample(diff(log(x))))))
+  else cumsum(c(x[1], sample(diff(x))))
+}
+set.seed(20261213)
+dummies <- list(
+  noise = replicate(draws, rnorm(n), simplify = FALSE),
+  WALCL = replicate(draws, scramble(completed$WALCL, log_scale = TRUE), simplify = FALSE),
+  FEDFUNDS = replicate(draws, scramble(completed$FEDFUNDS, log_scale = FALSE), simplify = FALSE)
+)
+```
+
+```{r twins-figure, echo = FALSE, fig.width = 9, fig.height = 3.8, fig.cap = "Each Fed variable (blue) and three of its scrambled twins (gray)."}
+op <- par(mfrow = c(1, 2), mar = c(3, 4.2, 2.2, 1), mgp = c(2.6, 0.6, 0),
+          col.axis = muted, col.lab = muted, fg = rule, las = 1,
+          cex.axis = 0.85, tcl = -0.25)
+twin_panel <- function(real, twins, scale, ylab, title, legend = FALSE) {
+  ylim <- range(real / scale, unlist(twins) / scale)
+  plot(dates, real / scale, type = "n", ylim = ylim, xlab = "", ylab = ylab, bty = "n")
+  grid(nx = NA, ny = NULL, col = "#e7e7e7", lty = 1, lwd = 0.8)
+  for (tw in twins) lines(dates, tw / scale, col = twin, lwd = 1.2)
+  lines(dates, real / scale, col = blue, lwd = 2)
+  title(main = title, adj = 0, font.main = 1, col.main = ink, cex.main = 0.95)
+  if (legend)
+    legend("topleft", legend = c("Actual", "Scrambled twins"), col = c(blue, twin),
+           lwd = c(2, 1.2), bty = "n", cex = 0.8, text.col = muted)
+}
+twin_panel(completed$WALCL, dummies$WALCL[1:3], 1e6, "Trillions of dollars",
+           "Total assets (WALCL)", legend = TRUE)
+twin_panel(completed$FEDFUNDS, dummies$FEDFUNDS[1:3], 1, "Percent",
+           "Effective federal funds rate")
+par(op)
+```
+
+For every dummy we compute its index onto each of the `r length(targets)`
+targets, exactly as for the Fed variables.
+
+```{r null-indices}
+index_onto_targets <- function(cause, lag)
+  vapply(targets, function(j) NNS.caus(cause, completed[[j]], tau = lag)[[1]], numeric(1))
+null_indices <- function(series_list, lag)
+  do.call(rbind, par_lapply(series_list, index_onto_targets, lag = lag))
+
+nulls <- lapply(dummies, null_indices, lag = tau)
+sapply(nulls, dim)
+```
+
+## Step 4: which targets does each Fed variable identify?
+
+A Fed variable is identified as **leading** a target when its index exceeds
+the 95th percentile of the indices its scrambled twins reach onto that target.
+It is identified as **following** the target when its index falls below their
+5th percentile. The twins serve as dummy causes in the first comparison and as
+dummy effects in the second.
+
+```{r identify}
+identify <- function(index, null) {
+  lower <- apply(null, 2, quantile, 0.05)
+  upper <- apply(null, 2, quantile, 0.95)
+  data.frame(index = index, lower = lower, upper = upper,
+             verdict = ifelse(index > upper, "leads",
+                              ifelse(index < lower, "follows", "")))
+}
+id_walcl <- identify(fed_index$WALCL, nulls$WALCL)
+id_ff <- identify(fed_index$FEDFUNDS, nulls$FEDFUNDS)
+```
+
+```{r labels, include = FALSE}
+labels <- c(PAYEMS = "Payrolls", UNRATE = "Unemployment rate",
+            JTSJOL = "Job openings", ICSA = "Initial claims", CPIAUCSL = "CPI",
+            CPILFESL = "Core CPI", PCEPI = "PCE prices", PCEPILFE = "Core PCE prices",
+            IR = "Import prices", IQ = "Export prices", GDPC1 = "Real GDP",
+            PCEC96 = "Real consumption", DSPIC96 = "Real disposable income",
+            RSAFS = "Retail sales", INDPRO = "Industrial production",
+            TCU = "Capacity utilization", DGORDER = "Durable goods orders",
+            BUSINV = "Business inventories", ULCNFB = "Unit labor costs",
+            HOUST = "Housing starts", PERMIT = "Building permits",
+            TTLCONS = "Construction spending", BOPTEXP = "Exports",
+            BOPTIMP = "Imports", GACDISA066MSFRBNY = "Empire State survey",
+            GACDFSA066MSFRBPHI = "Philadelphia Fed survey",
+            DGS10 = "10-year yield", T10Y2Y = "10-year minus 2-year spread")
+stopifnot(setequal(names(labels), targets))
+labels <- labels[targets]
+```
+
+```{r identification-figure, echo = FALSE, fig.width = 9, fig.height = 8, fig.cap = "Directional index of each Fed variable onto each target at a 12-month lag (dots), against the 5th to 95th percentile range of its scrambled twins (gray bars). Filled dots fall outside the range."}
+op <- par(oma = c(3.2, 0, 0, 0), col.axis = muted, col.lab = muted, fg = rule,
+          mgp = c(2.2, 0.5, 0), tcl = -0.25)
+layout(matrix(1:2, 1), widths = c(1.62, 1))
+y <- rev(seq_along(targets))
+forest <- function(id, title, show_labels) {
+  par(mar = c(3.2, if (show_labels) 11.5 else 0.8, 2.2, 1))
+  xlim <- range(0.15, 0.85, id$index, id$lower, id$upper)
+  plot(NA, xlim = xlim, ylim = c(0.5, length(y) + 0.5), yaxt = "n",
+       xlab = "Directional index", ylab = "", bty = "n", cex.axis = 0.85)
+  abline(v = 0.5, col = rule, lwd = 1)
+  segments(id$lower, y, id$upper, y, col = band, lwd = 7, lend = 1)
+  outside <- nzchar(id$verdict)
+  points(id$index, y, pch = ifelse(outside, 19, 21), col = blue,
+         bg = "white", cex = 1.15, lwd = 1.5)
+  if (show_labels)
+    axis(2, at = y, labels = labels, las = 1, tick = FALSE, cex.axis = 0.82,
+         col.axis = ink)
+  title(main = title, adj = 0, font.main = 1, col.main = ink, cex.main = 0.95)
+}
+forest(id_walcl, "Total assets (WALCL) onto each target", TRUE)
+forest(id_ff, "Funds rate (FEDFUNDS) onto each target", FALSE)
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", horiz = TRUE, bty = "n", cex = 0.82, text.col = muted,
+       legend = c("Outside the twins' range", "Inside the range",
+                  "Scrambled twins, 5th to 95th percentile"),
+       pch = c(19, 21, NA), pt.bg = "white", col = c(blue, blue, band),
+       lwd = c(NA, NA, 7), pt.lwd = 1.5, seg.len = 1.6)
+par(op)
+```
+
+```{r identification-table, echo = FALSE}
+range_text <- function(id) paste0(fmt(id$lower), " to ", fmt(id$upper))
+id_table <- data.frame(Target = labels,
+                       fmt(id_walcl$index), range_text(id_walcl), id_walcl$verdict,
+                       fmt(id_ff$index), range_text(id_ff), id_ff$verdict,
+                       row.names = NULL)
+knitr::kable(id_table, align = "lrrlrrl",
+             col.names = c("Target", "Total assets", "Twins' range", "Verdict",
+                           "Funds rate", "Twins' range", "Verdict"))
+```
+
+```{r identified-lists, include = FALSE}
+walcl_leads <- labels[id_walcl$verdict == "leads"]
+walcl_follows <- labels[id_walcl$verdict == "follows"]
+ff_leads <- labels[id_ff$verdict == "leads"]
+ff_follows <- labels[id_ff$verdict == "follows"]
+# Lower-case a label inside a sentence unless it starts with an acronym or a name.
+in_sentence <- function(x) ifelse(grepl("^([A-Z]{2,}|Empire|Philadelphia|[0-9])", x), x,
+                                  paste0(tolower(substr(x, 1, 1)), substring(x, 2)))
+listing <- function(x) {
+  x <- in_sentence(unname(x))
+  if (length(x) == 0) return("none")
+  if (length(x) == 1) return(x)
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+}
+how_many <- function(x) if (length(x) == 0) "no targets" else
+  paste(length(x), if (length(x) == 1) "target" else "targets")
+```
+
+The table rounds to three decimals; the verdicts use unrounded values.
+At a 12-month lag the balance sheet leads `r how_many(walcl_leads)`:
+`r listing(walcl_leads)`. It follows `r how_many(walcl_follows)`:
+`r listing(walcl_follows)`. The funds rate leads `r how_many(ff_leads)` and
+follows `r how_many(ff_follows)`: `r listing(ff_follows)`.
+
+## Step 5: could chance produce as many?
+
+Each comparison uses a 5% tail, so a dummy clears it for about one target in
+twenty: `r fmt(0.05 * length(targets), 1)` of the `r length(targets)` on
+average. The targets move together, though, so a dummy that happens to track
+the business cycle can clear many at once. We therefore count how many targets
+each dummy itself clears, using the same cut-offs, and ask how often a dummy
+clears at least as many as the Fed variable does.
+
+```{r count-test}
+count_test <- function(index, null, direction) {
+  cut <- apply(null, 2, quantile, if (direction == "leads") 0.95 else 0.05)
+  beyond <- function(v) if (direction == "leads") v > cut else v < cut
+  observed <- sum(beyond(index))
+  by_chance <- apply(null, 1, function(v) sum(beyond(v)))
+  c(targets = observed, dummy_95th = unname(quantile(by_chance, 0.95, type = 1)),
+    p_value = (1 + sum(by_chance >= observed)) / (1 + length(by_chance)))
+}
+benchmarks <- expand.grid(direction = c("leads", "follows"),
+                          variable = fed, dummy = c("pure noise", "scrambled twin"),
+                          stringsAsFactors = FALSE)
+counts <- t(mapply(function(direction, variable, dummy) {
+  null <- if (dummy == "pure noise") nulls$noise else nulls[[variable]]
+  count_test(fed_index[[variable]], null, direction)
+}, benchmarks$direction, benchmarks$variable, benchmarks$dummy, USE.NAMES = FALSE))
+cbind(benchmarks[, c("variable", "direction", "dummy")], round(counts, 3))
+```
+
+```{r count-values, include = FALSE}
+count_of <- function(variable, direction, dummy, column)
+  counts[benchmarks$variable == variable & benchmarks$direction == direction &
+           benchmarks$dummy == dummy, column]
+noise_cpi <- quantile(nulls$noise[, "CPIAUCSL"], c(0.05, 0.95))
+```
+
+In the leading direction, 95% of the scrambled balance sheets clear
+`r count_of("WALCL", "leads", "scrambled twin", "dummy_95th")` targets or fewer.
+The actual balance sheet leads
+`r count_of("WALCL", "leads", "scrambled twin", "targets")`
+(p = `r fmt(count_of("WALCL", "leads", "scrambled twin", "p_value"))`). The funds
+rate follows `r count_of("FEDFUNDS", "follows", "scrambled twin", "targets")`
+targets, a count its own twins reach in
+`r pct((count_of("FEDFUNDS", "follows", "scrambled twin", "p_value") * (draws + 1) - 1) / draws)`
+of draws (p = `r fmt(count_of("FEDFUNDS", "follows", "scrambled twin", "p_value"))`).
+
+Pure noise is far more generous. It credits the balance sheet with leading
+`r count_of("WALCL", "leads", "pure noise", "targets")` targets and the funds
+rate with following `r count_of("FEDFUNDS", "follows", "pure noise", "targets")`
+(p = `r fmt(count_of("FEDFUNDS", "follows", "pure noise", "p_value"))`). Most of
+that comes from persistence, not timing. Take the consumer price index. Pure
+noise reaches indices from `r fmt(noise_cpi[1])` to `r fmt(noise_cpi[2])` onto
+it, so the funds rate's `r fmt(id_ff["CPIAUCSL", "index"])` would mark the funds
+rate as a follower of prices. Its scrambled twins, which share its moves but
+not its timing, reach `r fmt(id_ff["CPIAUCSL", "lower"])` to
+`r fmt(id_ff["CPIAUCSL", "upper"])`. A persistent, trending series looks like a
+follower of a trending target whatever its timing. Only the comparison with
+the twins removes that.
+
+## Step 6: other lags
+
+The 12-month lag is a choice. The same comparison at 3, 6 and 24 months uses
+the same twins.
+
+```{r lags}
+lag_set <- c(3, 6, 12, 24)
+by_lag <- lapply(lag_set, function(lag) {
+  if (lag == tau) return(list(index = fed_index, null = nulls[fed]))
+  list(index = data.frame(WALCL = index_onto_targets(completed$WALCL, lag),
+                          FEDFUNDS = index_onto_targets(completed$FEDFUNDS, lag)),
+       null = lapply(dummies[fed], null_indices, lag = lag))
+})
+names(by_lag) <- lag_set
+lags <- do.call(rbind, lapply(lag_set, function(lag) {
+  at <- by_lag[[as.character(lag)]]
+  do.call(rbind, lapply(fed, function(v) data.frame(
+    lag = lag, variable = v, direction = c("leads", "follows"),
+    rbind(count_test(at$index[[v]], at$null[[v]], "leads"),
+          count_test(at$index[[v]], at$null[[v]], "follows")))))
+}))
+lags$p_value <- round(lags$p_value, 3)
+print(lags[order(lags$variable, lags$direction, lags$lag), ], row.names = FALSE)
+```
+
+```{r lag-values, include = FALSE}
+lag_p <- function(variable, direction)
+  lags$p_value[lags$variable == variable & lags$direction == direction]
+lag_n <- function(variable, direction)
+  lags$targets[lags$variable == variable & lags$direction == direction]
+and_list <- function(x) if (length(x) < 2) paste(x) else
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+# The lags at which a count clears the twins (p < 0.05), as a phrase.
+clears <- function(variable, direction) {
+  at <- lag_set[lag_p(variable, direction) < 0.05]
+  if (length(at) == length(lag_set)) "at every lag tested"
+  else if (length(at) == 0) "at no lag tested"
+  else paste("only at", and_list(at), "months")
+}
+ff_24 <- identify(by_lag[["24"]]$index$FEDFUNDS, by_lag[["24"]]$null$FEDFUNDS)
+ff_follows_24 <- labels[ff_24$verdict == "follows"]
+```
+
+The balance sheet leads `r min(lag_n("WALCL", "leads"))` or
+`r max(lag_n("WALCL", "leads"))` targets at every lag, with p-values from
+`r fmt(min(lag_p("WALCL", "leads")))` to `r fmt(max(lag_p("WALCL", "leads")))`.
+It also follows a second group of targets:
+`r and_list(lag_n("WALCL", "follows"))` at 3, 6, 12 and 24 months, with p-values
+of `r and_list(fmt(lag_p("WALCL", "follows")))`, so that count clears the twins
+`r clears("WALCL", "follows")`. At 12 months the group is
+`r listing(walcl_follows)`.
+
+The funds rate leads no target at any lag. The number of targets it follows
+grows with the lag: `r and_list(lag_n("FEDFUNDS", "follows"))` at 3, 6, 12 and
+24 months, with p-values of `r and_list(fmt(lag_p("FEDFUNDS", "follows")))`, so
+the count clears the twins `r clears("FEDFUNDS", "follows")`. At 24 months it
+follows `r listing(ff_follows_24)`.
+
+These are 16 counts, so a single p-value near 0.03 is weak evidence on its
+own. The four lags also reuse the same months, so their agreement is not
+independent confirmation. What stands out is that the balance sheet's leading
+count clears its twins at every lag.
+
+## Step 7: dummy regressors inside NNS.VAR
+
+`NNS.VAR` can screen its lagged regressors with the same directional weights,
+`dim.red.method = "NNS.caus"`. Each lagged column gets a directional
+coefficient onto the target. A cutoff is tuned on validation forecasts, and
+the columns that clear it are kept and listed in `relevant_variables`. Chapter
+26 of the book calls this a predictive relevance map. Does the map keep
+dummies?
+
+We add pure noise and both scrambled twins to a nine-variable system and refit
+it with fresh dummies. For each regressor we count how many of its 13 columns
+(lags 0 to 12) survive the screening for each target. Only the screening output
+is used, so the forecast horizon is set to one month.
+
+```{r var-screening}
+system_vars <- c("WALCL", "FEDFUNDS", "PAYEMS", "UNRATE", "ICSA", "CPIAUCSL",
+                 "INDPRO", "GDPC1", "T10Y2Y")
+dummy_cols <- c(NOISE = "noise", WALCL_SCRAMBLED = "WALCL",
+                FEDFUNDS_SCRAMBLED = "FEDFUNDS")
+runs <- 20
+kept_columns <- function(r) {
+  system <- completed[, system_vars]
+  for (d in names(dummy_cols)) system[[d]] <- dummies[[dummy_cols[[d]]]][[r]]
+  fit <- NNS.VAR(system, h = 1, tau = tau, dim.red.method = "NNS.caus",
+                 status = FALSE, ncores = cores)
+  kept <- fit$relevant_variables
+  sapply(colnames(kept), function(target) {
+    base <- sub("_tau_[0-9]+$", "", na.omit(kept[[target]]))
+    table(factor(base, levels = colnames(system)))
+  })
+}
+screening <- lapply(seq_len(runs), kept_columns)
+average_kept <- Reduce(`+`, screening) / runs
+shown_targets <- setdiff(system_vars, fed)
+round(average_kept[c(fed, names(dummy_cols)), shown_targets], 1)
+
+# Columns kept per fit, summed over the seven targets
+per_fit <- sapply(screening, function(m) rowSums(m[, shown_targets]))
+total_kept <- rowMeans(per_fit)[c(fed, names(dummy_cols))]
+round(total_kept, 1)
+```
+
+```{r screening-values, include = FALSE}
+# For each target, the number of fits that kept at least one noise column,
+# and how many of the 13 noise columns such a fit kept.
+noise_fits <- rowSums(sapply(screening, function(m) m["NOISE", shown_targets] > 0))
+noise_most <- max(noise_fits)
+noise_kept <- unlist(lapply(screening, function(m) {
+  v <- m["NOISE", shown_targets]
+  v[v > 0]
+}))
+in_words <- function(k) if (k >= 1 && k <= 9) c("one", "two", "three", "four",
+  "five", "six", "seven", "eight", "nine")[k] else as.character(k)
+```
+
+Rows are regressors and columns are targets; each entry is the average number
+of the 13 columns kept.
+`r if (noise_most == 0) paste0("Pure noise never survives: none of the ", runs, " fits kept a noise column for any target.") else paste0("Pure noise rarely survives: for each target, at most ", in_words(noise_most), " of the ", runs, " fits kept any noise column. When a fit did keep noise, it kept ", if (min(noise_kept) == max(noise_kept)) max(noise_kept) else paste(min(noise_kept), "to", max(noise_kept)), " of its 13 columns, which is where the averages above zero in the NOISE row come from.")`
+The scrambled twins are not screened out. Summed over the seven targets, the
+actual balance sheet kept
+`r fmt(total_kept[["WALCL"]], 1)` columns per fit and its twin
+`r fmt(total_kept[["WALCL_SCRAMBLED"]], 1)`. The funds rate kept
+`r fmt(total_kept[["FEDFUNDS"]], 1)` and its twin
+`r fmt(total_kept[["FEDFUNDS_SCRAMBLED"]], 1)`.
+
+The screening drops noise that has no persistence. It does not drop a
+persistent dummy that shares a target's trend. The relevance map therefore
+answers a forecasting question: which columns help predict this target? Since
+it keeps the Fed variables no more readily than their scrambled twins, it
+cannot identify a cause. The comparison with the twins in Steps 4 to 6 can.
+
+## What the identification shows
+
+Identification here means that a Fed variable's lagged directional association
+with a target lies outside the range that dummies making the same monthly
+moves in random order produce. It is a statement about timing.
+
+At 12 months the balance sheet leads `r listing(walcl_leads)`, and its leading
+count clears the twins `r clears("WALCL", "leads")`. It follows
+`r listing(walcl_follows)`, but its following count clears the twins
+`r clears("WALCL", "follows")`. The funds rate leads no target at any lag. It
+follows more targets as the lag lengthens, and its count clears the twins
+`r clears("FEDFUNDS", "follows")`.
+
+The index does not condition on a target's own history or on third variables.
+A shock that reaches the Fed first and the labor market later can make the
+balance sheet lead without the balance sheet doing the work. The Fed expanded
+its balance sheet as the 2008 financial crisis and the 2020 pandemic unfolded,
+and the labor market moved in the months after. A funds rate that follows the
+labor market is consistent with a policy that responds to it. Separating the
+response from the effect requires a design that accounts for those shocks.
+
+The data are the latest FRED vintage, not the figures available at each date.
+
+## Reproduce
+
+Build this page from the repository root. It takes about a quarter of an hour
+on four cores, most of it in the `NNS.VAR` refits.
+
+``` sh
+Rscript examples/build-examples.R Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd
+```
+
+To replace the data snapshot with current FRED data, run
+`Rscript examples/data/fetch_fred_macro_monthly.R` and rebuild. The text
+describes this snapshot; revised data will change the numbers.
+
+```{r session}
+sessionInfo()
+```
+
+## References
+
+Viole, F. (2019). Multivariate time-series forecasting: nonparametric vector
+autoregression using NNS. <https://doi.org/10.2139/ssrn.3489550>
+
+Viole, F. and Nawrocki, D. (2013). Causation.
+<https://ssrn.com/abstract=2273756>
+
+Viole, F. and Nawrocki, D. *Nonlinear Nonparametric Statistics: Using Partial
+Moments*, second edition, chapters 14 and 26.
+<https://ovvo-financial.github.io/NNS/book/>

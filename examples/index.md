@@ -44,9 +44,11 @@ replace the numbered package curriculum.
 
 1. [Partial Moment Equivalences](Partial%20Moments%20Equivalences.md)
 2. [Bayes' Theorem](Bayes'%20Theorem%20From%20Partial%20Moments.pdf)
-3. [CDFs and ANOVA](Continuous_CDFs_and_ANOVA_with_NNS.pdf)
-4. [Bias and Confidence Intervals](https://ovvo-financial.github.io/NNS/examples/Bias_and_CI.html)
-5. [Partial Moments Estimation Error](https://github.com/OVVO-Financial/Finance/blob/main/Data/Estimation_Error_Replication.md)
+3. [Discrete and Continuous Bayes](discrete_and_continuous_bayes.md)
+4. [CDFs and ANOVA](Continuous_CDFs_and_ANOVA_with_NNS.pdf)
+5. [Bias and Confidence Intervals](https://ovvo-financial.github.io/NNS/examples/Bias_and_CI.html)
+6. [Partial Moments Estimation Error](https://github.com/OVVO-Financial/Finance/blob/main/Data/Estimation_Error_Replication.md)
+7. [Numerical Differentiation](NNS_diff.md)
 
 ### Regression
 
@@ -54,10 +56,15 @@ replace the numbered package curriculum.
 2. [Curve Fitting](https://ovvo-financial.github.io/NNS/examples/Curve_Fitting.html)
 3. [Nonparametric Regression Using Clusters](http://rdcu.be/tz0J)
 4. [Clustering and Curve Fitting By Line Segments](https://ssrn.com/abstract=2861339)
-5. [Regression Residuals](https://ovvo-financial.github.io/NNS/examples/Regression_Residuals.html)
+5. [Regression Residuals: Fitted and Held Out](Regression_Residuals.md) ([R Markdown source](Regression_Residuals.Rmd))
 6. Imputation: [worked example](NNS_MI_vs_MICE.md), [comparative study (PDF)](NNS_Objective_Dependent_Imputation.pdf), [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd), [chained-equations MI benchmark](NNS_FCS_MI_vs_MICE_benchmark.md)
 7. [Logistic Regression Binary Classification](https://ovvo-financial.github.io/NNS/examples/Logistic_Comparison.html)
 8. [Boston Housing](https://ovvo-financial.github.io/NNS/examples/Boston_Housing.html)
+
+### Dependence and principal components
+
+1. [Directional Spectral Decomposition](nns-directional-spectral-decomposition.md)
+2. [Directional Markov Regimes and PCA](directional-markov-regimes-pca.md)
 
 ### Machine learning
 
@@ -83,10 +90,11 @@ replace the numbered package curriculum.
 
 1. [Econometrics Critiques and Solutions](https://ovvo-financial.github.io/NNS/examples/7_Econometric_Reasons.html)
 2. [VAR Alternative](https://ovvo-financial.github.io/NNS/examples/VAR_example.html)
-3. [Nowcasting](https://ssrn.com/abstract=3589816)
-4. [Causal Analysis](https://ovvo-financial.github.io/NNS/examples/PWT.html)
-5. [Federal Reserve Causal Analysis](https://ovvo-financial.github.io/NNS/examples/Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.html)
+3. Nowcasting: [book section](https://ovvo-financial.github.io/NNS/book/multivariate-forecasting.html#nowcasting-with-nns.var), [paper](https://ssrn.com/abstract=3589816)
+4. [Penn World Table: Lagged Direction, Country by Country](PWT.md) ([R Markdown source](PWT.Rmd))
+5. [Federal Reserve Causal Identification with Dummy Noise Regressors](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.md) ([R Markdown source](Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.Rmd), [data](https://github.com/OVVO-Financial/NNS/tree/NNS-Beta-Version/examples/data))
 6. [Causal Inference](Causal_Inference_with_NNS_stack.pdf)
+7. [Multivariate Fitted Contrasts](Multivariate%20NNS%20Inference.md)
 
 ## References
 

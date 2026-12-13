@@ -35,12 +35,22 @@ import sys
 from pathlib import Path
 
 output, site_root = Path(sys.argv[1]), sys.argv[2]
+# Archived pages not yet rebuilt; see examples/example-corrections.md.
 historical_pages = (
-    "Causal_Inference_Amongst_Macroeconomic_Variables_Using_NNS.html",
+    "7_Econometric_Reasons.html",
+    "Bias_and_CI.html",
+    "Boston_Housing.html",
+    "Curve_Fitting.html",
+    "DatasaurusDozen.html",
+    "Logistic_Comparison.html",
     "Sunspots_example.html",
+    "Time_Series_Classification.html",
+    "Time_Series_Classification_Expanded.html",
+    "Time_Series_Classification_Expanded--Nasdaq-.html",
     "VAR_example.html",
     "prophet_NNS_comparison.html",
     "tides.html",
+    "xgboost_example.html",
 )
 notice = (
     '<aside class="nns-historical-output" role="note" '
