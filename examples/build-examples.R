@@ -44,18 +44,30 @@ if (!file.exists(file.path("examples", examples[1]))) stop("Run from the reposit
 
 # Knit in a UTF-8 locale, so that non-ASCII text in R output, such as arrows,
 # is not escaped as <U+...> when R starts in the C locale.
+utf8_locale <- ""
 if (!isTRUE(l10n_info()[["UTF-8"]])) {
   for (locale in c("C.UTF-8", "C.utf8", "en_US.UTF-8")) {
-    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", locale)))) break
+    if (nzchar(suppressWarnings(Sys.setlocale("LC_CTYPE", locale)))) {
+      utf8_locale <- locale
+      break
+    }
   }
 }
 
-# rmarkdown knits a source whose name has spaces from a copy whose name has
-# dashes. Naming the output, and keeping intermediate files in examples/, keeps
-# each page at its source's address.
-for (example in examples) {
-  message("Rendering ", example, " with NNS ", utils::packageVersion("NNS"))
+# Each example knits in a new R session, so packages one example attaches
+# cannot mask functions in the next or appear in its sessionInfo(). rmarkdown
+# knits a source whose name has spaces from a copy whose name has dashes.
+# Naming the output, and keeping intermediate files in examples/, keeps each
+# page at its source's address.
+render_example <- function(example, locale) {
+  if (nzchar(locale)) Sys.setlocale("LC_CTYPE", locale)
   rmarkdown::render(file.path("examples", example), envir = new.env(parent = globalenv()),
                     output_file = sub("[.]Rmd$", ".md", example), output_dir = "examples",
                     intermediates_dir = "examples", quiet = TRUE)
+  invisible(NULL)
+}
+for (example in examples) {
+  message("Rendering ", example, " with NNS ", utils::packageVersion("NNS"))
+  xfun::Rscript_call(render_example, list(example, utf8_locale),
+                     fail = paste("Rendering", example, "failed"))
 }
