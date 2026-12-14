@@ -42,7 +42,7 @@ replace the numbered package curriculum.
 
 ### Basic statistics
 
-1. [Partial Moment Equivalences](Partial%20Moments%20Equivalences.md)
+1. [Partial Moment Equivalences](Partial%20Moments%20Equivalences.md) ([R Markdown source](Partial%20Moments%20Equivalences.Rmd))
 2. [Bayes' Theorem](Bayes'%20Theorem%20From%20Partial%20Moments.pdf)
 3. [Discrete and Continuous Bayes](discrete_and_continuous_bayes.md)
 4. [CDFs and ANOVA](Continuous_CDFs_and_ANOVA_with_NNS.pdf)
@@ -57,7 +57,7 @@ replace the numbered package curriculum.
 3. [Nonparametric Regression Using Clusters](http://rdcu.be/tz0J)
 4. [Clustering and Curve Fitting By Line Segments](https://ssrn.com/abstract=2861339)
 5. [Regression Residuals: Fitted and Held Out](Regression_Residuals.md) ([R Markdown source](Regression_Residuals.Rmd))
-6. Imputation: [worked example](NNS_MI_vs_MICE.md), [comparative study (PDF)](NNS_Objective_Dependent_Imputation.pdf), [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd), [chained-equations MI benchmark](NNS_FCS_MI_vs_MICE_benchmark.md)
+6. Imputation: [worked example](NNS_MI_vs_MICE.md) ([R Markdown source](NNS_MI_vs_MICE.Rmd)), [comparative study (PDF)](NNS_Objective_Dependent_Imputation.pdf), [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd), [chained-equations MI benchmark](NNS_FCS_MI_vs_MICE_benchmark.md)
 7. [Classification Against Logistic Regression on a Held-Out Test Set](Logistic_Comparison.md) ([R Markdown source](Logistic_Comparison.Rmd))
 8. [Boston Housing](Boston_Housing.md) ([R Markdown source](Boston_Housing.Rmd))
 

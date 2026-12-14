@@ -26,7 +26,9 @@ examples <- c(
   "tides.Rmd",
   "Sunspots_example.Rmd",
   "Logistic_Comparison.Rmd",
-  "prophet_NNS_comparison.Rmd"
+  "prophet_NNS_comparison.Rmd",
+  "NNS_MI_vs_MICE.Rmd",
+  "Partial Moments Equivalences.Rmd"
 )
 
 requested <- commandArgs(trailingOnly = TRUE)
@@ -48,8 +50,12 @@ if (!isTRUE(l10n_info()[["UTF-8"]])) {
   }
 }
 
+# rmarkdown knits a source whose name has spaces from a copy whose name has
+# dashes. Naming the output, and keeping intermediate files in examples/, keeps
+# each page at its source's address.
 for (example in examples) {
   message("Rendering ", example, " with NNS ", utils::packageVersion("NNS"))
   rmarkdown::render(file.path("examples", example), envir = new.env(parent = globalenv()),
-                    quiet = TRUE)
+                    output_file = sub("[.]Rmd$", ".md", example), output_dir = "examples",
+                    intermediates_dir = "examples", quiet = TRUE)
 }
