@@ -56,14 +56,15 @@ if (!isTRUE(l10n_info()[["UTF-8"]])) {
 
 # Each example knits in a new R session, so packages one example attaches
 # cannot mask functions in the next or appear in its sessionInfo(). rmarkdown
-# knits a source whose name has spaces from a copy whose name has dashes.
-# Naming the output, and keeping intermediate files in examples/, keeps each
-# page at its source's address.
+# knits a source whose name has spaces from a copy, with dashes for the spaces,
+# that it makes in the working directory. Knitting from examples/ and naming
+# the output keeps each page at its source's address, with relative figure
+# paths.
 render_example <- function(example, locale) {
   if (nzchar(locale)) Sys.setlocale("LC_CTYPE", locale)
-  rmarkdown::render(file.path("examples", example), envir = new.env(parent = globalenv()),
-                    output_file = sub("[.]Rmd$", ".md", example), output_dir = "examples",
-                    intermediates_dir = "examples", quiet = TRUE)
+  setwd("examples")
+  rmarkdown::render(example, envir = new.env(parent = globalenv()),
+                    output_file = sub("[.]Rmd$", ".md", example), quiet = TRUE)
   invisible(NULL)
 }
 for (example in examples) {

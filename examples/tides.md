@@ -240,22 +240,13 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] forecast_8.21.1 NNS_14.3.1     
+#> [1] NNS_14.3.1
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.4       dplyr_1.1.4        compiler_4.3.3     highr_0.10        
-#>  [5] tidyselect_1.2.0   Rcpp_1.1.2         parallel_4.3.3     scales_1.3.0      
-#>  [9] yaml_2.3.8         fastmap_1.1.1      lattice_0.22-5     ggplot2_3.4.4     
-#> [13] R6_2.6.1           generics_0.1.3     curl_5.2.0         lmtest_0.9-40     
-#> [17] knitr_1.45         tibble_3.2.1       munsell_0.5.0      nnet_7.3-19       
-#> [21] timeDate_4032.109  pillar_1.9.0       rlang_1.3.0        quantmod_0.4.26   
-#> [25] utf8_1.2.4         urca_1.3-3         xfun_0.41          quadprog_1.5-8    
-#> [29] RcppParallel_6.2.1 cli_3.6.6          magrittr_2.0.3     xts_0.13.2        
-#> [33] digest_0.6.34      grid_4.3.3         nlme_3.1-164       lifecycle_1.0.4   
-#> [37] fracdiff_1.5-3     vctrs_0.6.5        evaluate_1.0.5     glue_1.7.0        
-#> [41] tseries_0.10-55    zoo_1.8-12         fansi_1.0.5        colorspace_2.1-0  
-#> [45] TTR_0.24.4         rmarkdown_2.25     tools_4.3.3        pkgconfig_2.0.3   
-#> [49] htmltools_0.5.7
+#>  [1] compiler_4.3.3     fastmap_1.1.1      cli_3.6.6          parallel_4.3.3    
+#>  [5] tools_4.3.3        htmltools_0.5.7    yaml_2.3.8         Rcpp_1.1.2        
+#>  [9] rmarkdown_2.25     highr_0.10         knitr_1.45         xfun_0.41         
+#> [13] digest_0.6.34      RcppParallel_6.2.1 rlang_1.3.0        evaluate_1.0.5
 ```
 
 ## References

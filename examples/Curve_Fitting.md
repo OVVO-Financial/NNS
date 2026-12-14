@@ -101,32 +101,11 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#> [1] pracma_2.4.4         randomForest_4.7-1.1 caret_6.0-94        
-#> [4] lattice_0.22-5       ggplot2_3.4.4        mlbench_2.1-3.1     
-#> [7] NNS_14.3.1          
+#> [1] pracma_2.4.4 NNS_14.3.1  
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.4         xfun_0.41            recipes_1.0.9       
-#>  [4] vctrs_0.6.5          tools_4.3.3          generics_0.1.3      
-#>  [7] stats4_4.3.3         parallel_4.3.3       tibble_3.2.1        
-#> [10] fansi_1.0.5          highr_0.10           pkgconfig_2.0.3     
-#> [13] ModelMetrics_1.2.2.2 Matrix_1.6-5         data.table_1.14.10  
-#> [16] RcppParallel_6.2.1   lifecycle_1.0.4      compiler_4.3.3      
-#> [19] stringr_1.5.1        munsell_0.5.0        codetools_0.2-19    
-#> [22] htmltools_0.5.7      class_7.3-22         yaml_2.3.8          
-#> [25] prodlim_2023.08.28   pillar_1.9.0         MASS_7.3-60.0.1     
-#> [28] gower_1.0.1          iterators_1.0.14     rpart_4.1.23        
-#> [31] foreach_1.5.2        nlme_3.1-164         parallelly_1.37.1   
-#> [34] lava_1.7.3           tidyselect_1.2.0     digest_0.6.34       
-#> [37] stringi_1.8.3        future_1.33.1        dplyr_1.1.4         
-#> [40] reshape2_1.4.4       purrr_1.0.2          listenv_0.9.1       
-#> [43] splines_4.3.3        fastmap_1.1.1        grid_4.3.3          
-#> [46] colorspace_2.1-0     cli_3.6.6            magrittr_2.0.3      
-#> [49] survival_3.5-8       utf8_1.2.4           future.apply_1.11.1 
-#> [52] withr_3.0.3          scales_1.3.0         lubridate_1.9.3     
-#> [55] timechange_0.3.0     rmarkdown_2.25       globals_0.16.2      
-#> [58] nnet_7.3-19          timeDate_4032.109    evaluate_1.0.5      
-#> [61] knitr_1.45           hardhat_1.3.1        rlang_1.3.0         
-#> [64] Rcpp_1.1.2           glue_1.7.0           pROC_1.18.5         
-#> [67] ipred_0.9-14         R6_2.6.1             plyr_1.8.9
+#>  [1] compiler_4.3.3     fastmap_1.1.1      cli_3.6.6          tools_4.3.3       
+#>  [5] htmltools_0.5.7    yaml_2.3.8         Rcpp_1.1.2         rmarkdown_2.25    
+#>  [9] highr_0.10         knitr_1.45         xfun_0.41          digest_0.6.34     
+#> [13] RcppParallel_6.2.1 rlang_1.3.0        evaluate_1.0.5
 ```
