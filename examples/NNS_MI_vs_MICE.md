@@ -213,7 +213,7 @@ The NNS pooled slope, 0.4603, is closer to the complete-data slope
 0.461826 than the PMM pooled slope, 0.4643, and its pooled SE is smaller
 (0.0497 against 0.0537; descriptive only). Both intervals include the
 complete-data slope; this is not a repeated-sample coverage result.
-These are the values of the univariate check in Tables 47 and 48 of the
+These are the values of the univariate check in Tables 46 and 47 of the
 comparative study.
 
 ## The archived output
@@ -266,17 +266,17 @@ sampler, replace them.
 ## Interpretation and current comparative evidence
 
 In the more demanding independent-dataset MAR interaction study (Table
-45 of the comparative study), bootstrapped NNS 1-NN has coefficient RMSE
-0.1137 versus 0.1922 for ordinary PMM and 0.1315 for residual-bootstrap
+44 of the comparative study), bootstrapped NNS 1-NN has coefficient RMSE
+0.1137 versus 0.1922 for ordinary PMM and 0.1316 for residual-bootstrap
 NNS. However, coverage of its nominal 95% interval is 20%, compared with
 3.3% for ordinary PMM and 96.7% for complete-case regression with the
 correctly specified analysis model. These are empirical results in that
 particular design, not a general inferential superiority claim. For
-population mean inference in the same study (Table 46), PMM has coverage
+population mean inference in the same study (Table 45), PMM has coverage
 of 96.7% versus 83.3% for bootstrap 1-NN. For predictive distributions,
 the stack plus cross-fitted residual sampler is the better-supported NNS
 candidate: its CRPS is lower than bootstrap 1-NN across all nine
-independent-dataset conditions.
+independent-dataset conditions (Table 31).
 
 The appropriate method depends on the objective; the original donor
 method remains a useful, simple multiple-imputation candidate subject to
