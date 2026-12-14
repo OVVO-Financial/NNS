@@ -65,6 +65,16 @@ versions and gives its build command. The book text corrections, the
 independent three-variable copula erratum and the current executable vignette
 sources are addressed separately.
 
+## Current studies
+
+- [x] [Chained-equations MI benchmark](NNS_FCS_MI_vs_MICE_benchmark.md): kept as published. An independent full run of its 30 datasets with 10 imputations reproduced its tables, including the mean NNS CRPS of 0.3766.
+- [x] [Worked imputation example](NNS_MI_vs_MICE.md): now rendered from [R Markdown](NNS_MI_vs_MICE.Rmd). With NNS 14.3.1 the pooled slopes are 0.4603 for NNS and 0.4643 for predictive mean matching, against 0.4618 with no data missing. The page reruns the archived example with R's sampler from before version 3.6.0: all 20 PMM slopes then match the archive, whose pooled slope was 0.4507, while NNS pools 0.4512 against the archived 0.4521 because `NNS.reg` has changed since.
+- [ ] [Objective-dependent imputation](NNS_Objective_Dependent_Imputation.pdf): the PDF records NNS 14.2. Its [R Markdown source](NNS_Objective_Dependent_Imputation.Rmd) is to be rerun at its original settings.
+- [x] [Partial moment equivalences](Partial%20Moments%20Equivalences.md): now rendered from [R Markdown](Partial%20Moments%20Equivalences.Rmd), with PerformanceAnalytics in the install line; its skewness and kurtosis equal the partial-moment formulas. Two printed values changed. `NNS.moments(x, population = FALSE)` now gives the adjusted Fisher–Pearson skewness, 0.0614; the archived page's 0.0624 used the population standard deviation in that formula. `NNS.mode(x)` gives −0.355 (−0.413 on the archived page).
+- [x] [NNS vs. N-HiTS](NNS.ARMA%20vs%20N-Hits.md): kept as an NNS example, with its figure linked from this folder. Its table quotes the neural models' scores from separate sources; ranking them needs every model fitted on the same data.
+- [ ] [Prediction-interval benchmark](nns_arma_conformal_benchmark_report.md): the corrected design is kept. The report now gives the measured cost of the full run, about 8.5 CPU-hours a seed, and reports no ranking until that run is made.
+- [x] The [differentiation](NNS_diff.md), [multivariate inference](Multivariate%20NNS%20Inference.md), [discrete and continuous Bayes](discrete_and_continuous_bayes.md), [directional spectral decomposition](nns-directional-spectral-decomposition.md) and [directional Markov regimes](directional-markov-regimes-pca.md) examples are linked from the [index](index.md).
+
 ## Published PDF source status
 
 The twelve published PDFs are retained as historical documents. Matching original

@@ -37,10 +37,33 @@ result <- run_all()
 sessionInfo()
 ```
 
-The full five-seed, 3,500-point experiment now entails thousands of honest
-one-step optimizer fits and can take substantial time. The corrected source is
-provided for that experiment; this page does not substitute a small smoke run
-for a full benchmark or carry forward the invalid historical numbers.
+## Cost of the full run
+
+The full run refits `NNS.ARMA.optim` at every origin from 1,012 to 3,499:
+2,488 fits for each of the five seeds, 12,440 in all. The fits get slower as the
+series grows, because `NNS.seas` offers more candidate periods. Times for one
+fit, on one core with NNS 14.3.1 and seed 0, in December 2026:
+
+| Origin | Candidate periods | Seconds |
+|---:|---:|---:|
+| 1,012 | 26 | 0.4 |
+| 1,300 | 41 | 0.6 |
+| 1,600 | 49 | 4.5 |
+| 1,900 | 62 | 8.8 |
+| 2,300 | 93 | 21.3 |
+| 2,600 | 98 | 12.1 |
+| 2,900 | 103 | 15.2 |
+| 3,200 | 108 | 15.1 |
+| 3,499 | 135 | 39.7 |
+
+Interpolating between these origins gives about 8.5 CPU-hours a seed and over
+40 for the five seeds. The ten other methods take 3.4 seconds a seed together.
+Each fit uses only the observations before its origin, so the origins can be
+fitted in parallel.
+
+That run has not been made, so this page reports no ranking. It does not
+substitute a small smoke run for the full benchmark or carry forward the
+invalid historical numbers.
 
 ## What can be concluded
 
