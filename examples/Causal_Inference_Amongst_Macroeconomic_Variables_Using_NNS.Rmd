@@ -97,8 +97,11 @@ that window the quarterly series are interpolated linearly between quarter
 ends.
 
 ```{r window}
-first_obs <- as.Date(vapply(panel[, -1], function(v) min(panel$date[!is.na(v)]), numeric(1)))
-last_obs <- as.Date(vapply(panel[, -1], function(v) max(panel$date[!is.na(v)]), numeric(1)))
+# vapply() drops the Date class; R before 4.3 needs the origin to restore it.
+first_obs <- as.Date(vapply(panel[, -1], function(v) min(panel$date[!is.na(v)]), numeric(1)),
+                     origin = "1970-01-01")
+last_obs <- as.Date(vapply(panel[, -1], function(v) max(panel$date[!is.na(v)]), numeric(1)),
+                    origin = "1970-01-01")
 window <- panel$date >= max(first_obs) & panel$date <= min(last_obs)
 dates <- panel$date[window]
 range(dates)
