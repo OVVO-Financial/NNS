@@ -15,13 +15,17 @@ set.seed(20261103)
 ```
 
 This is revised material accompanying twelve historical PDFs, not their original
-editable source. See [example corrections](example-corrections.md) for the source
-inventory and withdrawn claims. Each section states its statistical target;
+editable source. Seven of those PDFs have since been removed because a package
+vignette or book chapter covers their material; each of their sections names it.
+See [example corrections](example-corrections.md) for the source inventory and
+withdrawn claims. Each section states its statistical target;
 illustrative outputs are recomputed from the installed NNS version.
 
 # Conditional event probabilities
 
-Companion to *Bayes' Theorem From Partial Moments*. Degree-zero co-partial moments
+Companion to *Bayes' Theorem From Partial Moments* (removed; see the book's
+[Bayes' Theorem from Partial Moments](https://ovvo-financial.github.io/NNS/book/conditional-probability-and-bayes-theorem.html#bayes-theorem-from-partial-moments)).
+Degree-zero co-partial moments
 count quadrant events. Positive-degree moments describe directional magnitude.
 
 ```{r bayes}
@@ -38,7 +42,9 @@ marginal areas is a different directional quantity, not this event probability.
 
 # Frequency, severity, and comparison targets
 
-Companion to *Continuous CDFs and ANOVA with NNS*. The normalized degree-one curve
+Companion to *Continuous CDFs and ANOVA with NNS* (removed; see Vignettes
+[02](https://ovvo-financial.github.io/NNS/articles/NNSvignette_02_Partial_Moments.html) and [06](https://ovvo-financial.github.io/NNS/articles/NNSvignette_06_Comparing_Distributions.html)).
+The normalized degree-one curve
 has its exact mean anchor and defines an induced univariate law; it is not the
 original frequency CDF. Neither interval width nor frequency coverage has a
 universal ordering across these targets.
@@ -59,7 +65,9 @@ is a separate question.
 
 # Directional dependence and null calibration
 
-Companion to *Nonlinear Correlation and Dependence Using NNS*. Nonlinear
+Companion to *Nonlinear Correlation and Dependence Using NNS* (removed; see
+[Vignette 03](https://ovvo-financial.github.io/NNS/articles/NNSvignette_03_Correlation_and_Dependence.html)).
+Nonlinear
 dependence can be strong while linear correlation is zero. Finite partition
 resolution affects the NNS statistic and does not prove causal identification.
 
@@ -75,7 +83,7 @@ an appropriate null and resampling design.
 
 ## Historical independent three-variable example
 
-Page 9 of *Nonlinear Correlation and Dependence Using NNS* prints
+Page 9 of *Nonlinear Correlation and Dependence Using NNS* printed
 `0.09571785` for the following seeded example. That historical value is stale;
 the current implementation returns approximately `0.19784524`. The executable
 chunk below recomputes the result from the installed version rather than
@@ -99,7 +107,9 @@ for the symmetric normal populations here, not for every distribution.
 
 # Positive scaling and association
 
-Companion to *Normalization*. Multiplication by positive constants preserves
+Companion to *Normalization* (removed; see
+[Vignette 04](https://ovvo-financial.github.io/NNS/articles/NNSvignette_04_Normalization_and_Rescaling.html)).
+Multiplication by positive constants preserves
 Pearson correlation. Negative factors reverse the sign. A change of portfolio
 weights is a separate operation from rescaling data columns.
 
@@ -135,7 +145,9 @@ only that sampler's input weights.
 
 # A correctly centered regression target
 
-Companion to *Partitional Estimation Using Partial Moments*. A mean-zero noise
+Companion to *Partitional Estimation Using Partial Moments* (removed; see the
+book's [Recursive Mean-Split Estimation](https://ovvo-financial.github.io/NNS/book/recursive-mean-split-estimation.html)).
+A mean-zero noise
 term makes the known nonlinear function the conditional mean. All comparisons
 use the same held-out rows and loss.
 
@@ -155,7 +167,9 @@ Out-of-bag error, training error, and test error should be labelled separately.
 
 # Held-out classification
 
-Companion to *Machine Learning*. The split includes every iris class. Class codes
+Companion to *Machine Learning* (removed; see Vignettes
+[07](https://ovvo-financial.github.io/NNS/articles/NNSvignette_07_Clustering_and_Regression.html) and [08](https://ovvo-financial.github.io/NNS/articles/NNSvignette_08_Classification.html)).
+The split includes every iris class. Class codes
 have no numeric distance or order; decode them using the returned class mapping.
 
 ```{r classification}
@@ -230,7 +244,9 @@ for pairs resampling that refits the model rather than resampling fixed effects.
 
 # Training, validation, and test chronology
 
-Companion to *NNS ARMA*. All tuning must precede the final test outcomes.
+Companion to *NNS ARMA* (removed; see
+[Vignette 09](https://ovvo-financial.github.io/NNS/articles/NNSvignette_09_Forecasting.html)).
+All tuning must precede the final test outcomes.
 
 ```{r forecast}
 training <- head(AirPassengers, 100)

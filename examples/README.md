@@ -28,11 +28,12 @@ statistical demonstration and interpretation.
 ## Corrections and current evidence
 
 Read [example corrections and reproducibility](example-corrections.md) before
-using the historical applied studies. The PDF originals are retained; their
-current executable companion and source-provenance notes are linked there.
-The earlier interval-benchmark ranking and unsupported comparative accuracy
-claims have been withdrawn. Current results must be regenerated under the
-stated validation protocol.
+using the historical applied studies. It lists the five historical PDFs kept
+here and the seven removed because a vignette or book chapter now covers their
+material, and it links their revised executable companion and
+source-provenance notes. The earlier interval-benchmark ranking and unsupported
+comparative accuracy claims have been withdrawn. Current results must be
+regenerated under the stated validation protocol.
 
 ## Applied studies and extended examples
 
@@ -43,9 +44,9 @@ replace the numbered package curriculum.
 ### Basic statistics
 
 1. [Partial Moment Equivalences](Partial%20Moments%20Equivalences.md) ([R Markdown source](Partial%20Moments%20Equivalences.Rmd))
-2. [Bayes' Theorem](Bayes'%20Theorem%20From%20Partial%20Moments.pdf)
+2. Bayes' Theorem: [book section](https://ovvo-financial.github.io/NNS/book/conditional-probability-and-bayes-theorem.html#bayes-theorem-from-partial-moments), [paper](https://doi.org/10.2139/ssrn.3457377)
 3. [Discrete and Continuous Bayes](discrete_and_continuous_bayes.md)
-4. [CDFs and ANOVA](Continuous_CDFs_and_ANOVA_with_NNS.pdf)
+4. CDFs and ANOVA: vignettes [02](https://ovvo-financial.github.io/NNS/articles/NNSvignette_02_Partial_Moments.html) and [06](https://ovvo-financial.github.io/NNS/articles/NNSvignette_06_Comparing_Distributions.html); book chapters [Distribution Theory from Partial Moments](https://ovvo-financial.github.io/NNS/book/distribution-theory-from-partial-moments.html) and [Distribution Comparison](https://ovvo-financial.github.io/NNS/book/distribution-comparison.html)
 5. [Bias and Confidence Intervals](Bias_and_CI.md) ([R Markdown source](Bias_and_CI.Rmd))
 6. [Partial Moments Estimation Error](https://github.com/OVVO-Financial/Finance/blob/main/Data/Estimation_Error_Replication.md)
 7. [Numerical Differentiation](NNS_diff.md)
@@ -70,7 +71,7 @@ replace the numbered package curriculum.
 ### Machine learning
 
 1. [Partitional Estimation Using Partial Moments](https://ssrn.com/abstract=3592491)
-2. [NNS Regression in Machine Learning](Machine_Learning.pdf)
+2. NNS regression in machine learning: vignettes [07](https://ovvo-financial.github.io/NNS/articles/NNSvignette_07_Clustering_and_Regression.html) and [08](https://ovvo-financial.github.io/NNS/articles/NNSvignette_08_Classification.html); book chapters [Clustering](https://ovvo-financial.github.io/NNS/book/clustering.html), [Nonparametric Regression](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html) and [Classification](https://ovvo-financial.github.io/NNS/book/classification.html)
 3. [Classification Using NNS Clustering Analysis](https://ssrn.com/abstract=2864711)
 4. [NNS.boost and XGBoost on the Same Splits](xgboost_example.md) ([R Markdown source](xgboost_example.Rmd))
 5. [Time-Series Classification: Six Types of Control Chart](Time_Series_Classification.md) ([R Markdown source](Time_Series_Classification.Rmd))

@@ -16,7 +16,7 @@ and evidence.
 | Five-way ranking | Normalized degree-one UPMs are shares of above-target deviation severity. They are not probabilities of winning a race. Sampling winners using those same shares merely reproduces the supplied weights; it does not validate their event-frequency interpretation. |
 | Partitional estimation | For `rnorm(n) + runif(n)`, mean noise is 0.5. The conditional mean is `f(x) + 0.5`, or use `runif(n) - 0.5` to target `f(x)`. Compare all fitted methods on a common held-out set; random-forest OOB error and NNS training error are different assessments. |
 | Dependence permutation output | Shuffled-statistic quantiles are a null reference distribution under exchangeability, not a confidence interval for population dependence. Specify dependence-preserving resampling for serial or clustered data. |
-| Independent 3-D copula output | Page 9 of `Nonlinear_Correlation_and_Dependence_Using_NNS.pdf` prints `0.09571785` for `set.seed(123); x <- rnorm(1000); y <- rnorm(1000); z <- rnorm(1000); NNS.copula(cbind(x,y,z))`. The reviewed implementation returns `0.197845241162`; the revised companion recomputes it. This descriptive finite-sample score is not a p-value or an independence threshold. The population event mass `2 * (1/2)^3` at independent marginal medians is a different quantity. |
+| Independent 3-D copula output | Page 9 of `Nonlinear_Correlation_and_Dependence_Using_NNS.pdf`, since removed, printed `0.09571785` for `set.seed(123); x <- rnorm(1000); y <- rnorm(1000); z <- rnorm(1000); NNS.copula(cbind(x,y,z))`. The reviewed implementation returns `0.197845241162`; the revised companion recomputes it. This descriptive finite-sample score is not a p-value or an independence threshold. The population event mass `2 * (1/2)^3` at independent marginal medians is a different quantity. |
 | Copula sampling | Degree-zero marginal transforms or an explicitly randomized probability transform at atoms target frequency. Positive-degree inverses change the marginal law; their directional geometry does not imply preservation of the original marginal distribution. |
 | Iris classification | Rows 141:150 are all virginica. Vignette08 now uses a seeded stratified split, removes historical perfect-accuracy output, and makes class decoding explicit. |
 | Derivative summaries | Quantiles across fitted derivatives describe heterogeneity over evaluation locations. Sampling uncertainty requires resampling and refitting with a design appropriate to the observations. Smoothness and admissible local steps still matter. |
@@ -77,26 +77,40 @@ sources are addressed separately.
 
 ## Published PDF source status
 
-The twelve published PDFs are retained as historical documents. Matching original
-editable sources were not present in the audited repository. The new
+Twelve PDFs were published here without their editable sources, which were not
+present in the audited repository. In December 2026 the seven whose material a
+package vignette or book chapter now covers were removed; they remain in the
+repository's history. The other five are kept as historical documents.
 [revised-companions.Rmd](revised-companions.Rmd) is an explicitly revised,
 executable companion, **not a reconstruction of the original authors' source**.
-It provides corrected demonstrations and clear limits for each PDF below.
+It provides corrected demonstrations and clear limits for all twelve.
+
+Kept:
 
 | Historical PDF | Revised companion section |
 |---|---|
-| `Bayes' Theorem From Partial Moments.pdf` | Conditional event probabilities |
-| `Continuous_CDFs_and_ANOVA_with_NNS.pdf` | Frequency, severity, and comparison targets |
-| `Nonlinear_Correlation_and_Dependence_Using_NNS.pdf` | Directional dependence and null calibration |
-| `Normalization.pdf` | Positive scaling and association |
 | `5_way_rank_probabilities_using_R.pdf` | Severity shares and winner frequencies |
-| `Partitional_Estimation_Using_Partial_Moments.pdf` | A correctly centered regression target |
-| `Machine_Learning.pdf` | Held-out classification |
 | `NNS vs KNN MNIST dataset.pdf` | A reproducible MNIST comparison contract |
 | `Spiral Matching Example.pdf` | Geometric matching |
 | `Nonlinear_FWL.pdf` | Residualization and conditional targets |
 | `Causal_Inference_with_NNS_stack.pdf` | Predictive contrasts and identification |
-| `NNS ARMA.pdf` | Training, validation, and test chronology |
+
+No vignette or book chapter covers the five-way ranking. The book's
+[Distribution Comparison](https://ovvo-financial.github.io/NNS/book/distribution-comparison.html)
+chapter gives the pairwise exceedance probability P(X > Y), not rank
+probabilities across several variables.
+
+Removed:
+
+| Former PDF | Now covered by | Revised companion section |
+|---|---|---|
+| `Bayes' Theorem From Partial Moments.pdf` | Book: [Bayes' Theorem from Partial Moments](https://ovvo-financial.github.io/NNS/book/conditional-probability-and-bayes-theorem.html#bayes-theorem-from-partial-moments); a [paper of the same title](https://doi.org/10.2139/ssrn.3457377) is on SSRN | Conditional event probabilities |
+| `Continuous_CDFs_and_ANOVA_with_NNS.pdf` | Vignettes [02](https://ovvo-financial.github.io/NNS/articles/NNSvignette_02_Partial_Moments.html) and [06](https://ovvo-financial.github.io/NNS/articles/NNSvignette_06_Comparing_Distributions.html); book: [Distribution Theory from Partial Moments](https://ovvo-financial.github.io/NNS/book/distribution-theory-from-partial-moments.html), [Distribution Comparison](https://ovvo-financial.github.io/NNS/book/distribution-comparison.html) | Frequency, severity, and comparison targets |
+| `Nonlinear_Correlation_and_Dependence_Using_NNS.pdf` | Vignette [03](https://ovvo-financial.github.io/NNS/articles/NNSvignette_03_Correlation_and_Dependence.html); book: [Why Correlation Fails](https://ovvo-financial.github.io/NNS/book/why-correlation-fails.html), [Directional Dependence](https://ovvo-financial.github.io/NNS/book/directional-dependence.html), [Copula Interpretation](https://ovvo-financial.github.io/NNS/book/copula-interpretation.html) | Directional dependence and null calibration |
+| `Normalization.pdf` | Vignette [04](https://ovvo-financial.github.io/NNS/articles/NNSvignette_04_Normalization_and_Rescaling.html) | Positive scaling and association |
+| `Partitional_Estimation_Using_Partial_Moments.pdf` | Book: [Recursive Mean-Split Estimation](https://ovvo-financial.github.io/NNS/book/recursive-mean-split-estimation.html), [Nonparametric Regression](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html); a [paper of the same title](https://ssrn.com/abstract=3592491) is on SSRN | A correctly centered regression target |
+| `Machine_Learning.pdf` | Vignettes [07](https://ovvo-financial.github.io/NNS/articles/NNSvignette_07_Clustering_and_Regression.html) and [08](https://ovvo-financial.github.io/NNS/articles/NNSvignette_08_Classification.html); book: [Clustering](https://ovvo-financial.github.io/NNS/book/clustering.html), [Nonparametric Regression](https://ovvo-financial.github.io/NNS/book/nonparametric-regression.html), [Classification](https://ovvo-financial.github.io/NNS/book/classification.html) | Held-out classification |
+| `NNS ARMA.pdf` | Vignette [09](https://ovvo-financial.github.io/NNS/articles/NNSvignette_09_Forecasting.html); book: [Nonparametric Time Series Models](https://ovvo-financial.github.io/NNS/book/nonparametric-time-series-models.html) | Training, validation, and test chronology |
 
 The [rendered companion](https://ovvo-financial.github.io/NNS/examples/revised-companions.html) is rebuilt by the documentation workflow. Build it locally with:
 
