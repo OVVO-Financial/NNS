@@ -27,6 +27,14 @@ rsync -a --delete \
   --include='data/***' \
   --exclude='*' "$SRC/" "$OUT/"
 
+# HTML built before staging, such as the revised companion, keeps its relative
+# Markdown links. The site serves no *.md files, so point those links at the
+# rendered pages as well.
+while IFS= read -r -d '' page; do
+  sed -E 's/href="([^":]*)\.md"/href="\1.html"/g' "$page" > "$page.tmp"
+  mv "$page.tmp" "$page"
+done < <(find "$OUT" -maxdepth 1 -name '*.html' -print0)
+
 # Shared navigation strip injected above every rendered Markdown page.
 NAV_FILE="$(mktemp)"
 cat > "$NAV_FILE" <<NAV
