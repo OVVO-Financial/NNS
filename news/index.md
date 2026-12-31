@@ -235,6 +235,10 @@ CRAN release: 2026-10-30
   refitting. Add revised editable companions for the historical PDFs,
   preserve originals, and record that the original editable sources were
   not recovered.
+- Call `R_forceSymbols()` when the package loads, as R-devel’s check of
+  native routine registration asks. Compiled routines are now reachable
+  only through their registered symbols, not by name in a character
+  string.
 
 ### Speed
 

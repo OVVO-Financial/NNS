@@ -87,6 +87,7 @@
 <ul><li>Fix mixed-degree co-partial moments, validate paired lengths before native parallel work, and make integer-degree VaR root stopping scale invariant.</li>
 <li>Fix target hazard evaluation, stochastic-dominance cluster ordering, residual clusters, efficient-set order dependence, and caller column-name mutation.</li>
 <li>Replace unsupported example rankings and inference claims with explicit targets and corrected executable workflows. Forecast examples reserve test outcomes; fitted-contrast uncertainty includes model refitting. Add revised editable companions for the historical PDFs, preserve originals, and record that the original editable sources were not recovered.</li>
+<li>Call <code>R_forceSymbols()</code> when the package loads, as R-devel’s check of native routine registration asks. Compiled routines are now reachable only through their registered symbols, not by name in a character string.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="speed-13-3">Speed<a class="anchor" aria-label="anchor" href="#speed-13-3"></a></h3>
